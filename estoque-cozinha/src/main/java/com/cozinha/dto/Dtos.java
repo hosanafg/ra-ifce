@@ -68,4 +68,5 @@ public final class Dtos {
                                    @NotBlank @Size(max = 100) String nomeAvaliador,
                                    @NotNull @Min(1) @Max(5) Integer nota) {}
     public record ResumoAvaliacao(Long itemCardapioId, String prato, LocalDate dia, Double media, long totalAvaliacoes) {}
+    public record AvaliacaoDetalhe(Long id, String nomeAvaliador, int nota, LocalDateTime criadaEm) {}
 }

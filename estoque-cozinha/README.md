@@ -29,16 +29,19 @@ Todas as rotas protegidas usam `Authorization: Bearer <token>` (token vem do log
 | PUT/DELETE | /api/admin/usuarios/{id} | admin | editar (nome, papel, ativo, novaSenha) / desativar |
 | POST | /api/admin/usuarios/{id}/token-suporte | admin | entra como aquela conta (fica em log) |
 | GET/POST | /api/alimentos | todos / estoquista | listar / cadastrar alimento |
+| PUT/DELETE | /api/alimentos/{id} | estoquista | editar / apagar (só se não estiver em uso) |
 | POST | /api/estoque/entradas | estoquista | **nota de entrada** (itens com alimentoId ou novoAlimento) |
 | GET | /api/estoque/resumo | todos | total disponível por alimento |
 | GET | /api/estoque/insumos | estoquista | lotes em estoque |
 | POST | /api/pratos | nutricionista | **criar novo prato** (prato + ficha técnica + receita) |
+| PUT | /api/pratos/{id} | nutricionista | editar prato (nome, ficha técnica, receita) |
 | GET | /api/pratos, /api/pratos/{id} | todos | consulta |
 | GET | /api/pratos/disponiveis?pesoKg=1 | nutricionista | pratos que o estoque cobre |
 | GET | /api/pratos/{id}/disponibilidade?pesoKg= | nutricionista | falta algo para esse prato? |
 | POST | /api/cardapios | nutricionista | **criar cardápio semanal** (rejeita se faltar insumo) |
 | GET | /api/cardapios, /api/cardapios/{id} | todos | consulta |
 | GET | /api/cardapios/{id}/avaliacoes | nutricionista | média por prato |
+| GET | /api/cardapios/itens/{itemId}/avaliacoes | nutricionista | cada avaliação (nome, nota, data) de um prato |
 | POST | /api/retiradas/cardapio/{id} | estoquista | **criar nota de retirada** (consolida ingredientes) |
 | PUT | /api/retiradas/{id}/itens/{itemId} | estoquista | revisar/editar quantidade |
 | POST | /api/retiradas/{id}/confirmar | estoquista | **baixa no estoque** (PEPS) → status RETIRADA |

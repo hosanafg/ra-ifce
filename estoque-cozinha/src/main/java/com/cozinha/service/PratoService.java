@@ -47,6 +47,43 @@ public class PratoService {
         return Mapeador.prato(pratos.save(prato));
     }
 
+    /** Edita nome, ficha técnica (ingredientes) e receita de um prato já cadastrado. */
+    public PratoResponse atualizar(Long id, PratoRequest r) {
+        Prato prato = obter(id);
+        String nome = r.nome().trim();
+        if (pratos.existsByNomeIgnoreCaseAndIdNot(nome, id))
+            throw RegraNegocioException.conflito("Já existe outro prato com esse nome.");
+
+        // Monta a nova ficha primeiro: se algo for inválido, nada do prato é alterado.
+        Set<Long> vistos = new HashSet<>();
+        List<Ingrediente> novaFicha = new ArrayList<>();
+        for (IngredienteRequest ir : r.fichaTecnica()) {
+            if (!vistos.add(ir.alimentoId()))
+                throw RegraNegocioException.invalido("Alimento repetido na ficha técnica (id " + ir.alimentoId() + ").");
+            Ingrediente ing = new Ingrediente();
+            ing.setPrato(prato);
+            ing.setAlimento(alimentos.findById(ir.alimentoId()).orElseThrow(() -> RegraNegocioException.naoEncontrado("Alimento " + ir.alimentoId())));
+            ing.setQuantidadePorKg(ir.quantidadePorKg());
+            novaFicha.add(ing);
+        }
+
+        prato.setNome(nome);
+        prato.getFichaTecnica().clear();            // orphanRemoval apaga os ingredientes antigos
+        prato.getFichaTecnica().addAll(novaFicha);
+
+        Receita receita = prato.getReceita();
+        if (receita == null) {
+            receita = new Receita();
+            receita.setPrato(prato);
+            prato.setReceita(receita);
+        }
+        receita.setModoPreparo(r.receita().modoPreparo());
+        receita.setTempoPreparoMinutos(r.receita().tempoPreparoMinutos());
+        receita.setRendimentoPorcoes(r.receita().rendimentoPorcoes());
+
+        return Mapeador.prato(prato);
+    }
+
     @Transactional(readOnly = true)
     public List<PratoResponse> listar() {
         return pratos.findAll().stream().map(Mapeador::prato).toList();

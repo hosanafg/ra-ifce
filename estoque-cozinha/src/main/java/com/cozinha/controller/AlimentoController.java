@@ -26,4 +26,17 @@ public class AlimentoController {
     public ResponseEntity<AlimentoResponse> criar(@Valid @RequestBody AlimentoRequest r) {
         return ResponseEntity.status(HttpStatus.CREATED).body(estoque.criarAlimento(r));
     }
+
+    @PutMapping("/{id}")
+    @PreAuthorize(Perfis.ESTOQUISTA)
+    public AlimentoResponse atualizar(@PathVariable Long id, @Valid @RequestBody AlimentoRequest r) {
+        return estoque.atualizarAlimento(id, r);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize(Perfis.ESTOQUISTA)
+    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+        estoque.excluirAlimento(id);
+        return ResponseEntity.noContent().build();
+    }
 }

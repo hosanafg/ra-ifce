@@ -34,6 +34,38 @@ public class EstoqueService {
         return Mapeador.alimento(cadastrarAlimento(r));
     }
 
+    /** Edita nome e unidade. A unidade não pode mudar se o alimento já foi usado (as quantidades perderiam o sentido). */
+    public AlimentoResponse atualizarAlimento(Long id, AlimentoRequest r) {
+        Alimento a = alimentos.findById(id).orElseThrow(() -> RegraNegocioException.naoEncontrado("Alimento"));
+        String nome = r.nome().trim();
+        alimentos.findByNomeIgnoreCase(nome).filter(outro -> !outro.getId().equals(id)).ifPresent(outro -> {
+            throw RegraNegocioException.conflito("Já existe um alimento chamado '" + nome + "'.");
+        });
+        String unidade = r.unidade() == null || r.unidade().isBlank() ? a.getUnidade() : r.unidade().trim();
+        if (!unidade.equals(a.getUnidade()) && alimentoEmUso(id))
+            throw RegraNegocioException.conflito("Não é possível trocar a unidade: este alimento já está em estoque, "
+                    + "em fichas técnicas ou em notas de retirada.");
+        a.setNome(nome);
+        a.setUnidade(unidade);
+        return Mapeador.alimento(a);
+    }
+
+    /** Só apaga alimento que não está em uso (estoque, ficha técnica ou histórico de retiradas). */
+    public void excluirAlimento(Long id) {
+        Alimento a = alimentos.findById(id).orElseThrow(() -> RegraNegocioException.naoEncontrado("Alimento"));
+        if (alimentos.temInsumos(id))
+            throw RegraNegocioException.conflito("'" + a.getNome() + "' ainda tem insumos em estoque.");
+        if (alimentos.usadoEmFichaTecnica(id))
+            throw RegraNegocioException.conflito("'" + a.getNome() + "' faz parte da ficha técnica de algum prato. Remova-o dos pratos antes.");
+        if (alimentos.usadoEmNotaRetirada(id))
+            throw RegraNegocioException.conflito("'" + a.getNome() + "' consta em notas de retirada (histórico) e não pode ser apagado.");
+        alimentos.delete(a);
+    }
+
+    private boolean alimentoEmUso(Long id) {
+        return alimentos.temInsumos(id) || alimentos.usadoEmFichaTecnica(id) || alimentos.usadoEmNotaRetirada(id);
+    }
+
     private Alimento cadastrarAlimento(AlimentoRequest r) {
         String nome = r.nome().trim();
         if (alimentos.findByNomeIgnoreCase(nome).isPresent())

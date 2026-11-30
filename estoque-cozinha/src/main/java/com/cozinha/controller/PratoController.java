@@ -24,6 +24,13 @@ public class PratoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(pratos.criar(r));
     }
 
+    /** Edita o prato: nome, ficha técnica e receita (a ficha enviada substitui a anterior). */
+    @PutMapping("/{id}")
+    @PreAuthorize(Perfis.NUTRICIONISTA)
+    public PratoResponse atualizar(@PathVariable Long id, @Valid @RequestBody PratoRequest r) {
+        return pratos.atualizar(id, r);
+    }
+
     @GetMapping
     @PreAuthorize(Perfis.QUALQUER_CONTA)
     public List<PratoResponse> listar() { return pratos.listar(); }

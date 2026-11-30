@@ -38,4 +38,9 @@ public class CardapioController {
     @GetMapping("/{id}/avaliacoes")
     @PreAuthorize(Perfis.NUTRICIONISTA)
     public List<ResumoAvaliacao> avaliacoes(@PathVariable Long id) { return avaliacoes.resumoDoCardapio(id); }
+
+    /** Todas as avaliações (nome, nota e data) de um prato específico do cardápio. */
+    @GetMapping("/itens/{itemId}/avaliacoes")
+    @PreAuthorize(Perfis.NUTRICIONISTA)
+    public List<AvaliacaoDetalhe> avaliacoesDoItem(@PathVariable Long itemId) { return avaliacoes.detalhesDoItem(itemId); }
 }

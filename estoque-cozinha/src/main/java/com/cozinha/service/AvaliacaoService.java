@@ -40,6 +40,16 @@ public class AvaliacaoService {
         avaliacoes.save(a);
     }
 
+    /** Cada avaliação individual (nome, nota e data) de um prato do cardápio, da mais recente para a mais antiga. */
+    @Transactional(readOnly = true)
+    public List<AvaliacaoDetalhe> detalhesDoItem(Long itemCardapioId) {
+        if (!itens.existsById(itemCardapioId))
+            throw RegraNegocioException.naoEncontrado("Prato do cardápio");
+        return avaliacoes.findByItemCardapioIdOrderByCriadaEmDesc(itemCardapioId).stream()
+                .map(a -> new AvaliacaoDetalhe(a.getId(), a.getNomeAvaliador(), a.getNota(), a.getCriadaEm()))
+                .toList();
+    }
+
     @Transactional(readOnly = true)
     public List<ResumoAvaliacao> resumoDoCardapio(Long cardapioId) {
         return itens.findByCardapioIdOrderByDiaAscIdAsc(cardapioId).stream()
