@@ -61,6 +61,7 @@
   --radius-lg:  16px;
 
   /* Tipografia */
+  --font-display: 'Bricolage Grotesque', 'Nunito Sans', sans-serif;
   --font-base: 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-size-sm: 0.9rem;
   --font-size-base: 1rem;
@@ -106,36 +107,36 @@
 /* ── Reset & Base ── */
 @layer base {
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-}
 
-html {
-  font-size: 16px;
-  scroll-behavior: smooth;
-}
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+  }
 
-body {
-  font-family: var(--font-base);
-  font-size: var(--font-size-base);
-  font-weight: 400;
-  line-height: var(--line-height);
-  letter-spacing: var(--letter-spacing);
-  color: var(--text-primary);
-  background-color: var(--bg-page);
-  transition: background-color .25s, color .25s;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  body {
+    font-family: var(--font-base);
+    font-size: var(--font-size-base);
+    font-weight: 400;
+    line-height: var(--line-height);
+    letter-spacing: var(--letter-spacing);
+    color: var(--text-primary);
+    background-color: var(--bg-page);
+    transition: background-color .25s, color .25s;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-:focus-visible {
-  outline: 3px solid var(--border-focus);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
+  :focus-visible {
+    outline: 3px solid var(--border-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
 
-a {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  font-weight: 600;
+  a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 600;
+  }
+  a:hover { color: var(--accent-hover); }
 }
-a:hover { color: var(--accent-hover); }

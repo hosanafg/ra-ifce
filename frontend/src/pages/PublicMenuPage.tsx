@@ -1,166 +1,64 @@
-import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import {
-  AlertCircle,
-  CalendarDays,
-  CheckCircle2,
-  ChefHat,
-  Star,
-  UtensilsCrossed,
-  X,
-} from 'lucide-react'
-import { useAuth } from '../contexts/AuthContext'
+import { useEffect, useMemo, useState } from 'react'
+import CalendarioSemanal from '../components/CalendarioSemanal'
+import type { RefeicoesDia } from '../components/CalendarioSemanal'
 import FluxoCozinhaSection from '../components/FluxoCozinhaSection'
-import ThemeToggle from '../components/ThemeToggle'
-import { avaliarPratoApi, cardapioHojeApi } from '../services/api'
+import HeroSection from '../components/HeroSection'
+import { cardapioHojeApi } from '../services/api'
 import type { ItemCardapioResponse } from '../types'
 import './PublicMenuPage.css'
 
+function normalizeIsoDate(raw: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw
+  const brMatch = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw)
+  if (brMatch) return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`
+  return raw.slice(0, 10)
+}
+
+function agruparRefeicoesPorData(itens: ItemCardapioResponse[]): RefeicoesDia[] {
+  const porData = new Map<string, Set<string>>()
+
+  for (const item of itens) {
+    if (!item.dia) continue
+    const dataIso = normalizeIsoDate(item.dia)
+    const tipo = item.categoria?.trim()
+    if (!tipo) continue
+
+    if (!porData.has(dataIso)) {
+      porData.set(dataIso, new Set())
+    }
+    porData.get(dataIso)!.add(tipo)
+  }
+
+  return Array.from(porData.entries()).map(([data, tipos]) => ({
+    data,
+    tiposRefeicao: Array.from(tipos),
+  }))
+}
+
 export default function PublicMenuPage() {
-  const { user } = useAuth()
   const [itens, setItens] = useState<ItemCardapioResponse[]>([])
   const [loading, setLoading] = useState(true)
-  const [erro, setErro] = useState('')
-
-  const [avaliando, setAvaliando] = useState<ItemCardapioResponse | null>(null)
-  const [nomeAvaliador, setNomeAvaliador] = useState('')
-  const [nota, setNota] = useState(5)
-  const [enviando, setEnviando] = useState(false)
-  const [aviso, setAviso] = useState('')
-  const [erroModal, setErroModal] = useState('')
 
   useEffect(() => {
     cardapioHojeApi()
       .then(setItens)
-      .catch(e => setErro(e instanceof Error ? e.message : 'Erro ao carregar cardápio de hoje'))
+      .catch(() => setItens([]))
       .finally(() => setLoading(false))
   }, [])
 
-  async function handleAvaliar(e: React.FormEvent) {
-    e.preventDefault()
-    if (!avaliando) return
-    setEnviando(true)
-    setErroModal('')
-    try {
-      const res = await avaliarPratoApi({
-        itemCardapioId: avaliando.id,
-        nomeAvaliador: nomeAvaliador.trim(),
-        nota,
-      })
-      setAviso(res.mensagem || 'Avaliação registrada. Obrigado!')
-      setAvaliando(null)
-      setNomeAvaliador('')
-      setNota(5)
-      setTimeout(() => setAviso(''), 4000)
-    } catch (err) {
-      setErroModal(err instanceof Error ? err.message : 'Não foi possível enviar a avaliação')
-    } finally {
-      setEnviando(false)
-    }
-  }
+  const refeicoesPorData = useMemo(() => agruparRefeicoesPorData(itens), [itens])
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg-page)' }}>
-      <header className="navbar">
-        <Link to="/" className="navbar-logo">
-          <span className="navbar-logo-icon">
-            <ChefHat size={19} />
-          </span>
-          <span>Cozinha &amp; Estoque</span>
-        </Link>
+    <div className="public-editorial min-h-screen flex flex-col bg-[var(--ed-bg)] text-[var(--ed-ink)]">
+      <main className="flex-1">
+        {/* Hero em tela cheia sem cabeçalho nem divisória inferior */}
+        <HeroSection />
 
-        <div className="navbar-actions">
-          <ThemeToggle />
-          {user ? (
-            <Link to="/painel" className="btn btn-primary btn-sm">
-              Acessar Painel
-            </Link>
-          ) : (
-            <>
-              <Link to="/login" className="btn btn-outline btn-sm" style={{ color: '#f7f7f4', borderColor: 'rgba(255,255,255,0.4)' }}>
-                Entrar
-              </Link>
-              <Link to="/registrar" className="btn btn-primary btn-sm">
-                Criar Conta
-              </Link>
-            </>
-          )}
-        </div>
-      </header>
+        {/* Seção Calendário Semanal */}
+        <CalendarioSemanal refeicoesPorData={refeicoesPorData} loading={loading} />
+      </main>
 
-      <section className="home-hero">
-        <div className="home-hero-eyebrow">
-          <span className="badge">
-            <CalendarDays size={13} /> Cardápio Público do Dia
-          </span>
-        </div>
-        <h1 className="home-hero-title">
-          Refeições de <span>Hoje</span> na Cozinha
-        </h1>
-        <p className="home-hero-subtitle">
-          Confira os pratos programados para hoje e deixe sua avaliação de 1 a 5 estrelas para ajudar nossa equipe de nutrição.
-        </p>
-        <div className="home-hero-actions">
-          <Link to={user ? '/painel' : '/login'} className="btn btn-primary btn-lg">
-            {user ? 'Ir para o Painel' : 'Área da Equipe'}
-          </Link>
-        </div>
-      </section>
-
-      <section id="cardapio-hoje" className="home-section">
-        <h2 className="home-section-title">Cardápio de Hoje</h2>
-        <p className="home-section-sub">
-          {new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}
-        </p>
-
-        {erro && (
-          <div className="alert alert-error" style={{ marginBottom: '1.5rem' }}>
-            <AlertCircle size={18} className="alert-icon" />
-            <span>{erro}</span>
-          </div>
-        )}
-
-        {loading ? (
-          <div className="card empty-state">Carregando cardápio de hoje...</div>
-        ) : itens.length === 0 ? (
-          <div className="card empty-state">
-            Nenhum prato cadastrado no cardápio para hoje.
-          </div>
-        ) : (
-          <div className="home-grid">
-            {itens.map(item => (
-              <div key={item.id} className="feature-card">
-                <div>
-                  <div className="feature-icon">
-                    <UtensilsCrossed size={22} />
-                  </div>
-                  <h3 className="feature-title">{item.prato}</h3>
-                  {item.categoria && (
-                    <div style={{ marginBottom: '0.45rem' }}>
-                      <span className="badge">{item.categoria}</span>
-                    </div>
-                  )}
-                  <p className="feature-desc">
-                    Produção prevista: <strong>{item.pesoKg} kg</strong>
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  className="btn btn-outline btn-sm btn-full"
-                  onClick={() => {
-                    setAvaliando(item)
-                    setErroModal('')
-                  }}
-                >
-                  <Star size={15} /> Avaliar este prato
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
+      {/* Cards Fluxo da Cozinha + Rodapé semitransparente (mantidos intactos) */}
       <FluxoCozinhaSection
         footer={
           <footer className="home-footer home-footer-overlay">
@@ -192,74 +90,6 @@ export default function PublicMenuPage() {
           </footer>
         }
       />
-
-      {avaliando && (
-        <div className="modal-backdrop" onClick={() => setAvaliando(null)}>
-          <div className="modal-card" onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3 className="modal-title">Avaliar: {avaliando.prato}</h3>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAvaliando(null)}>
-                <X size={18} />
-              </button>
-            </div>
-
-            {erroModal && (
-              <div className="alert alert-error" style={{ marginBottom: '1rem' }}>
-                <AlertCircle size={17} className="alert-icon" />
-                <span>{erroModal}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleAvaliar} className="form-stack">
-              <div className="field">
-                <label className="field-label" htmlFor="nomeAvaliador">Seu nome</label>
-                <input
-                  id="nomeAvaliador"
-                  className="field-input"
-                  value={nomeAvaliador}
-                  onChange={e => setNomeAvaliador(e.target.value)}
-                  placeholder="Ex.: Maria Silva"
-                  required
-                  maxLength={100}
-                />
-              </div>
-
-              <div className="field">
-                <span className="field-label">Nota (1 a 5 estrelas)</span>
-                <div className="star-row">
-                  {[1, 2, 3, 4, 5].map(n => (
-                    <button
-                      key={n}
-                      type="button"
-                      className={`star-btn ${nota === n ? 'selected' : ''}`}
-                      onClick={() => setNota(n)}
-                    >
-                      <Star size={16} fill={n <= nota ? 'currentColor' : 'none'} />
-                      {n}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="row-actions" style={{ justifyContent: 'flex-end', marginTop: '0.5rem' }}>
-                <button type="button" className="btn btn-ghost" onClick={() => setAvaliando(null)}>
-                  Cancelar
-                </button>
-                <button type="submit" className="btn btn-primary" disabled={enviando}>
-                  {enviando ? <span className="spinner" /> : 'Enviar Avaliação'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {aviso && (
-        <div className="toast">
-          <CheckCircle2 size={18} />
-          <span>{aviso}</span>
-        </div>
-      )}
     </div>
   )
 }
