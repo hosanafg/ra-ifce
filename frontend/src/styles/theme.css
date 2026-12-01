@@ -4,8 +4,6 @@
    Contraste: WCAG AA+ para astigmatismo / baixa visão
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,300;0,6..12,400;0,6..12,500;0,6..12,600;0,6..12,700;0,6..12,800;1,6..12,400&display=swap');
-
 :root {
   /* Verde musgo: escala */
   --moss-50:  #f2f7f0;
@@ -106,7 +104,9 @@
 }
 
 /* ── Reset & Base ── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+}
 
 html {
   font-size: 16px;
