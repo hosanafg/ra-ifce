@@ -14,12 +14,6 @@ export default function HeroSection() {
       aria-label="Apresentação Cozinha e Estoque"
       className="hero-section relative min-h-screen w-full overflow-x-clip border-0 shadow-none"
     >
-      {/* Camada única com apenas as 2 luzes verde-lima nos cantos (sem respiração) */}
-      <div
-        aria-hidden="true"
-        className="hero-lights-layer absolute inset-0 pointer-events-none z-0"
-      />
-
       {/* Botões flutuantes de login e tema (canto superior direito) */}
       <nav
         aria-label="Ações de acesso e tema"
@@ -30,7 +24,7 @@ export default function HeroSection() {
           onClick={toggleTheme}
           aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
           title={theme === 'dark' ? 'Modo claro' : 'Modo escuro'}
-          className="hero-glass-btn w-[44px] h-[44px] rounded-full inline-flex items-center justify-center cursor-pointer"
+          className="hero-glass-btn w-[44px] h-[44px] rounded-[10px] inline-flex items-center justify-center cursor-pointer"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
@@ -61,7 +55,7 @@ export default function HeroSection() {
         {user ? (
           <Link
             to="/painel"
-            className="hero-glass-btn-accent group h-[44px] px-5 rounded-[10px] text-sm font-medium no-underline inline-flex items-center justify-center gap-2"
+            className="hero-glass-btn-accent group h-[44px] px-5 rounded-[10px] text-sm font-bold no-underline inline-flex items-center justify-center gap-2"
           >
             <span>Acessar Painel</span>
             <ArrowRight
@@ -74,13 +68,13 @@ export default function HeroSection() {
           <>
             <Link
               to="/login"
-              className="hero-glass-btn h-[44px] px-4 sm:px-5 rounded-[10px] text-sm font-medium no-underline inline-flex items-center justify-center"
+              className="hero-glass-btn h-[44px] px-4 sm:px-5 rounded-[10px] text-sm font-bold no-underline inline-flex items-center justify-center"
             >
               Entrar
             </Link>
             <Link
               to="/registrar"
-              className="hero-glass-btn-accent group h-[44px] px-4 sm:px-5 rounded-[10px] text-sm font-medium no-underline inline-flex items-center justify-center gap-2"
+              className="hero-glass-btn-accent group h-[44px] px-4 sm:px-5 rounded-[10px] text-sm font-bold no-underline inline-flex items-center justify-center gap-2"
             >
               <span>Criar Conta</span>
               <ArrowRight
@@ -131,7 +125,7 @@ export default function HeroSection() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to={user ? '/painel' : '/login'}
-              className="hero-glass-btn-accent group h-[44px] px-6 rounded-[10px] text-sm font-medium no-underline inline-flex items-center justify-center gap-2.5"
+              className="hero-glass-btn-accent group h-[44px] px-6 rounded-[10px] text-sm font-bold no-underline inline-flex items-center justify-center gap-2.5"
             >
               <span>{user ? 'Ir para o Painel' : 'Área da Equipe'}</span>
               <ArrowRight

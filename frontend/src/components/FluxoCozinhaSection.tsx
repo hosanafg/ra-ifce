@@ -25,8 +25,8 @@ const PAINEIS: FluxoPanel[] = [
       'Cadastro de alimentos, emissão e baixa de notas de entrada com lote e validade.',
     Icon: Package,
     iconColorIdle: 'var(--fluxo-icon-idle-1, #C1D032)',
-    iconColorActive: '#C1D032',
-    gradient: 'var(--fluxo-card-1, linear-gradient(165deg, #16291A 0%, #1A301E 48%, #25421B 100%))',
+    iconColorActive: 'var(--fluxo-icon-active-1, #C1D032)',
+    gradient: 'var(--fluxo-card-1, linear-gradient(165deg, #162B1B 0%, #1B3420 55%, #203D25 100%))',
   },
   {
     id: 'nutricionista',
@@ -35,8 +35,8 @@ const PAINEIS: FluxoPanel[] = [
       'Fichas técnicas por kg, disponibilidade em estoque e planejamento de cardápios semanais.',
     Icon: UtensilsCrossed,
     iconColorIdle: 'var(--fluxo-icon-idle-2, #D7DC9A)',
-    iconColorActive: '#D7DC9A',
-    gradient: 'var(--fluxo-card-2, linear-gradient(165deg, #1E3820 0%, #2B4E24 50%, #3C6B30 100%))',
+    iconColorActive: 'var(--fluxo-icon-active-2, #D7DC9A)',
+    gradient: 'var(--fluxo-card-2, linear-gradient(165deg, #0E1B12 0%, #122317 55%, #162B1B 100%))',
   },
   {
     id: 'retiradas',
@@ -44,8 +44,8 @@ const PAINEIS: FluxoPanel[] = [
     descricao: 'Conferência e confirmação de saída do estoque.',
     Icon: ClipboardCheck,
     iconColorIdle: 'var(--fluxo-icon-idle-3, #C1D032)',
-    iconColorActive: '#C1D032',
-    gradient: 'var(--fluxo-card-3, linear-gradient(165deg, #274723 0%, #3A672F 50%, #4D8440 100%))',
+    iconColorActive: 'var(--fluxo-icon-active-3, #C1D032)',
+    gradient: 'var(--fluxo-card-3, linear-gradient(165deg, #162B1B 0%, #1C3621 55%, #224027 100%))',
   },
 ]
 
@@ -246,7 +246,9 @@ export default function FluxoCozinhaSection({ footer }: FluxoCozinhaSectionProps
                   <h3
                     className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight transition-all duration-200"
                     style={{
-                      color: isActive ? '#D7DC9A' : 'var(--fluxo-ink-idle, #D7DC9A)',
+                      color: isActive
+                        ? 'var(--fluxo-ink-active, #D7DC9A)'
+                        : 'var(--fluxo-ink-idle, #D7DC9A)',
                       opacity: isActive ? 1 : 0.85,
                     }}
                   >
@@ -280,7 +282,7 @@ export default function FluxoCozinhaSection({ footer }: FluxoCozinhaSectionProps
                         },
                       }}
                       className="mt-2 max-w-[36ch] text-[18px] leading-[1.6] font-normal text-center"
-                      style={{ color: '#D7DC9A' }}
+                      style={{ color: 'var(--fluxo-desc-active, #D7DC9A)' }}
                     >
                       {panel.descricao}
                     </motion.p>

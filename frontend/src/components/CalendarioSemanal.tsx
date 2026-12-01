@@ -175,10 +175,16 @@ export default function CalendarioSemanal({
     <section
       id="cardapio-semana"
       aria-labelledby="calendario-semana-titulo"
-      className="relative z-10 w-full pt-12 pb-44 md:pt-16 md:pb-56 border-0 shadow-none"
+      className="relative z-10 w-full py-24 md:py-32 border-0 shadow-none"
       style={{ backgroundColor: 'var(--cal-bg)' }}
     >
-      <div className="max-w-[1200px] mx-auto px-6 md:px-10">
+      {/* Semicírculos (180°) centralizados nas bordas esquerda e direita do calendário */}
+      <div
+        aria-hidden="true"
+        className="cal-lights-layer absolute -top-40 -bottom-40 inset-x-0 pointer-events-none z-0"
+      />
+
+      <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10">
         {/* Cabeçalho editorial do calendário */}
         <div className="grid grid-cols-12 gap-y-6 items-end mb-8 md:mb-10">
           <div className="col-span-12 md:col-span-7">
@@ -199,7 +205,7 @@ export default function CalendarioSemanal({
               type="button"
               onClick={handleToday}
               disabled={weekOffset === 0}
-              className="cal-nav-btn h-[38px] px-4 rounded-[10px] border-0 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="cal-nav-btn h-[38px] px-4 rounded-[10px] text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               Hoje
             </button>
@@ -209,7 +215,7 @@ export default function CalendarioSemanal({
                 type="button"
                 onClick={handlePrevWeek}
                 aria-label="Semana anterior"
-                className="cal-nav-btn w-[38px] h-[38px] inline-flex items-center justify-center rounded-[10px] border-0 cursor-pointer"
+                className="cal-nav-btn w-[38px] h-[38px] inline-flex items-center justify-center rounded-[10px] cursor-pointer"
               >
                 <ChevronLeft size={18} aria-hidden="true" />
               </button>
@@ -218,7 +224,7 @@ export default function CalendarioSemanal({
                 type="button"
                 onClick={handleNextWeek}
                 aria-label="Próxima semana"
-                className="cal-nav-btn w-[38px] h-[38px] inline-flex items-center justify-center rounded-[10px] border-0 cursor-pointer"
+                className="cal-nav-btn w-[38px] h-[38px] inline-flex items-center justify-center rounded-[10px] cursor-pointer"
               >
                 <ChevronRight size={18} aria-hidden="true" />
               </button>

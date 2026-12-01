@@ -1,9 +1,8 @@
-/* ── Paleta Editorial da Landing Page (Tema claro padrão + Tema escuro #0E1B12) ── */
+/* ── Paleta Editorial da Landing Page (Fundo único + Semicírculos 180° no Calendário) ── */
 .public-editorial {
   --hero-top: clamp(120px, 20vh, 200px);
-  --transition-h: clamp(140px, 20vh, 240px);
 
-  /* Tema claro (padrão) */
+  /* Tema claro (padrão) — cor única de fundo em toda a página */
   --bg: #F4F2EA;
   --surface: #FBFAF6;
   --text: #1A301E;
@@ -14,79 +13,62 @@
   --khaki: #C9B79B;
   --gray: #D1CCC8;
 
-  /* Calendário — tema claro (fundo verde-lima suave #D7DC9A, sem bordas nem sombras) */
-  --cal-bg: #D7DC9A;
-  --cal-card: #E4E6BE;
-  --cal-card-hover: #EEEED2;
-  --cal-today: rgba(193, 208, 50, 0.42);
+  /* Calendário — mesma cor única de fundo da página */
+  --cal-bg: var(--bg);
+  --cal-card: rgba(26, 48, 30, 0.05);
+  --cal-card-hover: rgba(26, 48, 30, 0.09);
+  --cal-today: rgba(215, 220, 154, 0.55);
   --cal-today-num: #1A301E;
-  --cal-nav: #E4E6BE;
-  --cal-nav-hover: #EEEED2;
 
   /* Modal e chips */
-  --ed-bg: var(--cal-bg);
+  --ed-bg: var(--bg);
   --ed-surface: var(--surface);
   --ed-chip-bg: rgba(26, 48, 30, 0.07);
   --ed-ink: var(--text);
   --ed-muted: var(--text-muted);
   --ed-faint: rgba(26, 48, 30, 0.34);
 
-  /* Apenas 2 luzes verde-lima nos cantos do hero (opacidades ~0.5x no claro) */
-  --hero-lights:
+  /* Semicírculos (180°) centralizados nas bordas esquerda e direita do calendário (verde escuro no claro) */
+  --cal-lights:
     radial-gradient(
-      circle 55vw at 100% 0%,
-      rgba(193, 208, 50, 0.16) 0%,
-      rgba(193, 208, 50, 0.06) 40%,
-      transparent 70%
+      circle 42vw at 0% 50%,
+      rgba(26, 48, 30, 0.18) 0%,
+      rgba(26, 48, 30, 0.07) 42%,
+      transparent 72%
     ),
     radial-gradient(
-      circle 55vw at 0% 100%,
-      rgba(193, 208, 50, 0.14) 0%,
-      rgba(193, 208, 50, 0.05) 40%,
-      transparent 70%
+      circle 42vw at 100% 50%,
+      rgba(26, 48, 30, 0.18) 0%,
+      rgba(26, 48, 30, 0.07) 42%,
+      transparent 72%
     );
 
-  /* Transições perceptuais em oklab (sem blur, sem cinza turvo) */
-  --blend-hero-cal: linear-gradient(
-    in oklab,
-    rgba(244, 242, 234, 0) 0%,
-    rgba(244, 242, 234, 0.45) 28%,
-    #E6E8C2 66%,
-    #D7DC9A 100%
-  );
-  --blend-cal-fluxo: linear-gradient(
-    in oklab,
-    #D7DC9A 0%,
-    #E0E3B6 35%,
-    #E9EAD0 70%,
-    #F1F0E2 100%
-  );
+  /* Botões sem borda em negrito — hover com borda retangular 2px verde escuro + fundo semitransparente */
+  --btn-text: #1A301E;
+  --btn-bg-idle: transparent;
+  --btn-bg-accent-idle: rgba(26, 48, 30, 0.06);
+  --btn-bg-hover: rgba(26, 48, 30, 0.10);
+  --btn-border-hover: #1A301E;
 
-  /* Cards Fluxo da Cozinha — tema claro (base #F1F0E2 que estava no calendário) */
-  --fluxo-bg: #F1F0E2;
-  --fluxo-card-1: linear-gradient(165deg, #F5F4EA 0%, #F1F0E2 55%, #E6E5D0 100%);
+  /* Cards Fluxo da Cozinha — tema claro (mesma base --bg) */
+  --fluxo-bg: var(--bg);
+  --fluxo-card-1: linear-gradient(165deg, #F4F2EA 0%, #ECEADB 55%, #E3E0CC 100%);
   --fluxo-card-2: linear-gradient(165deg, #EFECE0 0%, #E7E2CE 55%, #DDD5BC 100%);
-  --fluxo-card-3: linear-gradient(165deg, #EFF0DF 0%, #E6E8CE 55%, #DBDDB8 100%);
+  --fluxo-card-3: linear-gradient(165deg, #EFF0DF 0%, #E5E6CC 55%, #DADCB6 100%);
   --fluxo-ink-idle: #1A301E;
   --fluxo-icon-idle-1: #1A301E;
   --fluxo-icon-idle-2: #581F0B;
   --fluxo-icon-idle-3: #1A301E;
   --fluxo-overlay-bg: rgba(26, 48, 30, 0.80);
+  --fluxo-ink-active: #D7DC9A;
+  --fluxo-icon-active-1: #C1D032;
+  --fluxo-icon-active-2: #D7DC9A;
+  --fluxo-icon-active-3: #C1D032;
+  --fluxo-desc-active: #D7DC9A;
   --fluxo-footer-bg: rgba(244, 242, 234, 0.52);
   --fluxo-footer-text: #1A301E;
   --fluxo-footer-icon: #1A301E;
   --fluxo-footer-icon-hover: #581F0B;
-
-  /* Botões glass (claro) */
-  --glass-bg: rgba(26, 48, 30, 0.07);
-  --glass-bg-hover: rgba(26, 48, 30, 0.14);
-  --glass-border: rgba(26, 48, 30, 0.18);
-  --glass-text: #1A301E;
-
-  --glass-accent-bg: rgba(193, 208, 50, 0.24);
-  --glass-accent-bg-hover: rgba(193, 208, 50, 0.34);
-  --glass-accent-border: rgba(26, 48, 30, 0.22);
-  --glass-accent-text: #1A301E;
 
   background-color: var(--bg);
   color: var(--text);
@@ -103,87 +85,66 @@
   --khaki: #C9B79B;
   --gray: #D1CCC8;
 
-  /* Calendário — tema escuro (sem bordas nem sombras) */
-  --cal-bg: #0E1B12;
-  --cal-card: rgba(215, 220, 154, 0.06);
-  --cal-card-hover: rgba(215, 220, 154, 0.10);
+  /* Calendário — mesma cor única de fundo da página */
+  --cal-bg: var(--bg);
+  --cal-card: rgba(244, 242, 234, 0.06);
+  --cal-card-hover: rgba(244, 242, 234, 0.10);
   --cal-today: rgba(193, 208, 50, 0.18);
   --cal-today-num: #D1CCC8;
-  --cal-nav: rgba(215, 220, 154, 0.06);
-  --cal-nav-hover: rgba(215, 220, 154, 0.12);
 
-  --ed-bg: var(--cal-bg);
+  --ed-bg: var(--bg);
   --ed-surface: var(--surface);
-  --ed-chip-bg: rgba(215, 220, 154, 0.08);
+  --ed-chip-bg: rgba(244, 242, 234, 0.08);
   --ed-ink: var(--text);
   --ed-muted: var(--text-muted);
   --ed-faint: rgba(209, 204, 200, 0.32);
 
-  /* Apenas 2 luzes verde-lima nos cantos do hero */
-  --hero-lights:
+  /* Semicírculos (180°) nas bordas esquerda e direita do calendário (bege do tema claro no escuro) */
+  --cal-lights:
     radial-gradient(
-      circle 55vw at 100% 0%,
-      rgba(193, 208, 50, 0.32) 0%,
-      rgba(193, 208, 50, 0.12) 40%,
-      transparent 70%
+      circle 42vw at 0% 50%,
+      rgba(244, 242, 234, 0.18) 0%,
+      rgba(244, 242, 234, 0.06) 42%,
+      transparent 72%
     ),
     radial-gradient(
-      circle 55vw at 0% 100%,
-      rgba(193, 208, 50, 0.28) 0%,
-      rgba(193, 208, 50, 0.10) 40%,
-      transparent 70%
+      circle 42vw at 100% 50%,
+      rgba(244, 242, 234, 0.18) 0%,
+      rgba(244, 242, 234, 0.06) 42%,
+      transparent 72%
     );
 
-  /* Transições perceptuais em oklab (de #0E1B12 até #1A301E) */
-  --blend-hero-cal: linear-gradient(
-    in oklab,
-    rgba(14, 27, 18, 0) 0%,
-    rgba(14, 27, 18, 0.45) 35%,
-    #0E1B12 82%,
-    #0E1B12 100%
-  );
-  --blend-cal-fluxo: linear-gradient(
-    in oklab,
-    #0E1B12 0%,
-    #112015 35%,
-    #152819 70%,
-    #1A301E 100%
-  );
+  /* Botões sem borda em negrito — hover com borda retangular 2px bege (#F4F2EA) + fundo semitransparente */
+  --btn-text: #F4F2EA;
+  --btn-bg-idle: transparent;
+  --btn-bg-accent-idle: rgba(244, 242, 234, 0.08);
+  --btn-bg-hover: rgba(244, 242, 234, 0.12);
+  --btn-border-hover: #F4F2EA;
 
-  /* Cards Fluxo da Cozinha — tema escuro */
-  --fluxo-bg: #1A301E;
-  --fluxo-card-1: linear-gradient(165deg, #16291A 0%, #1A301E 48%, #25421B 100%);
-  --fluxo-card-2: linear-gradient(165deg, #1E3820 0%, #2B4E24 50%, #3C6B30 100%);
-  --fluxo-card-3: linear-gradient(165deg, #274723 0%, #3A672F 50%, #4D8440 100%);
+  /* Cards Fluxo da Cozinha — tema escuro (verde escuro, o mais escuro no meio + hover bege #F4F2EA) */
+  --fluxo-bg: var(--bg);
+  --fluxo-card-1: linear-gradient(165deg, #162B1B 0%, #1B3420 55%, #203D25 100%);
+  --fluxo-card-2: linear-gradient(165deg, #0E1B12 0%, #122317 55%, #162B1B 100%);
+  --fluxo-card-3: linear-gradient(165deg, #162B1B 0%, #1C3621 55%, #224027 100%);
   --fluxo-ink-idle: #D7DC9A;
   --fluxo-icon-idle-1: #C1D032;
   --fluxo-icon-idle-2: #D7DC9A;
   --fluxo-icon-idle-3: #C1D032;
-  --fluxo-overlay-bg: rgba(26, 48, 30, 0.72);
+  --fluxo-overlay-bg: rgba(244, 242, 234, 0.88);
+  --fluxo-ink-active: #1A301E;
+  --fluxo-icon-active-1: #1A301E;
+  --fluxo-icon-active-2: #581F0B;
+  --fluxo-icon-active-3: #1A301E;
+  --fluxo-desc-active: #1A301E;
   --fluxo-footer-bg: rgba(26, 48, 30, 0.48);
   --fluxo-footer-text: rgba(247, 247, 244, 0.92);
   --fluxo-footer-icon: #D7DC9A;
   --fluxo-footer-icon-hover: #C1D032;
-
-  /* Botões glass ajustados para #0E1B12 */
-  --glass-bg: rgba(215, 220, 154, 0.06);
-  --glass-bg-hover: rgba(215, 220, 154, 0.14);
-  --glass-border: rgba(215, 220, 154, 0.14);
-  --glass-text: #D7DC9A;
-
-  --glass-accent-bg: rgba(193, 208, 50, 0.18);
-  --glass-accent-bg-hover: rgba(193, 208, 50, 0.26);
-  --glass-accent-border: rgba(193, 208, 50, 0.36);
-  --glass-accent-text: #D7DC9A;
 }
 
 .hero-section {
   background-color: var(--bg);
   color: var(--text);
-}
-
-.hero-lights-layer {
-  background-image: var(--hero-lights);
 }
 
 /* Imagem do hero: sem clip-path, bordas esquerda (~12%) e inferior (~15%) suaves */
@@ -206,67 +167,53 @@
   mix-blend-mode: normal;
 }
 
-/* Botões glass */
+/* Botões sem borda com fonte em negrito + linha retangular 2px e hover semitransparente */
 .hero-glass-btn,
-.hero-glass-btn-accent {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+.hero-glass-btn-accent,
+.cal-nav-btn {
+  font-weight: 700;
+  color: var(--btn-text);
+  border: 2px solid transparent;
+  box-shadow: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   transition: background-color 180ms ease-out, border-color 180ms ease-out, transform 180ms ease-out;
 }
 
-.hero-glass-btn {
-  background-color: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  color: var(--glass-text);
-}
-
-.hero-glass-btn:hover {
-  background-color: var(--glass-bg-hover);
-  color: var(--glass-text);
-  transform: translateY(-1px);
+.hero-glass-btn,
+.cal-nav-btn {
+  background-color: var(--btn-bg-idle);
 }
 
 .hero-glass-btn-accent {
-  background-color: var(--glass-accent-bg);
-  border: 1px solid var(--glass-accent-border);
-  color: var(--glass-accent-text);
+  background-color: var(--btn-bg-accent-idle);
 }
 
-.hero-glass-btn-accent:hover {
-  background-color: var(--glass-accent-bg-hover);
-  color: var(--glass-accent-text);
+.hero-glass-btn:hover,
+.hero-glass-btn-accent:hover,
+.cal-nav-btn:hover:not(:disabled) {
+  background-color: var(--btn-bg-hover);
+  border-color: var(--btn-border-hover);
+  color: var(--btn-text);
   transform: translateY(-1px);
 }
 
 .hero-glass-btn:active,
-.hero-glass-btn-accent:active {
+.hero-glass-btn-accent:active,
+.cal-nav-btn:active:not(:disabled) {
   transform: scale(0.98);
 }
 
 .hero-glass-btn:focus-visible,
-.hero-glass-btn-accent:focus-visible {
+.hero-glass-btn-accent:focus-visible,
+.cal-nav-btn:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px #C1D032;
 }
 
-/* ── Zonas de transição perceptuais (oklab, sem blur, sem emenda) ── */
-.section-transition {
-  position: relative;
-  height: var(--transition-h);
-  margin-top: calc(var(--transition-h) * -1);
-  pointer-events: none;
-  z-index: 20;
-  border: 0;
-  outline: 0;
-  box-shadow: none;
-}
-
-.section-transition-hero-cal {
-  background: var(--blend-hero-cal);
-}
-
-.section-transition-cal-fluxo {
-  background: var(--blend-cal-fluxo);
+/* Semicírculos (180°) centralizados nas bordas esquerda e direita da seção do calendário */
+.cal-lights-layer {
+  background-image: var(--cal-lights);
 }
 
 /* ── Calendário sem bordas e sem sombras ── */
@@ -291,27 +238,6 @@
 }
 
 .cal-day-card:focus-visible {
-  outline: 2px solid #C1D032;
-  outline-offset: 2px;
-}
-
-.cal-nav-btn {
-  background-color: var(--cal-nav);
-  color: var(--ed-ink);
-  border: 0;
-  box-shadow: none;
-  transition: background-color 160ms ease-out, transform 160ms ease-out;
-}
-
-.cal-nav-btn:hover:not(:disabled) {
-  background-color: var(--cal-nav-hover);
-}
-
-.cal-nav-btn:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.cal-nav-btn:focus-visible {
   outline: 2px solid #C1D032;
   outline-offset: 2px;
 }

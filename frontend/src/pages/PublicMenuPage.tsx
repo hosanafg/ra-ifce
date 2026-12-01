@@ -59,23 +59,17 @@ export default function PublicMenuPage() {
 
   return (
     <div className="public-editorial min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)]">
-      <main className="flex-1">
+      <main className="flex-1 overflow-x-clip">
         {/* Hero em tela cheia sem cabeçalho nem divisória */}
         <HeroSection />
 
-        {/* Zona de transição perceptual oklab: Hero → Calendário */}
-        <div aria-hidden="true" className="section-transition section-transition-hero-cal" />
-
-        {/* Seção Calendário Semanal sem bordas nem sombras + Modal de Avaliação */}
+        {/* Seção Calendário Semanal (mesma cor única de fundo + semicírculos 180° nas laterais) */}
         <CalendarioSemanal
           refeicoesPorData={refeicoesPorData}
           itensPorData={itensPorData}
           loading={loading}
           onWeekRangeChange={handleWeekRangeChange}
         />
-
-        {/* Zona de transição perceptual oklab: Calendário → Fluxo da Cozinha */}
-        <div aria-hidden="true" className="section-transition section-transition-cal-fluxo" />
       </main>
 
       {/* Cards Fluxo da Cozinha + Rodapé semitransparente */}
