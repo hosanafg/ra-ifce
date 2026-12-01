@@ -11,6 +11,7 @@ import {
   Plus,
   UtensilsCrossed,
 } from 'lucide-react'
+import AdminAvaliacoesStats from '../components/AdminAvaliacoesStats'
 import AppLayout from '../components/AppLayout'
 import { useAuth } from '../contexts/AuthContext'
 import {
@@ -342,6 +343,7 @@ export default function DashboardPage() {
               </div>
             </>
           )}
+          {user?.papel === 'ADMIN' && <AdminAvaliacoesStats />}
         </>
       )}
     </AppLayout>

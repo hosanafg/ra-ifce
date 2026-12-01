@@ -8,7 +8,8 @@ interface FluxoPanel {
   titulo: string
   descricao: string
   Icon: LucideIcon
-  iconColor: string
+  iconColorIdle: string
+  iconColorActive: string
   gradient: string
 }
 
@@ -23,8 +24,9 @@ const PAINEIS: FluxoPanel[] = [
     descricao:
       'Cadastro de alimentos, emissão e baixa de notas de entrada com lote e validade.',
     Icon: Package,
-    iconColor: '#C1D032',
-    gradient: 'linear-gradient(165deg, #16291A 0%, #1A301E 48%, #25421B 100%)',
+    iconColorIdle: 'var(--fluxo-icon-idle-1, #C1D032)',
+    iconColorActive: '#C1D032',
+    gradient: 'var(--fluxo-card-1, linear-gradient(165deg, #16291A 0%, #1A301E 48%, #25421B 100%))',
   },
   {
     id: 'nutricionista',
@@ -32,16 +34,18 @@ const PAINEIS: FluxoPanel[] = [
     descricao:
       'Fichas técnicas por kg, disponibilidade em estoque e planejamento de cardápios semanais.',
     Icon: UtensilsCrossed,
-    iconColor: '#D7DC9A',
-    gradient: 'linear-gradient(165deg, #1E3820 0%, #2B4E24 50%, #3C6B30 100%)',
+    iconColorIdle: 'var(--fluxo-icon-idle-2, #D7DC9A)',
+    iconColorActive: '#D7DC9A',
+    gradient: 'var(--fluxo-card-2, linear-gradient(165deg, #1E3820 0%, #2B4E24 50%, #3C6B30 100%))',
   },
   {
     id: 'retiradas',
     titulo: 'Notas de Retirada',
     descricao: 'Conferência e confirmação de saída do estoque.',
     Icon: ClipboardCheck,
-    iconColor: '#C1D032',
-    gradient: 'linear-gradient(165deg, #274723 0%, #3A672F 50%, #4D8440 100%)',
+    iconColorIdle: 'var(--fluxo-icon-idle-3, #C1D032)',
+    iconColorActive: '#C1D032',
+    gradient: 'var(--fluxo-card-3, linear-gradient(165deg, #274723 0%, #3A672F 50%, #4D8440 100%))',
   },
 ]
 
@@ -92,8 +96,11 @@ export default function FluxoCozinhaSection({ footer }: FluxoCozinhaSectionProps
   return (
     <section
       aria-label="Fluxo da Cozinha"
-      className="relative w-full min-h-screen h-screen flex flex-col md:flex-row gap-0 overflow-hidden bg-[#1A301E] border-0 shadow-none select-none"
-      style={{ fontFamily: "var(--font-base, 'Nunito Sans', 'Nunito', sans-serif)" }}
+      className="relative w-full min-h-screen h-screen flex flex-col md:flex-row gap-0 overflow-hidden border-0 shadow-none select-none"
+      style={{
+        backgroundColor: 'var(--fluxo-bg, #1A301E)',
+        fontFamily: "var(--font-base, 'Nunito Sans', 'Nunito', sans-serif)",
+      }}
     >
       <h2 className="sr-only">Fluxo da Cozinha</h2>
 
@@ -148,7 +155,7 @@ export default function FluxoCozinhaSection({ footer }: FluxoCozinhaSectionProps
                 setFocusedId(prev => (prev === panel.id ? null : prev))
               }}
               onKeyDown={e => handleKeyDown(e, panel.id)}
-              className="relative isolate min-h-[33.333vh] md:min-h-0 h-full w-full overflow-hidden border-0 shadow-none cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#C1D032]"
+              className="fluxo-col-fade relative isolate min-h-[33.333vh] md:min-h-0 h-full w-full overflow-hidden border-0 shadow-none cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#C1D032]"
             >
               {/* Textura de papel a 25% de opacidade no modo overlay */}
               <motion.div
@@ -198,7 +205,7 @@ export default function FluxoCozinhaSection({ footer }: FluxoCozinhaSectionProps
                     }}
                     className="absolute inset-0 pointer-events-none z-10"
                     style={{
-                      backgroundColor: 'rgba(26, 48, 30, 0.72)',
+                      backgroundColor: 'var(--fluxo-overlay-bg, rgba(26, 48, 30, 0.72))',
                       backdropFilter: 'blur(6px)',
                       WebkitBackdropFilter: 'blur(6px)',
                     }}
@@ -229,14 +236,17 @@ export default function FluxoCozinhaSection({ footer }: FluxoCozinhaSectionProps
                     size={72}
                     strokeWidth={1.6}
                     aria-hidden="true"
-                    style={{ color: panel.iconColor }}
+                    style={{
+                      color: isActive ? panel.iconColorActive : panel.iconColorIdle,
+                      transition: 'color 200ms ease-out',
+                    }}
                     className="mb-4 shrink-0 w-14 h-14 md:w-[72px] md:h-[72px]"
                   />
 
                   <h3
-                    className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight transition-opacity duration-200"
+                    className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight transition-all duration-200"
                     style={{
-                      color: '#D7DC9A',
+                      color: isActive ? '#D7DC9A' : 'var(--fluxo-ink-idle, #D7DC9A)',
                       opacity: isActive ? 1 : 0.85,
                     }}
                   >

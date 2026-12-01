@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 public final class Dtos {
     private Dtos() {}
@@ -72,4 +73,33 @@ public final class Dtos {
                                    @NotNull @Min(1) @Max(5) Integer nota) {}
     public record ResumoAvaliacao(Long itemCardapioId, String prato, LocalDate dia, Double media, long totalAvaliacoes) {}
     public record AvaliacaoDetalhe(Long id, String nomeAvaliador, int nota, LocalDateTime criadaEm) {}
+
+    // ---- avaliações públicas por prato/dia (anônimas por cliente_token) ----
+    public record AvaliacaoPratoItemRequest(
+            @NotNull Long pratoId,
+            @NotNull LocalDate data,
+            @NotNull @Min(1) @Max(5) Integer nota,
+            @Size(max = 60) String tipoRefeicao) {}
+    public record AvaliacaoPratoLoteRequest(
+            String clienteToken,
+            @NotEmpty List<@Valid AvaliacaoPratoItemRequest> avaliacoes) {}
+    public record AvaliacaoVisitanteResponse(Long pratoId, LocalDate data, int nota, String tipoRefeicao) {}
+    public record EstatisticaPrato(
+            Long pratoId,
+            String prato,
+            String tipoRefeicao,
+            double media,
+            long total,
+            Map<Integer, Long> distribuicao,
+            LocalDateTime ultimaAvaliacao) {}
+    public record MediaDiaria(LocalDate data, double media, long total) {}
+    public record EstatisticasAvaliacoesResponse(
+            double mediaGeral,
+            long totalAvaliacoes,
+            EstatisticaPrato melhorPrato,
+            EstatisticaPrato piorPrato,
+            Map<Integer, Long> distribuicaoGeral,
+            List<MediaDiaria> serieDiaria,
+            List<EstatisticaPrato> pratos,
+            List<String> tiposDisponiveis) {}
 }

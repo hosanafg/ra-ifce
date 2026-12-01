@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import CalendarioSemanal from '../components/CalendarioSemanal'
 import type { RefeicoesDia } from '../components/CalendarioSemanal'
 import FluxoCozinhaSection from '../components/FluxoCozinhaSection'
 import HeroSection from '../components/HeroSection'
-import { cardapioHojeApi } from '../services/api'
+import { cardapioHojeApi, cardapioSemanaApi } from '../services/api'
 import type { ItemCardapioResponse } from '../types'
 import './PublicMenuPage.css'
 
@@ -14,51 +14,71 @@ function normalizeIsoDate(raw: string): string {
   return raw.slice(0, 10)
 }
 
-function agruparRefeicoesPorData(itens: ItemCardapioResponse[]): RefeicoesDia[] {
-  const porData = new Map<string, Set<string>>()
+function agruparPorData(itens: ItemCardapioResponse[]) {
+  const itensPorData: Record<string, ItemCardapioResponse[]> = {}
+  const tiposPorData = new Map<string, Set<string>>()
 
   for (const item of itens) {
     if (!item.dia) continue
     const dataIso = normalizeIsoDate(item.dia)
-    const tipo = item.categoria?.trim()
-    if (!tipo) continue
+    if (!itensPorData[dataIso]) itensPorData[dataIso] = []
+    itensPorData[dataIso].push(item)
 
-    if (!porData.has(dataIso)) {
-      porData.set(dataIso, new Set())
-    }
-    porData.get(dataIso)!.add(tipo)
+    const tipo = item.categoria?.trim() || 'Refeição'
+    if (!tiposPorData.has(dataIso)) tiposPorData.set(dataIso, new Set())
+    tiposPorData.get(dataIso)!.add(tipo)
   }
 
-  return Array.from(porData.entries()).map(([data, tipos]) => ({
-    data,
-    tiposRefeicao: Array.from(tipos),
-  }))
+  const refeicoesPorData: RefeicoesDia[] = Array.from(tiposPorData.entries()).map(
+    ([data, tipos]) => ({
+      data,
+      tiposRefeicao: Array.from(tipos),
+    })
+  )
+
+  return { itensPorData, refeicoesPorData }
 }
 
 export default function PublicMenuPage() {
   const [itens, setItens] = useState<ItemCardapioResponse[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    cardapioHojeApi()
+  const handleWeekRangeChange = useCallback((de: string, ate: string) => {
+    setLoading(true)
+    cardapioSemanaApi(de, ate)
       .then(setItens)
-      .catch(() => setItens([]))
+      .catch(() =>
+        cardapioHojeApi()
+          .then(setItens)
+          .catch(() => setItens([]))
+      )
       .finally(() => setLoading(false))
   }, [])
 
-  const refeicoesPorData = useMemo(() => agruparRefeicoesPorData(itens), [itens])
+  const { itensPorData, refeicoesPorData } = useMemo(() => agruparPorData(itens), [itens])
 
   return (
-    <div className="public-editorial min-h-screen flex flex-col bg-[var(--ed-bg)] text-[var(--ed-ink)]">
+    <div className="public-editorial min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)]">
       <main className="flex-1">
-        {/* Hero em tela cheia sem cabeçalho nem divisória inferior */}
+        {/* Hero em tela cheia sem cabeçalho nem divisória */}
         <HeroSection />
 
-        {/* Seção Calendário Semanal */}
-        <CalendarioSemanal refeicoesPorData={refeicoesPorData} loading={loading} />
+        {/* Zona de transição perceptual oklab: Hero → Calendário */}
+        <div aria-hidden="true" className="section-transition section-transition-hero-cal" />
+
+        {/* Seção Calendário Semanal sem bordas nem sombras + Modal de Avaliação */}
+        <CalendarioSemanal
+          refeicoesPorData={refeicoesPorData}
+          itensPorData={itensPorData}
+          loading={loading}
+          onWeekRangeChange={handleWeekRangeChange}
+        />
+
+        {/* Zona de transição perceptual oklab: Calendário → Fluxo da Cozinha */}
+        <div aria-hidden="true" className="section-transition section-transition-cal-fluxo" />
       </main>
 
-      {/* Cards Fluxo da Cozinha + Rodapé semitransparente (mantidos intactos) */}
+      {/* Cards Fluxo da Cozinha + Rodapé semitransparente */}
       <FluxoCozinhaSection
         footer={
           <footer className="home-footer home-footer-overlay">

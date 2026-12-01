@@ -24,6 +24,12 @@ public class AvaliacaoService {
         return itens.findByDiaOrderByIdAsc(Datas.hoje()).stream().map(Mapeador::item).toList();
     }
 
+    /** Pratos servidos em um intervalo de datas (visão semanal pública). */
+    @Transactional(readOnly = true)
+    public List<ItemCardapioResponse> cardapioDoPeriodo(java.time.LocalDate de, java.time.LocalDate ate) {
+        return itens.findByDiaBetweenOrderByDiaAscIdAsc(de, ate).stream().map(Mapeador::item).toList();
+    }
+
     public void avaliar(AvaliacaoRequest r) {
         ItemCardapio item = itens.findById(r.itemCardapioId())
                 .orElseThrow(() -> RegraNegocioException.naoEncontrado("Prato do cardápio"));

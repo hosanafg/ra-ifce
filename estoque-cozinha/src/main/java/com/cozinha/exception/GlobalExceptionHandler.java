@@ -5,6 +5,7 @@ import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -38,5 +39,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Erro> integridade(DataIntegrityViolationException e) {
         return erro(HttpStatus.CONFLICT, "Operação viola uma restrição do banco (registro duplicado ou em uso).", null);
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Erro> status(ResponseStatusException e) {
+        HttpStatus s = HttpStatus.resolve(e.getStatusCode().value());
+        return erro(s != null ? s : HttpStatus.BAD_REQUEST, e.getReason() != null ? e.getReason() : "Erro na requisição.", null);
     }
 }

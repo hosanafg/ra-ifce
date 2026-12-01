@@ -187,3 +187,44 @@ export interface AvaliacaoDetalhe {
   nota: number
   criadaEm: string
 }
+
+export interface AvaliacaoPratoItemRequest {
+  pratoId: number
+  data: string
+  nota: number
+  tipoRefeicao?: string | null
+}
+
+export interface AvaliacaoVisitanteResponse {
+  pratoId: number
+  data: string
+  nota: number
+  tipoRefeicao?: string | null
+}
+
+export interface EstatisticaPrato {
+  pratoId: number
+  prato: string
+  tipoRefeicao?: string | null
+  media: number
+  total: number
+  distribuicao: Record<string, number>
+  ultimaAvaliacao: string
+}
+
+export interface MediaDiaria {
+  data: string
+  media: number
+  total: number
+}
+
+export interface EstatisticasAvaliacoesResponse {
+  mediaGeral: number
+  totalAvaliacoes: number
+  melhorPrato: EstatisticaPrato | null
+  piorPrato: EstatisticaPrato | null
+  distribuicaoGeral: Record<string, number>
+  serieDiaria: MediaDiaria[]
+  pratos: EstatisticaPrato[]
+  tiposDisponiveis: string[]
+}

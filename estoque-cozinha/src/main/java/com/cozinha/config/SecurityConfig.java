@@ -34,6 +34,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/registrar", "/api/auth/login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/publico/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/publico/avaliacoes").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/avaliacoes").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/avaliacoes").permitAll()
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                 .anyRequest().authenticated())

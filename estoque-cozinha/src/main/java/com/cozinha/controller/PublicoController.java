@@ -20,6 +20,13 @@ public class PublicoController {
     @GetMapping("/cardapio-hoje")
     public List<ItemCardapioResponse> cardapioDeHoje() { return avaliacoes.cardapioDeHoje(); }
 
+    @GetMapping("/cardapio-semana")
+    public List<ItemCardapioResponse> cardapioDaSemana(
+            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate de,
+            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate ate) {
+        return avaliacoes.cardapioDoPeriodo(de, ate);
+    }
+
     @PostMapping("/avaliacoes")
     public ResponseEntity<Map<String, String>> avaliar(@Valid @RequestBody AvaliacaoRequest r) {
         avaliacoes.avaliar(r);

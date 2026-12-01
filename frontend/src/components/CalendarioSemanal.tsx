@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion'
 import {
   Apple,
   ChevronLeft,
@@ -9,6 +9,8 @@ import {
   Utensils,
   UtensilsCrossed,
 } from 'lucide-react'
+import type { ItemCardapioResponse } from '../types'
+import ModalAvaliacaoDia from './ModalAvaliacaoDia'
 
 export interface RefeicoesDia {
   data: string // "YYYY-MM-DD"
@@ -17,7 +19,9 @@ export interface RefeicoesDia {
 
 interface CalendarioSemanalProps {
   refeicoesPorData?: RefeicoesDia[]
+  itensPorData?: Record<string, ItemCardapioResponse[]>
   loading?: boolean
+  onWeekRangeChange?: (de: string, ate: string) => void
 }
 
 const DIAS_SEMANA_PT = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'] as const
@@ -31,7 +35,7 @@ function toIsoDateLocal(date: Date): string {
 
 function getMondayOfWeek(baseDate: Date, weekOffset = 0): Date {
   const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate())
-  const day = d.getDay() // 0 = dom, 1 = seg, ..., 6 = sáb
+  const day = d.getDay()
   const diffToMonday = day === 0 ? -6 : 1 - day
   d.setDate(d.getDate() + diffToMonday + weekOffset * 7)
   return d
@@ -39,7 +43,6 @@ function getMondayOfWeek(baseDate: Date, weekOffset = 0): Date {
 
 function formatWeekRangePtBr(monday: Date): string {
   const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6)
-
   const monthFmt = new Intl.DateTimeFormat('pt-BR', { month: 'short' })
   const mStart = monthFmt.format(monday).replace('.', '')
   const mEnd = monthFmt.format(sunday).replace('.', '')
@@ -76,14 +79,17 @@ function getMealIcon(tipo: string) {
 
 export default function CalendarioSemanal({
   refeicoesPorData = [],
+  itensPorData = {},
   loading = false,
+  onWeekRangeChange,
 }: CalendarioSemanalProps) {
   const shouldReduceMotion = useReducedMotion()
   const [weekOffset, setWeekOffset] = useState(0)
   const [direction, setDirection] = useState(1)
+  const [diaSelecionado, setDiaSelecionado] = useState<string | null>(null)
+  const triggerBtnRef = useRef<HTMLButtonElement | null>(null)
 
   const todayIso = useMemo(() => toIsoDateLocal(new Date()), [])
-
   const monday = useMemo(() => getMondayOfWeek(new Date(), weekOffset), [weekOffset])
 
   const weekDays = useMemo(() => {
@@ -103,6 +109,13 @@ export default function CalendarioSemanal({
       }
     })
   }, [monday, todayIso])
+
+  const deIso = weekDays[0].iso
+  const ateIso = weekDays[6].iso
+
+  useEffect(() => {
+    onWeekRangeChange?.(deIso, ateIso)
+  }, [deIso, ateIso, onWeekRangeChange])
 
   const mealsMap = useMemo(() => {
     const map = new Map<string, string[]>()
@@ -138,6 +151,11 @@ export default function CalendarioSemanal({
     setWeekOffset(0)
   }
 
+  function handleCloseModal() {
+    setDiaSelecionado(null)
+    window.setTimeout(() => triggerBtnRef.current?.focus(), 40)
+  }
+
   const slideVariants = {
     enter: (dir: number) => ({
       opacity: 0,
@@ -157,7 +175,8 @@ export default function CalendarioSemanal({
     <section
       id="cardapio-semana"
       aria-labelledby="calendario-semana-titulo"
-      className="w-full py-16 md:py-24"
+      className="relative z-10 w-full pt-12 pb-44 md:pt-16 md:pb-56 border-0 shadow-none"
+      style={{ backgroundColor: 'var(--cal-bg)' }}
     >
       <div className="max-w-[1200px] mx-auto px-6 md:px-10">
         {/* Cabeçalho editorial do calendário */}
@@ -180,7 +199,7 @@ export default function CalendarioSemanal({
               type="button"
               onClick={handleToday}
               disabled={weekOffset === 0}
-              className="h-[38px] px-3.5 rounded-[10px] border border-[var(--ed-border)] bg-transparent text-sm font-medium text-[var(--ed-ink)] transition-all duration-150 ease-out hover:bg-[var(--ed-hover)] active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D032] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ed-bg)] cursor-pointer"
+              className="cal-nav-btn h-[38px] px-4 rounded-[10px] border-0 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               Hoje
             </button>
@@ -190,7 +209,7 @@ export default function CalendarioSemanal({
                 type="button"
                 onClick={handlePrevWeek}
                 aria-label="Semana anterior"
-                className="w-[38px] h-[38px] inline-flex items-center justify-center rounded-[10px] border border-[var(--ed-border)] bg-transparent text-[var(--ed-ink)] transition-all duration-150 ease-out hover:bg-[var(--ed-hover)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D032] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ed-bg)] cursor-pointer"
+                className="cal-nav-btn w-[38px] h-[38px] inline-flex items-center justify-center rounded-[10px] border-0 cursor-pointer"
               >
                 <ChevronLeft size={18} aria-hidden="true" />
               </button>
@@ -199,7 +218,7 @@ export default function CalendarioSemanal({
                 type="button"
                 onClick={handleNextWeek}
                 aria-label="Próxima semana"
-                className="w-[38px] h-[38px] inline-flex items-center justify-center rounded-[10px] border border-[var(--ed-border)] bg-transparent text-[var(--ed-ink)] transition-all duration-150 ease-out hover:bg-[var(--ed-hover)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D032] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ed-bg)] cursor-pointer"
+                className="cal-nav-btn w-[38px] h-[38px] inline-flex items-center justify-center rounded-[10px] border-0 cursor-pointer"
               >
                 <ChevronRight size={18} aria-hidden="true" />
               </button>
@@ -207,114 +226,121 @@ export default function CalendarioSemanal({
           </div>
         </div>
 
-        {/* Grade semanal 7 colunas (empilha em lista no mobile) */}
-        <div className="overflow-hidden">
-          <AnimatePresence mode="wait" custom={direction} initial={false}>
-            <motion.div
-              key={weekKey}
-              custom={direction}
-              variants={slideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.25, ease: 'easeOut' }}
-              role="grid"
-              aria-label={`Cardápio da semana de ${weekRangeLabel}`}
-              className="grid grid-cols-1 md:grid-cols-7 gap-2.5"
-            >
-              {weekDays.map(day => {
-                const tipos = mealsMap.get(day.iso) ?? []
+        {/* Grade semanal 7 colunas sem bordas */}
+        <LayoutGroup id="calendario-modal-shared">
+          <div className="overflow-visible py-1">
+            <AnimatePresence mode="wait" custom={direction} initial={false}>
+              <motion.div
+                key={weekKey}
+                custom={direction}
+                variants={slideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.25, ease: 'easeOut' }}
+                role="grid"
+                aria-label={`Cardápio da semana de ${weekRangeLabel}`}
+                className="grid grid-cols-1 md:grid-cols-7 gap-3"
+              >
+                {weekDays.map(day => {
+                  const tipos = mealsMap.get(day.iso) ?? []
 
-                return (
-                  <div
-                    key={day.iso}
-                    role="gridcell"
-                    tabIndex={0}
-                    aria-current={day.isToday ? 'date' : undefined}
-                    aria-label={`${day.fullLabel}: ${
-                      tipos.length > 0 ? tipos.join(', ') : 'sem refeições programadas'
-                    }`}
-                    className="group flex flex-row md:flex-col items-center md:items-stretch justify-between md:justify-start gap-4 md:gap-5 min-h-[68px] md:min-h-[210px] p-4 rounded-[10px] border border-[var(--ed-border)] bg-[var(--ed-surface)] transition-colors duration-150 ease-out hover:bg-[var(--ed-hover)] hover:border-[var(--ed-border-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D032] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ed-bg)]"
-                  >
-                    {/* Cabeçalho do dia */}
-                    <div
-                      className={`flex flex-row md:flex-col items-baseline md:items-start gap-2 md:gap-1 pb-0 md:pb-3 md:border-b ${
-                        day.isToday
-                          ? 'md:border-[#C1D032]'
-                          : 'md:border-[var(--ed-border-subtle)]'
-                      }`}
+                  return (
+                    <motion.button
+                      key={day.iso}
+                      type="button"
+                      layoutId={shouldReduceMotion ? undefined : `dia-${day.iso}`}
+                      role="gridcell"
+                      aria-current={day.isToday ? 'date' : undefined}
+                      aria-label={`${day.fullLabel}: ${
+                        tipos.length > 0 ? tipos.join(', ') : 'sem refeições programadas'
+                      }. Clique para ver e avaliar pratos.`}
+                      onClick={e => {
+                        triggerBtnRef.current = e.currentTarget
+                        setDiaSelecionado(day.iso)
+                      }}
+                      className={`cal-day-card ${day.isToday ? 'is-today' : ''} text-left flex flex-row md:flex-col items-center md:items-stretch justify-between md:justify-start gap-4 md:gap-5 min-h-[72px] md:min-h-[214px] p-4 rounded-[14px] border-0 cursor-pointer`}
                     >
-                      <span className="text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-[var(--ed-muted)]">
-                        {day.weekdayLabel}
-                      </span>
-
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="text-xl md:text-2xl font-semibold tracking-[-0.02em] leading-none text-[var(--ed-ink)]"
-                          style={{ fontFamily: 'var(--font-display)' }}
-                        >
-                          {day.dayNumber}
+                      {/* Cabeçalho do dia */}
+                      <div className="flex flex-row md:flex-col items-baseline md:items-start gap-2 md:gap-1">
+                        <span className="text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-[var(--ed-muted)]">
+                          {day.weekdayLabel}
                         </span>
-                        {day.isToday && (
+
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="text-xl md:text-2xl font-semibold tracking-[-0.02em] leading-none"
+                            style={{
+                              fontFamily: 'var(--font-display)',
+                              color: day.isToday ? 'var(--cal-today-num)' : 'var(--ed-ink)',
+                            }}
+                          >
+                            {day.dayNumber}
+                          </span>
+                          {day.isToday && (
+                            <span
+                              aria-hidden="true"
+                              className="inline-block w-2 h-2 rounded-full bg-[#C1D032]"
+                              title="Hoje"
+                            />
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Lista de tipos de refeição */}
+                      <div className="flex flex-wrap md:flex-col items-center md:items-stretch gap-1.5 flex-1 justify-end md:justify-start">
+                        {loading ? (
+                          <span className="text-xs text-[var(--ed-faint)]">...</span>
+                        ) : tipos.length === 0 ? (
                           <span
                             aria-hidden="true"
-                            className="inline-block w-2 h-2 rounded-full bg-[#C1D032]"
-                            title="Hoje"
-                          />
+                            className="text-base text-[var(--ed-faint)] select-none md:mt-1"
+                          >
+                            —
+                          </span>
+                        ) : (
+                          tipos.map((tipo, index) => {
+                            const MealIcon = getMealIcon(tipo)
+                            return (
+                              <motion.span
+                                key={tipo}
+                                initial={{
+                                  opacity: 0,
+                                  y: shouldReduceMotion ? 0 : 6,
+                                }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{
+                                  duration: 0.2,
+                                  delay: shouldReduceMotion ? 0 : index * 0.03,
+                                  ease: 'easeOut',
+                                }}
+                                className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-[8px] border-0 bg-[var(--ed-chip-bg)] text-[0.8rem] font-medium text-[var(--ed-ink)] leading-snug"
+                              >
+                                <MealIcon
+                                  size={13}
+                                  strokeWidth={2}
+                                  aria-hidden="true"
+                                  className="shrink-0 text-[var(--ed-muted)]"
+                                />
+                                <span className="truncate">{tipo}</span>
+                              </motion.span>
+                            )
+                          })
                         )}
                       </div>
-                    </div>
+                    </motion.button>
+                  )
+                })}
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
-                    {/* Lista de tipos de refeição */}
-                    <div className="flex flex-wrap md:flex-col items-center md:items-stretch gap-1.5 flex-1 justify-end md:justify-start">
-                      {loading ? (
-                        <span className="text-xs text-[var(--ed-faint)]">...</span>
-                      ) : tipos.length === 0 ? (
-                        <span
-                          aria-hidden="true"
-                          className="text-base text-[var(--ed-faint)] select-none md:mt-1"
-                        >
-                          —
-                        </span>
-                      ) : (
-                        tipos.map((tipo, index) => {
-                          const MealIcon = getMealIcon(tipo)
-                          return (
-                            <motion.span
-                              key={tipo}
-                              initial={{
-                                opacity: 0,
-                                y: shouldReduceMotion ? 0 : 6,
-                              }}
-                              animate={{
-                                opacity: 1,
-                                y: 0,
-                              }}
-                              transition={{
-                                duration: 0.2,
-                                delay: shouldReduceMotion ? 0 : index * 0.03,
-                                ease: 'easeOut',
-                              }}
-                              className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-[8px] border border-[var(--ed-border-subtle)] bg-[var(--ed-chip-bg)] text-[0.8rem] font-medium text-[var(--ed-ink)] leading-snug"
-                            >
-                              <MealIcon
-                                size={13}
-                                strokeWidth={2}
-                                aria-hidden="true"
-                                className="shrink-0 text-[var(--ed-muted)]"
-                              />
-                              <span className="truncate">{tipo}</span>
-                            </motion.span>
-                          )
-                        })
-                      )}
-                    </div>
-                  </div>
-                )
-              })}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+          <ModalAvaliacaoDia
+            dataIso={diaSelecionado}
+            itensDia={diaSelecionado ? (itensPorData[diaSelecionado] ?? []) : []}
+            onClose={handleCloseModal}
+          />
+        </LayoutGroup>
 
         {/* Mensagem neutra quando toda a semana está vazia */}
         {!loading && !weekHasAnyMeal && (

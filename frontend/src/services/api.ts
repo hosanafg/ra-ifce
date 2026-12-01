@@ -3,12 +3,15 @@ import type {
   AlimentoResponse,
   AlterarUsuarioRequest,
   AvaliacaoDetalhe,
+  AvaliacaoPratoItemRequest,
   AvaliacaoRequest,
+  AvaliacaoVisitanteResponse,
   CardapioRequest,
   CardapioResponse,
   DisponibilidadeResponse,
   EntradaRequest,
   EntradaResponse,
+  EstatisticasAvaliacoesResponse,
   EstoqueResumo,
   InsumoResponse,
   ItemCardapioResponse,
@@ -84,11 +87,62 @@ export const euApi = () => request<UsuarioResponse>('/api/auth/eu')
 // ---- Público ----
 export const cardapioHojeApi = () => request<ItemCardapioResponse[]>('/api/publico/cardapio-hoje')
 
+export const cardapioSemanaApi = (de: string, ate: string) =>
+  request<ItemCardapioResponse[]>(`/api/publico/cardapio-semana?de=${encodeURIComponent(de)}&ate=${encodeURIComponent(ate)}`)
+
 export const avaliarPratoApi = (body: AvaliacaoRequest) =>
   request<{ mensagem: string }>('/api/publico/avaliacoes', {
     method: 'POST',
     body: JSON.stringify(body),
   })
+
+const CLIENTE_TOKEN_KEY = 'cozinha_cliente_token'
+
+export function getOrCreateClienteToken(): string {
+  const existing = localStorage.getItem(CLIENTE_TOKEN_KEY)
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+  if (existing && uuidRegex.test(existing)) return existing
+  const generated =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+          const r = (Math.random() * 16) | 0
+          const v = c === 'x' ? r : (r & 0x3) | 0x8
+          return v.toString(16)
+        })
+  localStorage.setItem(CLIENTE_TOKEN_KEY, generated)
+  return generated
+}
+
+export const enviarAvaliacoesPratoApi = (
+  clienteToken: string,
+  avaliacoes: AvaliacaoPratoItemRequest[]
+) =>
+  request<{ mensagem: string; avaliacoes: AvaliacaoVisitanteResponse[] }>('/api/avaliacoes', {
+    method: 'POST',
+    headers: { 'X-Cliente-Token': clienteToken },
+    body: JSON.stringify({ clienteToken, avaliacoes }),
+  })
+
+export const buscarAvaliacoesVisitanteApi = (data: string, token: string) =>
+  request<AvaliacaoVisitanteResponse[]>(
+    `/api/avaliacoes?data=${encodeURIComponent(data)}&token=${encodeURIComponent(token)}`
+  )
+
+export const estatisticasAvaliacoesAdminApi = (filtros?: {
+  de?: string
+  ate?: string
+  tipoRefeicao?: string
+}) => {
+  const qs = new URLSearchParams()
+  if (filtros?.de) qs.set('de', filtros.de)
+  if (filtros?.ate) qs.set('ate', filtros.ate)
+  if (filtros?.tipoRefeicao) qs.set('tipoRefeicao', filtros.tipoRefeicao)
+  const query = qs.toString()
+  return request<EstatisticasAvaliacoesResponse>(
+    `/api/admin/avaliacoes/estatisticas${query ? `?${query}` : ''}`
+  )
+}
 
 // ---- Admin Usuários ----
 export const listarUsuariosApi = () => request<UsuarioResponse[]>('/api/admin/usuarios')

@@ -1,79 +1,212 @@
-/* ── Hero Section: tokens de paleta (Tema escuro padrão + Tema claro) ── */
-.hero-section {
-  --bg: #1A301E;
-  --text: #D1CCC8;
-  --text-muted: #C9B79B;
+/* ── Paleta Editorial da Landing Page (Tema claro padrão + Tema escuro #0E1B12) ── */
+.public-editorial {
+  --hero-top: clamp(120px, 20vh, 200px);
+  --transition-h: clamp(140px, 20vh, 240px);
+
+  /* Tema claro (padrão) */
+  --bg: #F4F2EA;
+  --surface: #FBFAF6;
+  --text: #1A301E;
+  --text-muted: #581F0B;
   --accent: #C1D032;
   --accent-soft: #D7DC9A;
-  --glow-2: #C4B25E;
+  --gold: #C4B25E;
+  --khaki: #C9B79B;
+  --gray: #D1CCC8;
 
-  --hero-glow-tr: radial-gradient(
-    circle at 100% 0%,
-    rgba(193, 208, 50, 0.35) 0%,
-    rgba(193, 208, 50, 0.12) 35%,
-    transparent 65%
+  /* Calendário — tema claro (fundo verde-lima suave #D7DC9A, sem bordas nem sombras) */
+  --cal-bg: #D7DC9A;
+  --cal-card: #E4E6BE;
+  --cal-card-hover: #EEEED2;
+  --cal-today: rgba(193, 208, 50, 0.42);
+  --cal-today-num: #1A301E;
+  --cal-nav: #E4E6BE;
+  --cal-nav-hover: #EEEED2;
+
+  /* Modal e chips */
+  --ed-bg: var(--cal-bg);
+  --ed-surface: var(--surface);
+  --ed-chip-bg: rgba(26, 48, 30, 0.07);
+  --ed-ink: var(--text);
+  --ed-muted: var(--text-muted);
+  --ed-faint: rgba(26, 48, 30, 0.34);
+
+  /* Apenas 2 luzes verde-lima nos cantos do hero (opacidades ~0.5x no claro) */
+  --hero-lights:
+    radial-gradient(
+      circle 55vw at 100% 0%,
+      rgba(193, 208, 50, 0.16) 0%,
+      rgba(193, 208, 50, 0.06) 40%,
+      transparent 70%
+    ),
+    radial-gradient(
+      circle 55vw at 0% 100%,
+      rgba(193, 208, 50, 0.14) 0%,
+      rgba(193, 208, 50, 0.05) 40%,
+      transparent 70%
+    );
+
+  /* Transições perceptuais em oklab (sem blur, sem cinza turvo) */
+  --blend-hero-cal: linear-gradient(
+    in oklab,
+    rgba(244, 242, 234, 0) 0%,
+    rgba(244, 242, 234, 0.45) 28%,
+    #E6E8C2 66%,
+    #D7DC9A 100%
   );
-  --hero-glow-bl: radial-gradient(
-    circle at 0% 100%,
-    rgba(196, 178, 94, 0.30) 0%,
-    rgba(196, 178, 94, 0.10) 35%,
-    transparent 65%
+  --blend-cal-fluxo: linear-gradient(
+    in oklab,
+    #D7DC9A 0%,
+    #E0E3B6 35%,
+    #E9EAD0 70%,
+    #F1F0E2 100%
   );
 
-  --glass-bg: rgba(215, 220, 154, 0.12);
-  --glass-bg-hover: rgba(215, 220, 154, 0.20);
-  --glass-border: rgba(215, 220, 154, 0.25);
-  --glass-text: #D7DC9A;
+  /* Cards Fluxo da Cozinha — tema claro (base #F1F0E2 que estava no calendário) */
+  --fluxo-bg: #F1F0E2;
+  --fluxo-card-1: linear-gradient(165deg, #F5F4EA 0%, #F1F0E2 55%, #E6E5D0 100%);
+  --fluxo-card-2: linear-gradient(165deg, #EFECE0 0%, #E7E2CE 55%, #DDD5BC 100%);
+  --fluxo-card-3: linear-gradient(165deg, #EFF0DF 0%, #E6E8CE 55%, #DBDDB8 100%);
+  --fluxo-ink-idle: #1A301E;
+  --fluxo-icon-idle-1: #1A301E;
+  --fluxo-icon-idle-2: #581F0B;
+  --fluxo-icon-idle-3: #1A301E;
+  --fluxo-overlay-bg: rgba(26, 48, 30, 0.80);
+  --fluxo-footer-bg: rgba(244, 242, 234, 0.52);
+  --fluxo-footer-text: #1A301E;
+  --fluxo-footer-icon: #1A301E;
+  --fluxo-footer-icon-hover: #581F0B;
 
-  --glass-accent-bg: rgba(193, 208, 50, 0.22);
-  --glass-accent-bg-hover: rgba(193, 208, 50, 0.30);
-  --glass-accent-border: rgba(193, 208, 50, 0.45);
-  --glass-accent-text: #D7DC9A;
+  /* Botões glass (claro) */
+  --glass-bg: rgba(26, 48, 30, 0.07);
+  --glass-bg-hover: rgba(26, 48, 30, 0.14);
+  --glass-border: rgba(26, 48, 30, 0.18);
+  --glass-text: #1A301E;
+
+  --glass-accent-bg: rgba(193, 208, 50, 0.24);
+  --glass-accent-bg-hover: rgba(193, 208, 50, 0.34);
+  --glass-accent-border: rgba(26, 48, 30, 0.22);
+  --glass-accent-text: #1A301E;
 
   background-color: var(--bg);
   color: var(--text);
 }
 
-[data-theme="light"] .hero-section {
-  --bg: #D1CCC8;
-  --text: #1A301E;
-  --text-muted: #581F0B;
-  --accent: #1A301E;
-  --accent-soft: #1A301E;
-  --glow-2: #D7DC9A;
+[data-theme="dark"] .public-editorial {
+  --bg: #0E1B12;
+  --surface: #15261A;
+  --text: #D1CCC8;
+  --text-muted: #C9B79B;
+  --accent: #C1D032;
+  --accent-soft: #D7DC9A;
+  --gold: #C4B25E;
+  --khaki: #C9B79B;
+  --gray: #D1CCC8;
 
-  --hero-glow-tr: radial-gradient(
-    circle at 100% 0%,
-    rgba(196, 178, 94, 0.48) 0%,
-    rgba(196, 178, 94, 0.18) 35%,
-    transparent 65%
+  /* Calendário — tema escuro (sem bordas nem sombras) */
+  --cal-bg: #0E1B12;
+  --cal-card: rgba(215, 220, 154, 0.06);
+  --cal-card-hover: rgba(215, 220, 154, 0.10);
+  --cal-today: rgba(193, 208, 50, 0.18);
+  --cal-today-num: #D1CCC8;
+  --cal-nav: rgba(215, 220, 154, 0.06);
+  --cal-nav-hover: rgba(215, 220, 154, 0.12);
+
+  --ed-bg: var(--cal-bg);
+  --ed-surface: var(--surface);
+  --ed-chip-bg: rgba(215, 220, 154, 0.08);
+  --ed-ink: var(--text);
+  --ed-muted: var(--text-muted);
+  --ed-faint: rgba(209, 204, 200, 0.32);
+
+  /* Apenas 2 luzes verde-lima nos cantos do hero */
+  --hero-lights:
+    radial-gradient(
+      circle 55vw at 100% 0%,
+      rgba(193, 208, 50, 0.32) 0%,
+      rgba(193, 208, 50, 0.12) 40%,
+      transparent 70%
+    ),
+    radial-gradient(
+      circle 55vw at 0% 100%,
+      rgba(193, 208, 50, 0.28) 0%,
+      rgba(193, 208, 50, 0.10) 40%,
+      transparent 70%
+    );
+
+  /* Transições perceptuais em oklab (de #0E1B12 até #1A301E) */
+  --blend-hero-cal: linear-gradient(
+    in oklab,
+    rgba(14, 27, 18, 0) 0%,
+    rgba(14, 27, 18, 0.45) 35%,
+    #0E1B12 82%,
+    #0E1B12 100%
   );
-  --hero-glow-bl: radial-gradient(
-    circle at 0% 100%,
-    rgba(215, 220, 154, 0.52) 0%,
-    rgba(215, 220, 154, 0.20) 35%,
-    transparent 65%
+  --blend-cal-fluxo: linear-gradient(
+    in oklab,
+    #0E1B12 0%,
+    #112015 35%,
+    #152819 70%,
+    #1A301E 100%
   );
 
-  --glass-bg: rgba(26, 48, 30, 0.08);
-  --glass-bg-hover: rgba(26, 48, 30, 0.16);
-  --glass-border: rgba(26, 48, 30, 0.20);
-  --glass-text: #1A301E;
+  /* Cards Fluxo da Cozinha — tema escuro */
+  --fluxo-bg: #1A301E;
+  --fluxo-card-1: linear-gradient(165deg, #16291A 0%, #1A301E 48%, #25421B 100%);
+  --fluxo-card-2: linear-gradient(165deg, #1E3820 0%, #2B4E24 50%, #3C6B30 100%);
+  --fluxo-card-3: linear-gradient(165deg, #274723 0%, #3A672F 50%, #4D8440 100%);
+  --fluxo-ink-idle: #D7DC9A;
+  --fluxo-icon-idle-1: #C1D032;
+  --fluxo-icon-idle-2: #D7DC9A;
+  --fluxo-icon-idle-3: #C1D032;
+  --fluxo-overlay-bg: rgba(26, 48, 30, 0.72);
+  --fluxo-footer-bg: rgba(26, 48, 30, 0.48);
+  --fluxo-footer-text: rgba(247, 247, 244, 0.92);
+  --fluxo-footer-icon: #D7DC9A;
+  --fluxo-footer-icon-hover: #C1D032;
 
-  --glass-accent-bg: rgba(26, 48, 30, 0.14);
-  --glass-accent-bg-hover: rgba(26, 48, 30, 0.22);
-  --glass-accent-border: rgba(26, 48, 30, 0.32);
-  --glass-accent-text: #1A301E;
+  /* Botões glass ajustados para #0E1B12 */
+  --glass-bg: rgba(215, 220, 154, 0.06);
+  --glass-bg-hover: rgba(215, 220, 154, 0.14);
+  --glass-border: rgba(215, 220, 154, 0.14);
+  --glass-text: #D7DC9A;
+
+  --glass-accent-bg: rgba(193, 208, 50, 0.18);
+  --glass-accent-bg-hover: rgba(193, 208, 50, 0.26);
+  --glass-accent-border: rgba(193, 208, 50, 0.36);
+  --glass-accent-text: #D7DC9A;
 }
 
-.hero-glow-tr {
-  background: var(--hero-glow-tr);
+.hero-section {
+  background-color: var(--bg);
+  color: var(--text);
 }
 
-.hero-glow-bl {
-  background: var(--hero-glow-bl);
+.hero-lights-layer {
+  background-image: var(--hero-lights);
 }
 
+/* Imagem do hero: sem clip-path, bordas esquerda (~12%) e inferior (~15%) suaves */
+.hero-art-mask {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, black 12%, black 100%),
+    linear-gradient(to bottom, black 0%, black 85%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, black 12%, black 100%),
+    linear-gradient(to bottom, black 0%, black 85%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.hero-art-img {
+  mix-blend-mode: multiply;
+}
+
+[data-theme="dark"] .hero-art-img {
+  mix-blend-mode: normal;
+}
+
+/* Botões glass */
 .hero-glass-btn,
 .hero-glass-btn-accent {
   backdrop-filter: blur(12px);
@@ -116,47 +249,77 @@
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px #C1D032;
 }
 
-/* Tokens editoriais da página pública (claro + escuro) */
-.public-editorial {
-  --ed-bg: #F7F6F1;
-  --ed-surface: #FBFBF8;
-  --ed-hover: #EFEDE4;
-  --ed-chip-bg: #F3F1E8;
-  --ed-ink: #1A301E;
-  --ed-muted: rgba(26, 48, 30, 0.64);
-  --ed-faint: rgba(26, 48, 30, 0.30);
-  --ed-border: rgba(26, 48, 30, 0.14);
-  --ed-border-subtle: rgba(26, 48, 30, 0.09);
-  --ed-border-hover: rgba(26, 48, 30, 0.28);
-  --ed-btn-bg: #1A301E;
-  --ed-btn-hover: #244029;
-  --ed-btn-ink: #F7F6F1;
+/* ── Zonas de transição perceptuais (oklab, sem blur, sem emenda) ── */
+.section-transition {
+  position: relative;
+  height: var(--transition-h);
+  margin-top: calc(var(--transition-h) * -1);
+  pointer-events: none;
+  z-index: 20;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
 }
 
-[data-theme="dark"] .public-editorial {
-  --ed-bg: #141C16;
-  --ed-surface: #1A241C;
-  --ed-hover: #222F25;
-  --ed-chip-bg: #233126;
-  --ed-ink: #F2F1EB;
-  --ed-muted: rgba(242, 241, 235, 0.68);
-  --ed-faint: rgba(242, 241, 235, 0.30);
-  --ed-border: rgba(242, 241, 235, 0.14);
-  --ed-border-subtle: rgba(242, 241, 235, 0.09);
-  --ed-border-hover: rgba(242, 241, 235, 0.28);
-  --ed-btn-bg: #C1D032;
-  --ed-btn-hover: #CBD842;
-  --ed-btn-ink: #1A301E;
+.section-transition-hero-cal {
+  background: var(--blend-hero-cal);
 }
 
-.ed-btn-primary {
-  background-color: var(--ed-btn-bg);
-  color: var(--ed-btn-ink);
+.section-transition-cal-fluxo {
+  background: var(--blend-cal-fluxo);
 }
 
-.ed-btn-primary:hover {
-  background-color: var(--ed-btn-hover);
-  color: var(--ed-btn-ink);
+/* ── Calendário sem bordas e sem sombras ── */
+.cal-day-card {
+  background-color: var(--cal-card);
+  border: 0;
+  box-shadow: none;
+  transition: transform 180ms ease-out, background-color 180ms ease-out;
+}
+
+.cal-day-card.is-today {
+  background-color: var(--cal-today);
+}
+
+.cal-day-card:hover {
+  transform: translateY(-2px);
+  background-color: var(--cal-card-hover);
+}
+
+.cal-day-card.is-today:hover {
+  background-color: var(--cal-today);
+}
+
+.cal-day-card:focus-visible {
+  outline: 2px solid #C1D032;
+  outline-offset: 2px;
+}
+
+.cal-nav-btn {
+  background-color: var(--cal-nav);
+  color: var(--ed-ink);
+  border: 0;
+  box-shadow: none;
+  transition: background-color 160ms ease-out, transform 160ms ease-out;
+}
+
+.cal-nav-btn:hover:not(:disabled) {
+  background-color: var(--cal-nav-hover);
+}
+
+.cal-nav-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.cal-nav-btn:focus-visible {
+  outline: 2px solid #C1D032;
+  outline-offset: 2px;
+}
+
+/* Fade suave no topo das 3 colunas do rodapé (para não nascerem como blocos retos) */
+.fluxo-col-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 150px);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 150px);
 }
 
 /* Rodapé sobreposto aos cards Fluxo da Cozinha */
@@ -177,10 +340,10 @@
   padding: 1rem 2rem;
   margin-top: 0;
   border-top: none;
-  background-color: rgba(26, 48, 30, 0.48);
+  background-color: var(--fluxo-footer-bg, rgba(26, 48, 30, 0.48));
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  color: rgba(247, 247, 244, 0.92);
+  color: var(--fluxo-footer-text, rgba(247, 247, 244, 0.92));
   font-size: 0.875rem;
 }
 
@@ -193,7 +356,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: rgba(247, 247, 244, 0.92);
+  color: var(--fluxo-footer-text, rgba(247, 247, 244, 0.92));
   font-weight: 600;
 }
 
@@ -201,7 +364,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #D7DC9A;
+  color: var(--fluxo-footer-icon, #D7DC9A);
   text-decoration: none;
   padding: 0.25rem;
   border-radius: 9999px;
@@ -210,7 +373,7 @@
 
 .home-footer-github:hover,
 .home-footer-github:focus-visible {
-  color: #C1D032;
+  color: var(--fluxo-footer-icon-hover, #C1D032);
   transform: scale(1.1);
 }
 

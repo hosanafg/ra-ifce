@@ -7,5 +7,6 @@ import java.util.List;
 
 public interface ItemCardapioRepository extends JpaRepository<ItemCardapio, Long> {
     List<ItemCardapio> findByDiaOrderByIdAsc(LocalDate dia);
+    List<ItemCardapio> findByDiaBetweenOrderByDiaAscIdAsc(LocalDate de, LocalDate ate);
     List<ItemCardapio> findByCardapioIdOrderByDiaAscIdAsc(Long cardapioId);
 }
