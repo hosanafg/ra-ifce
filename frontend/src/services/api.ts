@@ -2,6 +2,7 @@ import type {
   AlimentoRequest,
   AlimentoResponse,
   AlterarUsuarioRequest,
+  AvaliacaoDetalhe,
   AvaliacaoRequest,
   CardapioRequest,
   CardapioResponse,
@@ -48,8 +49,15 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     try {
       const data = await res.json()
       if (typeof data?.erro === 'string') msg = data.erro
-      else if (typeof data?.mensagem === 'string') msg = data.mensagem
-      else if (typeof data?.message === 'string') msg = data.message
+      else if (typeof data?.mensagem === 'string') {
+        msg = data.mensagem
+        if (data?.detalhes && typeof data.detalhes === 'object' && !Array.isArray(data.detalhes)) {
+          const campos = Object.entries(data.detalhes as Record<string, unknown>)
+            .map(([k, v]) => `${k}: ${String(v)}`)
+            .join('; ')
+          if (campos) msg = `${msg} (${campos})`
+        }
+      } else if (typeof data?.message === 'string') msg = data.message
       else if (typeof data?.detail === 'string') msg = data.detail
       else if (Array.isArray(data?.erros)) msg = data.erros.join('; ')
     } catch {
@@ -106,12 +114,29 @@ export const listarAlimentosApi = () => request<AlimentoResponse[]>('/api/alimen
 export const criarAlimentoApi = (body: AlimentoRequest) =>
   request<AlimentoResponse>('/api/alimentos', { method: 'POST', body: JSON.stringify(body) })
 
+export const atualizarAlimentoApi = (id: number, body: AlimentoRequest) =>
+  request<AlimentoResponse>(`/api/alimentos/${id}`, { method: 'PUT', body: JSON.stringify(body) })
+
+export const excluirAlimentoApi = (id: number) =>
+  request<void>(`/api/alimentos/${id}`, { method: 'DELETE' })
+
 export const registrarEntradaApi = (body: EntradaRequest) =>
   request<EntradaResponse>('/api/estoque/entradas', { method: 'POST', body: JSON.stringify(body) })
 
 export const resumoEstoqueApi = () => request<EstoqueResumo[]>('/api/estoque/resumo')
 
-export const listarInsumosApi = () => request<InsumoResponse[]>('/api/estoque/insumos')
+export const listarInsumosApi = (filtros?: {
+  dataEntrada?: string
+  dataEntradaInicio?: string
+  dataEntradaFim?: string
+}) => {
+  const qs = new URLSearchParams()
+  if (filtros?.dataEntrada) qs.set('dataEntrada', filtros.dataEntrada)
+  if (filtros?.dataEntradaInicio) qs.set('dataEntradaInicio', filtros.dataEntradaInicio)
+  if (filtros?.dataEntradaFim) qs.set('dataEntradaFim', filtros.dataEntradaFim)
+  const query = qs.toString()
+  return request<InsumoResponse[]>(`/api/estoque/insumos${query ? `?${query}` : ''}`)
+}
 
 // ---- Pratos ----
 export const listarPratosApi = () => request<PratoResponse[]>('/api/pratos')
@@ -119,11 +144,25 @@ export const listarPratosApi = () => request<PratoResponse[]>('/api/pratos')
 export const criarPratoApi = (body: PratoRequest) =>
   request<PratoResponse>('/api/pratos', { method: 'POST', body: JSON.stringify(body) })
 
-export const pratosDisponiveisApi = (pesoKg = 1) =>
-  request<PratoResponse[]>(`/api/pratos/disponiveis?pesoKg=${pesoKg}`)
+export const atualizarPratoApi = (id: number, body: PratoRequest) =>
+  request<PratoResponse>(`/api/pratos/${id}`, { method: 'PUT', body: JSON.stringify(body) })
 
-export const disponibilidadePratoApi = (id: number, pesoKg = 1) =>
-  request<DisponibilidadeResponse>(`/api/pratos/${id}/disponibilidade?pesoKg=${pesoKg}`)
+export const pratosDisponiveisApi = (params: { pesoKg?: number; porcoes?: number }) => {
+  const qs = new URLSearchParams()
+  if (params.porcoes != null) qs.set('porcoes', String(params.porcoes))
+  else qs.set('pesoKg', String(params.pesoKg ?? 1))
+  return request<PratoResponse[]>(`/api/pratos/disponiveis?${qs.toString()}`)
+}
+
+export const disponibilidadePratoApi = (
+  id: number,
+  params: { pesoKg?: number; porcoes?: number }
+) => {
+  const qs = new URLSearchParams()
+  if (params.porcoes != null) qs.set('porcoes', String(params.porcoes))
+  else qs.set('pesoKg', String(params.pesoKg ?? 1))
+  return request<DisponibilidadeResponse>(`/api/pratos/${id}/disponibilidade?${qs.toString()}`)
+}
 
 // ---- Cardápios ----
 export const listarCardapiosApi = () => request<CardapioResponse[]>('/api/cardapios')
@@ -133,6 +172,9 @@ export const criarCardapioApi = (body: CardapioRequest) =>
 
 export const avaliacoesCardapioApi = (id: number) =>
   request<ResumoAvaliacao[]>(`/api/cardapios/${id}/avaliacoes`)
+
+export const avaliacoesItemApi = (itemId: number) =>
+  request<AvaliacaoDetalhe[]>(`/api/cardapios/itens/${itemId}/avaliacoes`)
 
 // ---- Retiradas ----
 export const gerarRetiradaApi = (cardapioId: number) =>

@@ -1,57 +1,67 @@
 import React, { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
+  ArrowRight,
   CalendarDays,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  ClipboardCheck,
   ClipboardList,
   Plus,
   Star,
-  Trash2,
+  Tag,
   X,
 } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
 import { useAuth } from '../contexts/AuthContext'
 import {
   avaliacoesCardapioApi,
-  criarCardapioApi,
+  avaliacoesItemApi,
   gerarRetiradaApi,
   listarCardapiosApi,
-  listarPratosApi,
 } from '../services/api'
-import type { CardapioResponse, PratoResponse, ResumoAvaliacao } from '../types'
+import type { AvaliacaoDetalhe, CardapioResponse, ResumoAvaliacao } from '../types'
 
-interface ItemCardapioForm {
-  pratoId: string
-  dia: string
-  pesoKg: string
+function addDaysIso(baseIso: string, offset: number): string {
+  const [y, m, d] = baseIso.split('-').map(Number)
+  const dt = new Date(Date.UTC(y, m - 1, d + offset))
+  return dt.toISOString().slice(0, 10)
+}
+
+function formatDateBr(iso: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso
+  const [y, m, d] = iso.split('-')
+  return `${d}/${m}/${y}`
 }
 
 export default function CardapiosPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const isNutri = user?.papel === 'NUTRICIONISTA' || user?.papel === 'ADMIN'
   const isEstoquista = user?.papel === 'ESTOQUISTA' || user?.papel === 'ADMIN'
 
   const [cardapios, setCardapios] = useState<CardapioResponse[]>([])
-  const [pratos, setPratos] = useState<PratoResponse[]>([])
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState('')
   const [toast, setToast] = useState('')
 
-  // Modal Novo Cardápio
-  const [modalNovo, setModalNovo] = useState(false)
+  // Modal escolher início da semana -> redireciona para tela de 7 dias (/cardapios/novo)
+  const [modalSemana, setModalSemana] = useState(false)
   const [semanaInicio, setSemanaInicio] = useState(() => new Date().toISOString().slice(0, 10))
-  const [itens, setItens] = useState<ItemCardapioForm[]>([
-    { pratoId: '', dia: new Date().toISOString().slice(0, 10), pesoKg: '10' },
-  ])
-  const [salvando, setSalvando] = useState(false)
-  const [erroModal, setErroModal] = useState('')
 
-  // Modal Avaliações
-  const [avaliacoes, setAvaliacoes] = useState<{ cardapioId: number; lista: ResumoAvaliacao[] } | null>(
-    null
-  )
+  // Modal Avaliações (resumo + notas individuais)
+  const [avaliacoes, setAvaliacoes] = useState<{
+    cardapioId: number
+    lista: ResumoAvaliacao[]
+  } | null>(null)
+  const [carregandoAvaliacoes, setCarregandoAvaliacoes] = useState(false)
+  const [erroAvaliacoes, setErroAvaliacoes] = useState('')
+  const [itemExpandidoId, setItemExpandidoId] = useState<number | null>(null)
+  const [detalhesPorItem, setDetalhesPorItem] = useState<Record<number, AvaliacaoDetalhe[]>>({})
+  const [carregandoDetalheId, setCarregandoDetalheId] = useState<number | null>(null)
 
   function showToast(msg: string) {
     setToast(msg)
@@ -62,9 +72,8 @@ export default function CardapiosPage() {
     setLoading(true)
     setErro('')
     try {
-      const [c, p] = await Promise.all([listarCardapiosApi(), listarPratosApi()])
+      const c = await listarCardapiosApi()
       setCardapios(c)
-      setPratos(p)
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Erro ao carregar cardápios')
     } finally {
@@ -76,37 +85,57 @@ export default function CardapiosPage() {
     carregar()
   }, [])
 
-  async function handleCriarCardapio(e: React.FormEvent) {
-    e.preventDefault()
-    setSalvando(true)
-    setErroModal('')
-    try {
-      await criarCardapioApi({
-        semanaInicio,
-        itens: itens.map(i => ({
-          pratoId: Number(i.pratoId),
-          dia: i.dia,
-          pesoKg: Number(i.pesoKg),
-        })),
-      })
-      setModalNovo(false)
-      setItens([{ pratoId: '', dia: semanaInicio, pesoKg: '10' }])
-      await carregar()
-      showToast('Cardápio semanal criado com sucesso!')
-    } catch (err) {
-      setErroModal(err instanceof Error ? err.message : 'Erro ao criar cardápio')
-    } finally {
-      setSalvando(false)
+  useEffect(() => {
+    const state = location.state as { toast?: string } | null
+    if (state?.toast) {
+      showToast(state.toast)
+      navigate(location.pathname, { replace: true, state: null })
     }
+  }, [location.pathname, location.state, navigate])
+
+  function handleAvancarNovaSemana(e: React.FormEvent) {
+    e.preventDefault()
+    if (!semanaInicio) return
+    setModalSemana(false)
+    navigate(`/cardapios/novo?inicio=${encodeURIComponent(semanaInicio)}`)
   }
 
   async function handleVerAvaliacoes(cardapioId: number) {
     setErro('')
+    setErroAvaliacoes('')
+    setItemExpandidoId(null)
+    setDetalhesPorItem({})
+    setCarregandoAvaliacoes(true)
+    setAvaliacoes({ cardapioId, lista: [] })
     try {
       const lista = await avaliacoesCardapioApi(cardapioId)
       setAvaliacoes({ cardapioId, lista })
     } catch (err) {
-      setErro(err instanceof Error ? err.message : 'Erro ao carregar avaliações')
+      setErroAvaliacoes(err instanceof Error ? err.message : 'Erro ao carregar avaliações')
+    } finally {
+      setCarregandoAvaliacoes(false)
+    }
+  }
+
+  async function handleToggleDetalhesItem(itemCardapioId: number) {
+    if (itemExpandidoId === itemCardapioId) {
+      setItemExpandidoId(null)
+      return
+    }
+    setItemExpandidoId(itemCardapioId)
+    if (detalhesPorItem[itemCardapioId]) return
+
+    setCarregandoDetalheId(itemCardapioId)
+    setErroAvaliacoes('')
+    try {
+      const detalhes = await avaliacoesItemApi(itemCardapioId)
+      setDetalhesPorItem(prev => ({ ...prev, [itemCardapioId]: detalhes }))
+    } catch (err) {
+      setErroAvaliacoes(
+        err instanceof Error ? err.message : 'Erro ao carregar avaliações individuais do prato'
+      )
+    } finally {
+      setCarregandoDetalheId(null)
     }
   }
 
@@ -131,17 +160,14 @@ export default function CardapiosPage() {
         <div>
           <h1 className="page-title">Cardápios Semanais</h1>
           <p className="page-subtitle">
-            Planejamento semanal validado contra o estoque atual e acompanhamento de notas
+            Planejamento semanal validado contra o estoque atual, status de retirada e avaliações
           </p>
         </div>
         {isNutri && (
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => {
-              setErroModal('')
-              setModalNovo(true)
-            }}
+            onClick={() => setModalSemana(true)}
           >
             <Plus size={17} /> Novo Cardápio
           </button>
@@ -161,178 +187,145 @@ export default function CardapiosPage() {
         <div className="card empty-state">Nenhum cardápio cadastrado ainda.</div>
       ) : (
         <div className="form-stack">
-          {cardapios.map(c => (
-            <div key={c.id} className="card">
-              <div className="row-actions" style={{ justifyContent: 'space-between', marginBottom: '1rem' }}>
-                <div>
-                  <h2 style={{ fontSize: 'var(--font-size-xl)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <CalendarDays size={19} color="var(--accent)" />
-                    Cardápio #{c.id} — Semana de {c.semanaInicio}
-                  </h2>
-                  <p className="page-subtitle">Criado por: {c.criadoPor}</p>
+          {cardapios.map(c => {
+            const temNota = c.notaRetiradaId != null
+            const notaConfirmada = c.statusNotaRetirada === 'RETIRADA'
+            return (
+              <div key={c.id} className="card">
+                <div className="row-actions" style={{ justifyContent: 'space-between', marginBottom: '1rem' }}>
+                  <div>
+                    <h2
+                      style={{
+                        fontSize: 'var(--font-size-xl)',
+                        fontWeight: 700,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <CalendarDays size={19} color="var(--accent)" />
+                      Cardápio #{c.id} — Semana de {formatDateBr(c.semanaInicio)}
+                      {temNota ? (
+                        <span className={`badge ${notaConfirmada ? '' : 'badge-warning'}`}>
+                          <ClipboardCheck size={12} />
+                          Nota #{c.notaRetiradaId} · {notaConfirmada ? 'Retirada confirmada' : 'Rascunho'}
+                        </span>
+                      ) : (
+                        <span className="badge badge-muted">Sem nota de retirada</span>
+                      )}
+                    </h2>
+                    <p className="page-subtitle">
+                      Criado por: {c.criadoPor || '—'} · {formatDateBr(c.semanaInicio)} até{' '}
+                      {formatDateBr(addDaysIso(c.semanaInicio, 6))}
+                    </p>
+                  </div>
+
+                  <div className="row-actions">
+                    {isNutri && (
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() => handleVerAvaliacoes(c.id)}
+                      >
+                        <Star size={15} /> Avaliações
+                      </button>
+                    )}
+                    {isEstoquista &&
+                      (temNota ? (
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={() => navigate(`/retiradas?id=${c.notaRetiradaId}`)}
+                        >
+                          <ClipboardCheck size={15} /> Ver Nota #{c.notaRetiradaId}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={() => handleGerarRetirada(c.id)}
+                        >
+                          <ClipboardList size={15} /> Gerar Nota de Retirada
+                        </button>
+                      ))}
+                  </div>
                 </div>
 
-                <div className="row-actions">
-                  {isNutri && (
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      onClick={() => handleVerAvaliacoes(c.id)}
-                    >
-                      <Star size={15} /> Avaliações
-                    </button>
-                  )}
-                  {isEstoquista && (
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      onClick={() => handleGerarRetirada(c.id)}
-                    >
-                      <ClipboardList size={15} /> Gerar Nota de Retirada
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="table-wrap">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Data</th>
-                      <th>Prato</th>
-                      <th>Peso Programado</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {c.itens.map(item => (
-                      <tr key={item.id}>
-                        <td>{item.dia}</td>
-                        <td><strong>{item.prato}</strong></td>
-                        <td>{item.pesoKg} kg</td>
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Data</th>
+                        <th>Prato</th>
+                        <th>Peso Programado</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {c.itens.map(item => (
+                        <tr key={item.id}>
+                          <td>{formatDateBr(item.dia)}</td>
+                          <td>
+                            <div className="row-actions" style={{ gap: '0.4rem' }}>
+                              <strong>{item.prato}</strong>
+                              {item.categoria && (
+                                <span className="badge">
+                                  <Tag size={11} /> {item.categoria}
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td>{item.pesoKg} kg</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
 
-      {modalNovo && (
-        <div className="modal-backdrop" onClick={() => setModalNovo(false)}>
-          <div className="modal-card" style={{ maxWidth: '640px' }} onClick={e => e.stopPropagation()}>
+      {modalSemana && (
+        <div className="modal-backdrop" onClick={() => setModalSemana(false)}>
+          <div className="modal-card" style={{ maxWidth: '460px' }} onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 className="modal-title">Novo Cardápio Semanal</h3>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setModalNovo(false)}>
+              <h3 className="modal-title">Escolher Início da Semana</h3>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setModalSemana(false)}>
                 <X size={18} />
               </button>
             </div>
 
-            {erroModal && (
-              <div className="alert alert-error" style={{ marginBottom: '1rem' }}>
-                <AlertCircle size={17} className="alert-icon" />
-                <span>{erroModal}</span>
-              </div>
-            )}
+            <form onSubmit={handleAvancarNovaSemana} className="form-stack">
+              <p className="page-subtitle">
+                Selecione o primeiro dia da semana. Na próxima tela serão abertos <strong>7 espaços de dias</strong> para você montar o cardápio.
+              </p>
 
-            <form onSubmit={handleCriarCardapio} className="form-stack">
-              <div className="field" style={{ maxWidth: '240px' }}>
-                <label className="field-label">Início da semana</label>
+              <div className="field">
+                <label className="field-label" htmlFor="inicio-semana-modal">Data de início da semana</label>
                 <input
+                  id="inicio-semana-modal"
                   type="date"
                   className="field-input"
                   value={semanaInicio}
                   onChange={e => setSemanaInicio(e.target.value)}
                   required
                 />
-              </div>
-
-              <div>
-                <div className="row-actions" style={{ justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                  <span className="field-label">Pratos da semana</span>
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-sm"
-                    onClick={() =>
-                      setItens(prev => [...prev, { pratoId: '', dia: semanaInicio, pesoKg: '10' }])
-                    }
-                  >
-                    <Plus size={14} /> Adicionar dia/prato
-                  </button>
-                </div>
-
-                <div className="form-stack" style={{ gap: '0.65rem' }}>
-                  {itens.map((item, idx) => (
-                    <div key={idx} className="row-actions">
-                      <select
-                        className="field-input"
-                        style={{ flex: 2 }}
-                        value={item.pratoId}
-                        onChange={e =>
-                          setItens(prev =>
-                            prev.map((p, i) => (i === idx ? { ...p, pratoId: e.target.value } : p))
-                          )
-                        }
-                        required
-                      >
-                        <option value="">Selecione o prato...</option>
-                        {pratos.map(pr => (
-                          <option key={pr.id} value={pr.id}>
-                            {pr.nome}
-                          </option>
-                        ))}
-                      </select>
-
-                      <input
-                        type="date"
-                        className="field-input"
-                        style={{ flex: 1.2 }}
-                        value={item.dia}
-                        onChange={e =>
-                          setItens(prev =>
-                            prev.map((p, i) => (i === idx ? { ...p, dia: e.target.value } : p))
-                          )
-                        }
-                        required
-                      />
-
-                      <input
-                        type="number"
-                        step="0.5"
-                        min="0.5"
-                        className="field-input"
-                        style={{ flex: 0.9 }}
-                        placeholder="kg"
-                        value={item.pesoKg}
-                        onChange={e =>
-                          setItens(prev =>
-                            prev.map((p, i) => (i === idx ? { ...p, pesoKg: e.target.value } : p))
-                          )
-                        }
-                        required
-                      />
-
-                      {itens.length > 1 && (
-                        <button
-                          type="button"
-                          className="btn btn-danger btn-sm"
-                          onClick={() => setItens(prev => prev.filter((_, i) => i !== idx))}
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
+                {semanaInicio && (
+                  <span className="field-hint">
+                    Período de 7 dias: <strong>{formatDateBr(semanaInicio)}</strong> até{' '}
+                    <strong>{formatDateBr(addDaysIso(semanaInicio, 6))}</strong>
+                  </span>
+                )}
               </div>
 
               <div className="row-actions" style={{ justifyContent: 'flex-end', marginTop: '0.5rem' }}>
-                <button type="button" className="btn btn-ghost" onClick={() => setModalNovo(false)}>
+                <button type="button" className="btn btn-ghost" onClick={() => setModalSemana(false)}>
                   Cancelar
                 </button>
-                <button type="submit" className="btn btn-primary" disabled={salvando}>
-                  {salvando ? <span className="spinner" /> : 'Salvar Cardápio'}
+                <button type="submit" className="btn btn-primary">
+                  Montar os 7 dias <ArrowRight size={16} />
                 </button>
               </div>
             </form>
@@ -342,7 +335,7 @@ export default function CardapiosPage() {
 
       {avaliacoes && (
         <div className="modal-backdrop" onClick={() => setAvaliacoes(null)}>
-          <div className="modal-card" onClick={e => e.stopPropagation()}>
+          <div className="modal-card" style={{ maxWidth: '680px' }} onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h3 className="modal-title">Avaliações — Cardápio #{avaliacoes.cardapioId}</h3>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAvaliacoes(null)}>
@@ -350,8 +343,17 @@ export default function CardapiosPage() {
               </button>
             </div>
 
-            {avaliacoes.lista.length === 0 ? (
-              <div className="empty-state">Nenhuma avaliação registrada para este cardápio.</div>
+            {erroAvaliacoes && (
+              <div className="alert alert-error" style={{ marginBottom: '1rem' }}>
+                <AlertCircle size={17} className="alert-icon" />
+                <span>{erroAvaliacoes}</span>
+              </div>
+            )}
+
+            {carregandoAvaliacoes ? (
+              <div className="empty-state">Carregando avaliações...</div>
+            ) : avaliacoes.lista.length === 0 ? (
+              <div className="empty-state">Nenhum prato encontrado neste cardápio.</div>
             ) : (
               <div className="table-wrap">
                 <table className="data-table">
@@ -361,21 +363,101 @@ export default function CardapiosPage() {
                       <th>Prato</th>
                       <th>Média</th>
                       <th>Avaliações</th>
+                      <th>Detalhes</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {avaliacoes.lista.map(av => (
-                      <tr key={av.itemCardapioId}>
-                        <td>{av.dia}</td>
-                        <td><strong>{av.prato}</strong></td>
-                        <td>
-                          <span className="badge">
-                            <Star size={12} fill="currentColor" /> {av.media.toFixed(1)}
-                          </span>
-                        </td>
-                        <td>{av.totalAvaliacoes}</td>
-                      </tr>
-                    ))}
+                    {avaliacoes.lista.map(av => {
+                      const expandido = itemExpandidoId === av.itemCardapioId
+                      const detalhes = detalhesPorItem[av.itemCardapioId]
+                      const temNotas = av.totalAvaliacoes > 0 && av.media != null
+                      return (
+                        <React.Fragment key={av.itemCardapioId}>
+                          <tr>
+                            <td>{formatDateBr(av.dia)}</td>
+                            <td><strong>{av.prato}</strong></td>
+                            <td>
+                              {temNotas ? (
+                                <span className="badge">
+                                  <Star size={12} fill="currentColor" /> {Number(av.media).toFixed(1)}
+                                </span>
+                              ) : (
+                                <span className="badge badge-muted">Sem notas</span>
+                              )}
+                            </td>
+                            <td>{av.totalAvaliacoes}</td>
+                            <td>
+                              <button
+                                type="button"
+                                className="btn btn-outline btn-sm"
+                                disabled={av.totalAvaliacoes === 0}
+                                onClick={() => handleToggleDetalhesItem(av.itemCardapioId)}
+                              >
+                                {expandido ? (
+                                  <>
+                                    Ocultar <ChevronUp size={14} />
+                                  </>
+                                ) : (
+                                  <>
+                                    Ver notas <ChevronDown size={14} />
+                                  </>
+                                )}
+                              </button>
+                            </td>
+                          </tr>
+
+                          {expandido && (
+                            <tr>
+                              <td colSpan={5} style={{ background: 'var(--bg-surface-alt)' }}>
+                                {carregandoDetalheId === av.itemCardapioId ? (
+                                  <div style={{ padding: '0.5rem', color: 'var(--text-muted)' }}>
+                                    Carregando notas individuais...
+                                  </div>
+                                ) : !detalhes || detalhes.length === 0 ? (
+                                  <div style={{ padding: '0.5rem', color: 'var(--text-muted)' }}>
+                                    Nenhuma avaliação registrada para este prato.
+                                  </div>
+                                ) : (
+                                  <div className="form-stack" style={{ gap: '0.45rem', padding: '0.35rem 0' }}>
+                                    {detalhes.map(d => (
+                                      <div
+                                        key={d.id}
+                                        className="row-actions"
+                                        style={{
+                                          justifyContent: 'space-between',
+                                          padding: '0.45rem 0.7rem',
+                                          borderRadius: 'var(--radius-sm)',
+                                          background: 'var(--bg-surface)',
+                                          border: '1px solid var(--border-default)',
+                                        }}
+                                      >
+                                        <div>
+                                          <strong>{d.nomeAvaliador}</strong>
+                                          <span
+                                            style={{
+                                              marginLeft: '0.6rem',
+                                              fontSize: '0.78rem',
+                                              color: 'var(--text-muted)',
+                                            }}
+                                          >
+                                            {d.criadaEm
+                                              ? new Date(d.criadaEm).toLocaleString('pt-BR')
+                                              : ''}
+                                          </span>
+                                        </div>
+                                        <span className="badge">
+                                          <Star size={12} fill="currentColor" /> {d.nota}/5
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </td>
+                            </tr>
+                          )}
+                        </React.Fragment>
+                      )
+                    })}
                   </tbody>
                 </table>
               </div>

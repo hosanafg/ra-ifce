@@ -119,7 +119,26 @@ public class EstoqueService {
 
     @Transactional(readOnly = true)
     public List<InsumoResponse> listarInsumos() {
-        return insumos.findAllByOrderByValidadeAscIdAsc().stream().map(Mapeador::insumo).toList();
+        return listarInsumos(null, null, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<InsumoResponse> listarInsumos(LocalDate dataEntrada, LocalDate dataEntradaInicio, LocalDate dataEntradaFim) {
+        List<Insumo> lista;
+        if (dataEntrada != null) {
+            lista = insumos.findByDataEntradaOrderByValidadeAscIdAsc(dataEntrada);
+        } else if (dataEntradaInicio != null && dataEntradaFim != null) {
+            if (dataEntradaInicio.isAfter(dataEntradaFim))
+                throw RegraNegocioException.invalido("A data inicial de entrada não pode ser posterior à data final.");
+            lista = insumos.findByDataEntradaBetweenOrderByValidadeAscIdAsc(dataEntradaInicio, dataEntradaFim);
+        } else if (dataEntradaInicio != null) {
+            lista = insumos.findByDataEntradaGreaterThanEqualOrderByValidadeAscIdAsc(dataEntradaInicio);
+        } else if (dataEntradaFim != null) {
+            lista = insumos.findByDataEntradaLessThanEqualOrderByValidadeAscIdAsc(dataEntradaFim);
+        } else {
+            lista = insumos.findAllByOrderByValidadeAscIdAsc();
+        }
+        return lista.stream().map(Mapeador::insumo).toList();
     }
 
     /** Compara a necessidade com o que há de insumo não vencido. Retorna mensagens do que falta. */

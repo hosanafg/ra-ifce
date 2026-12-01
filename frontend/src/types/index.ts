@@ -96,6 +96,7 @@ export interface ReceitaDto {
 
 export interface PratoRequest {
   nome: string
+  categoria?: string | null
   fichaTecnica: IngredienteRequest[]
   receita: ReceitaDto
 }
@@ -110,6 +111,7 @@ export interface IngredienteResponse {
 export interface PratoResponse {
   id: number
   nome: string
+  categoria?: string | null
   fichaTecnica: IngredienteResponse[]
   receita: ReceitaDto
 }
@@ -134,6 +136,7 @@ export interface ItemCardapioResponse {
   id: number
   pratoId: number
   prato: string
+  categoria?: string | null
   dia: string
   pesoKg: number
 }
@@ -142,6 +145,8 @@ export interface CardapioResponse {
   id: number
   semanaInicio: string
   criadoPor: string
+  notaRetiradaId?: number | null
+  statusNotaRetirada?: StatusNota | null
   itens: ItemCardapioResponse[]
 }
 
@@ -172,6 +177,13 @@ export interface ResumoAvaliacao {
   itemCardapioId: number
   prato: string
   dia: string
-  media: number
+  media: number | null
   totalAvaliacoes: number
+}
+
+export interface AvaliacaoDetalhe {
+  id: number
+  nomeAvaliador: string
+  nota: number
+  criadaEm: string
 }

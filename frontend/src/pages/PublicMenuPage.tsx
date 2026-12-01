@@ -102,10 +102,7 @@ export default function PublicMenuPage() {
           Confira os pratos programados para hoje e deixe sua avaliação de 1 a 5 estrelas para ajudar nossa equipe de nutrição.
         </p>
         <div className="home-hero-actions">
-          <a href="#cardapio-hoje" className="btn btn-primary btn-lg">
-            <UtensilsCrossed size={18} /> Ver Pratos de Hoje
-          </a>
-          <Link to={user ? '/painel' : '/login'} className="btn btn-outline btn-lg">
+          <Link to={user ? '/painel' : '/login'} className="btn btn-primary btn-lg">
             {user ? 'Ir para o Painel' : 'Área da Equipe'}
           </Link>
         </div>
@@ -139,6 +136,11 @@ export default function PublicMenuPage() {
                     <UtensilsCrossed size={22} />
                   </div>
                   <h3 className="feature-title">{item.prato}</h3>
+                  {item.categoria && (
+                    <div style={{ marginBottom: '0.45rem' }}>
+                      <span className="badge">{item.categoria}</span>
+                    </div>
+                  )}
                   <p className="feature-desc">
                     Produção prevista: <strong>{item.pesoKg} kg</strong>
                   </p>

@@ -28,4 +28,8 @@ public interface InsumoRepository extends JpaRepository<Insumo, Long> {
     List<Object[]> resumoDisponivel(@Param("hoje") LocalDate hoje);
 
     List<Insumo> findAllByOrderByValidadeAscIdAsc();
+    List<Insumo> findByDataEntradaOrderByValidadeAscIdAsc(LocalDate dataEntrada);
+    List<Insumo> findByDataEntradaBetweenOrderByValidadeAscIdAsc(LocalDate inicio, LocalDate fim);
+    List<Insumo> findByDataEntradaGreaterThanEqualOrderByValidadeAscIdAsc(LocalDate inicio);
+    List<Insumo> findByDataEntradaLessThanEqualOrderByValidadeAscIdAsc(LocalDate fim);
 }

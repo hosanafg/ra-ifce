@@ -29,16 +29,23 @@ public final class Mapeador {
         Receita r = p.getReceita();
         ReceitaDto receita = r == null ? null
                 : new ReceitaDto(r.getModoPreparo(), r.getTempoPreparoMinutos(), r.getRendimentoPorcoes());
-        return new PratoResponse(p.getId(), p.getNome(), ficha, receita);
+        return new PratoResponse(p.getId(), p.getNome(), p.getCategoria(), ficha, receita);
     }
 
     public static ItemCardapioResponse item(ItemCardapio i) {
-        return new ItemCardapioResponse(i.getId(), i.getPrato().getId(), i.getPrato().getNome(), i.getDia(), i.getPesoKg());
+        return new ItemCardapioResponse(i.getId(), i.getPrato().getId(), i.getPrato().getNome(),
+                i.getPrato().getCategoria(), i.getDia(), i.getPesoKg());
     }
 
     public static CardapioResponse cardapio(Cardapio c) {
+        return cardapio(c, null);
+    }
+
+    public static CardapioResponse cardapio(Cardapio c, NotaRetirada nota) {
         return new CardapioResponse(c.getId(), c.getSemanaInicio(),
                 c.getCriador() == null ? null : c.getCriador().getNome(),
+                nota == null ? null : nota.getId(),
+                nota == null ? null : nota.getStatus(),
                 c.getItens().stream().map(Mapeador::item).toList());
     }
 

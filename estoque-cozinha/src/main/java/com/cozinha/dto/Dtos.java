@@ -45,17 +45,20 @@ public final class Dtos {
     public record IngredienteRequest(@NotNull Long alimentoId, @NotNull @Positive BigDecimal quantidadePorKg) {}
     public record ReceitaDto(@NotBlank String modoPreparo, Integer tempoPreparoMinutos, Integer rendimentoPorcoes) {}
     public record PratoRequest(@NotBlank @Size(max = 150) String nome,
+                               @Size(max = 60) String categoria,
                                @NotEmpty List<@Valid IngredienteRequest> fichaTecnica,
                                @NotNull @Valid ReceitaDto receita) {}
     public record IngredienteResponse(Long alimentoId, String alimento, String unidade, BigDecimal quantidadePorKg) {}
-    public record PratoResponse(Long id, String nome, List<IngredienteResponse> fichaTecnica, ReceitaDto receita) {}
+    public record PratoResponse(Long id, String nome, String categoria, List<IngredienteResponse> fichaTecnica, ReceitaDto receita) {}
     public record DisponibilidadeResponse(boolean possivel, List<String> faltas) {}
 
     // ---- cardápio ----
     public record ItemCardapioRequest(@NotNull Long pratoId, @NotNull LocalDate dia, @NotNull @Positive BigDecimal pesoKg) {}
     public record CardapioRequest(@NotNull LocalDate semanaInicio, @NotEmpty List<@Valid ItemCardapioRequest> itens) {}
-    public record ItemCardapioResponse(Long id, Long pratoId, String prato, LocalDate dia, BigDecimal pesoKg) {}
-    public record CardapioResponse(Long id, LocalDate semanaInicio, String criadoPor, List<ItemCardapioResponse> itens) {}
+    public record ItemCardapioResponse(Long id, Long pratoId, String prato, String categoria, LocalDate dia, BigDecimal pesoKg) {}
+    public record CardapioResponse(Long id, LocalDate semanaInicio, String criadoPor,
+                                   Long notaRetiradaId, StatusNota statusNotaRetirada,
+                                   List<ItemCardapioResponse> itens) {}
 
     // ---- nota de retirada ----
     public record ItemRetiradaResponse(Long id, Long alimentoId, String alimento, String unidade, BigDecimal quantidade) {}

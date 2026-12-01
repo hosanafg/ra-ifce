@@ -7,6 +7,7 @@ import CardapiosPage from './pages/CardapiosPage'
 import DashboardPage from './pages/DashboardPage'
 import EstoquePage from './pages/EstoquePage'
 import LoginPage from './pages/LoginPage'
+import NovoCardapioPage from './pages/NovoCardapioPage'
 import PratosPage from './pages/PratosPage'
 import PublicMenuPage from './pages/PublicMenuPage'
 import RegisterPage from './pages/RegisterPage'
@@ -51,6 +52,14 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <CardapiosPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/cardapios/novo"
+              element={
+                <ProtectedRoute roles={['ADMIN', 'NUTRICIONISTA']}>
+                  <NovoCardapioPage />
                 </ProtectedRoute>
               }
             />

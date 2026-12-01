@@ -10,6 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -19,6 +21,7 @@ public class CardapioService {
     private final PratoRepository pratos;
     private final UsuarioRepository usuarios;
     private final EstoqueService estoque;
+    private final NotaRetiradaRepository notasRetirada;
 
     /**
      * Cria o cardápio semanal. Só aceita se o estoque (insumos não vencidos) cobrir a soma dos
@@ -49,11 +52,20 @@ public class CardapioService {
 
     @Transactional(readOnly = true)
     public List<CardapioResponse> listar() {
-        return cardapios.findAllByOrderBySemanaInicioDesc().stream().map(Mapeador::cardapio).toList();
+        List<Cardapio> lista = cardapios.findAllByOrderBySemanaInicioDesc();
+        if (lista.isEmpty()) return List.of();
+        List<Long> ids = lista.stream().map(Cardapio::getId).toList();
+        Map<Long, NotaRetirada> notasPorCardapio = notasRetirada.findByCardapioIdIn(ids).stream()
+                .collect(Collectors.toMap(n -> n.getCardapio().getId(), Function.identity()));
+        return lista.stream()
+                .map(c -> Mapeador.cardapio(c, notasPorCardapio.get(c.getId())))
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public CardapioResponse buscar(Long id) {
-        return Mapeador.cardapio(cardapios.findById(id).orElseThrow(() -> RegraNegocioException.naoEncontrado("Cardápio")));
+        Cardapio c = cardapios.findById(id).orElseThrow(() -> RegraNegocioException.naoEncontrado("Cardápio"));
+        NotaRetirada nota = notasRetirada.findByCardapioId(id).orElse(null);
+        return Mapeador.cardapio(c, nota);
     }
 }

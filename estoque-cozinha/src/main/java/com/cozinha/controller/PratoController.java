@@ -35,11 +35,13 @@ public class PratoController {
     @PreAuthorize(Perfis.QUALQUER_CONTA)
     public List<PratoResponse> listar() { return pratos.listar(); }
 
-    /** Pratos que o estoque atual consegue produzir no peso informado (padrão 1 kg). */
+    /** Pratos que o estoque atual consegue produzir no peso (kg) ou quantidade de porções informada. */
     @GetMapping("/disponiveis")
     @PreAuthorize(Perfis.NUTRICIONISTA)
-    public List<PratoResponse> disponiveis(@RequestParam(defaultValue = "1") BigDecimal pesoKg) {
-        return pratos.disponiveis(pesoKg);
+    public List<PratoResponse> disponiveis(
+            @RequestParam(required = false) BigDecimal pesoKg,
+            @RequestParam(required = false) Integer porcoes) {
+        return pratos.disponiveis(pesoKg, porcoes);
     }
 
     @GetMapping("/{id}")
@@ -48,7 +50,10 @@ public class PratoController {
 
     @GetMapping("/{id}/disponibilidade")
     @PreAuthorize(Perfis.NUTRICIONISTA)
-    public DisponibilidadeResponse disponibilidade(@PathVariable Long id, @RequestParam(defaultValue = "1") BigDecimal pesoKg) {
-        return pratos.disponibilidade(id, pesoKg);
+    public DisponibilidadeResponse disponibilidade(
+            @PathVariable Long id,
+            @RequestParam(required = false) BigDecimal pesoKg,
+            @RequestParam(required = false) Integer porcoes) {
+        return pratos.disponibilidade(id, pesoKg, porcoes);
     }
 }

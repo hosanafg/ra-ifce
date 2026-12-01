@@ -2,16 +2,21 @@ import React, { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   AlertCircle,
+  CalendarDays,
   CheckCircle2,
   Package,
+  Pencil,
   Plus,
   Search,
   Trash2,
+  X,
 } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
 import { useAuth } from '../contexts/AuthContext'
 import {
+  atualizarAlimentoApi,
   criarAlimentoApi,
+  excluirAlimentoApi,
   listarAlimentosApi,
   listarInsumosApi,
   registrarEntradaApi,
@@ -51,6 +56,8 @@ export default function EstoquePage() {
   const [insumos, setInsumos] = useState<InsumoResponse[]>([])
   const [alimentos, setAlimentos] = useState<AlimentoResponse[]>([])
   const [busca, setBusca] = useState('')
+  const [dataEntradaInicio, setDataEntradaInicio] = useState('')
+  const [dataEntradaFim, setDataEntradaFim] = useState('')
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState('')
   const [toast, setToast] = useState('')
@@ -59,6 +66,13 @@ export default function EstoquePage() {
   const [nomeAlimento, setNomeAlimento] = useState('')
   const [unidadeAlimento, setUnidadeAlimento] = useState('kg')
   const [salvandoAlimento, setSalvandoAlimento] = useState(false)
+
+  // Editar alimento
+  const [editandoAlimento, setEditandoAlimento] = useState<AlimentoResponse | null>(null)
+  const [editNomeAlimento, setEditNomeAlimento] = useState('')
+  const [editUnidadeAlimento, setEditUnidadeAlimento] = useState('')
+  const [erroEditAlimento, setErroEditAlimento] = useState('')
+  const [salvandoEditAlimento, setSalvandoEditAlimento] = useState(false)
 
   // Nova entrada
   const [dataEntrada, setDataEntrada] = useState(() => new Date().toISOString().slice(0, 10))
@@ -79,16 +93,23 @@ export default function EstoquePage() {
     setTimeout(() => setToast(''), 3500)
   }
 
-  async function carregarTudo() {
+  async function carregarTudo(filtrosData?: { inicio?: string; fim?: string }) {
     setLoading(true)
     setErro('')
     try {
+      const inicio = filtrosData ? filtrosData.inicio : dataEntradaInicio
+      const fim = filtrosData ? filtrosData.fim : dataEntradaFim
       const promises: Promise<unknown>[] = [
         resumoEstoqueApi().then(setResumo),
         listarAlimentosApi().then(setAlimentos),
       ]
       if (isEstoquista) {
-        promises.push(listarInsumosApi().then(setInsumos))
+        promises.push(
+          listarInsumosApi({
+            dataEntradaInicio: inicio || undefined,
+            dataEntradaFim: fim || undefined,
+          }).then(setInsumos)
+        )
       }
       await Promise.all(promises)
     } catch (err) {
@@ -98,9 +119,62 @@ export default function EstoquePage() {
     }
   }
 
+  async function carregarInsumosComFiltro(inicio: string, fim: string) {
+    if (!isEstoquista) return
+    setErro('')
+    try {
+      const lista = await listarInsumosApi({
+        dataEntradaInicio: inicio || undefined,
+        dataEntradaFim: fim || undefined,
+      })
+      setInsumos(lista)
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : 'Erro ao filtrar lotes por data de entrada')
+    }
+  }
+
   useEffect(() => {
     carregarTudo()
   }, [isEstoquista])
+
+  function abrirEditarAlimento(alimento: AlimentoResponse) {
+    setEditandoAlimento(alimento)
+    setEditNomeAlimento(alimento.nome)
+    setEditUnidadeAlimento(alimento.unidade)
+    setErroEditAlimento('')
+  }
+
+  async function handleSalvarEdicaoAlimento(e: React.FormEvent) {
+    e.preventDefault()
+    if (!editandoAlimento) return
+    setSalvandoEditAlimento(true)
+    setErroEditAlimento('')
+    try {
+      await atualizarAlimentoApi(editandoAlimento.id, {
+        nome: editNomeAlimento.trim(),
+        unidade: editUnidadeAlimento.trim() || editandoAlimento.unidade,
+      })
+      setEditandoAlimento(null)
+      await carregarTudo()
+      showToast('Alimento atualizado com sucesso!')
+    } catch (err) {
+      setErroEditAlimento(err instanceof Error ? err.message : 'Erro ao atualizar alimento')
+    } finally {
+      setSalvandoEditAlimento(false)
+    }
+  }
+
+  async function handleExcluirAlimento(alimento: AlimentoResponse) {
+    if (!confirm(`Deseja realmente apagar o alimento "${alimento.nome}"?`)) return
+    setErro('')
+    try {
+      await excluirAlimentoApi(alimento.id)
+      await carregarTudo()
+      showToast(`Alimento "${alimento.nome}" apagado!`)
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : 'Não foi possível apagar o alimento')
+    }
+  }
 
   async function handleCriarAlimento(e: React.FormEvent) {
     e.preventDefault()
@@ -159,6 +233,10 @@ export default function EstoquePage() {
       i.lote.toLowerCase().includes(busca.toLowerCase())
   )
 
+  const alimentosFiltrados = alimentos.filter(a =>
+    a.nome.toLowerCase().includes(busca.toLowerCase())
+  )
+
   return (
     <AppLayout>
       <div className="page-header">
@@ -212,18 +290,79 @@ export default function EstoquePage() {
         </div>
       )}
 
-      {(tab === 'resumo' || tab === 'insumos') && (
-        <div className="field" style={{ maxWidth: '340px', marginBottom: '1.25rem' }}>
-          <div className="field-input-wrap">
-            <span className="field-input-icon"><Search size={16} /></span>
-            <input
-              type="text"
-              className="field-input has-icon-left"
-              placeholder="Filtrar por alimento ou lote..."
-              value={busca}
-              onChange={e => setBusca(e.target.value)}
-            />
+      {(tab === 'resumo' || tab === 'insumos' || tab === 'alimentos') && (
+        <div
+          className="row-actions"
+          style={{ marginBottom: '1.25rem', alignItems: 'flex-end', gap: '0.85rem' }}
+        >
+          <div className="field" style={{ flex: '1 1 240px', maxWidth: '340px' }}>
+            <label className="field-label" htmlFor="filtro-busca">
+              {tab === 'insumos' ? 'Buscar por alimento ou lote' : 'Buscar alimento'}
+            </label>
+            <div className="field-input-wrap">
+              <span className="field-input-icon"><Search size={16} /></span>
+              <input
+                id="filtro-busca"
+                type="text"
+                className="field-input has-icon-left"
+                placeholder={tab === 'insumos' ? 'Filtrar por alimento ou lote...' : 'Filtrar por nome...'}
+                value={busca}
+                onChange={e => setBusca(e.target.value)}
+              />
+            </div>
           </div>
+
+          {tab === 'insumos' && isEstoquista && (
+            <>
+              <div className="field" style={{ minWidth: '175px' }}>
+                <label className="field-label" htmlFor="filtro-entrada-inicio" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                  <CalendarDays size={14} /> Data entrada (de)
+                </label>
+                <input
+                  id="filtro-entrada-inicio"
+                  type="date"
+                  className="field-input"
+                  value={dataEntradaInicio}
+                  onChange={e => {
+                    const next = e.target.value
+                    setDataEntradaInicio(next)
+                    carregarInsumosComFiltro(next, dataEntradaFim)
+                  }}
+                />
+              </div>
+
+              <div className="field" style={{ minWidth: '175px' }}>
+                <label className="field-label" htmlFor="filtro-entrada-fim" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                  <CalendarDays size={14} /> Data entrada (até)
+                </label>
+                <input
+                  id="filtro-entrada-fim"
+                  type="date"
+                  className="field-input"
+                  value={dataEntradaFim}
+                  onChange={e => {
+                    const next = e.target.value
+                    setDataEntradaFim(next)
+                    carregarInsumosComFiltro(dataEntradaInicio, next)
+                  }}
+                />
+              </div>
+
+              {(dataEntradaInicio || dataEntradaFim) && (
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => {
+                    setDataEntradaInicio('')
+                    setDataEntradaFim('')
+                    carregarInsumosComFiltro('', '')
+                  }}
+                >
+                  <X size={15} /> Limpar datas
+                </button>
+              )}
+            </>
+          )}
         </div>
       )}
 
@@ -347,19 +486,42 @@ export default function EstoquePage() {
                   <th>ID</th>
                   <th>Nome</th>
                   <th>Unidade</th>
+                  {isEstoquista && <th style={{ width: '190px' }}>Ações</th>}
                 </tr>
               </thead>
               <tbody>
-                {alimentos.length === 0 ? (
+                {alimentosFiltrados.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="empty-state">Nenhum alimento cadastrado.</td>
+                    <td colSpan={isEstoquista ? 4 : 3} className="empty-state">
+                      Nenhum alimento encontrado.
+                    </td>
                   </tr>
                 ) : (
-                  alimentos.map(a => (
+                  alimentosFiltrados.map(a => (
                     <tr key={a.id}>
                       <td>#{a.id}</td>
                       <td><strong>{a.nome}</strong></td>
                       <td>{a.unidade}</td>
+                      {isEstoquista && (
+                        <td>
+                          <div className="row-actions">
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              onClick={() => abrirEditarAlimento(a)}
+                            >
+                              <Pencil size={14} /> Editar
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-danger btn-sm"
+                              onClick={() => handleExcluirAlimento(a)}
+                            >
+                              <Trash2 size={14} /> Apagar
+                            </button>
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   ))
                 )}
@@ -552,6 +714,72 @@ export default function EstoquePage() {
           </form>
         </div>
       ) : null}
+
+      {editandoAlimento && (
+        <div className="modal-backdrop" onClick={() => setEditandoAlimento(null)}>
+          <div className="modal-card" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3 className="modal-title">Editar Alimento #{editandoAlimento.id}</h3>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setEditandoAlimento(null)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {erroEditAlimento && (
+              <div className="alert alert-error" style={{ marginBottom: '1rem' }}>
+                <AlertCircle size={17} className="alert-icon" />
+                <span>{erroEditAlimento}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSalvarEdicaoAlimento} className="form-stack">
+              <div className="field">
+                <label className="field-label" htmlFor="edit-alimento-nome">Nome do alimento</label>
+                <input
+                  id="edit-alimento-nome"
+                  className="field-input"
+                  value={editNomeAlimento}
+                  onChange={e => setEditNomeAlimento(e.target.value)}
+                  required
+                  maxLength={100}
+                />
+              </div>
+
+              <div className="field">
+                <label className="field-label" htmlFor="edit-alimento-unidade">Unidade</label>
+                <input
+                  id="edit-alimento-unidade"
+                  className="field-input"
+                  value={editUnidadeAlimento}
+                  onChange={e => setEditUnidadeAlimento(e.target.value)}
+                  required
+                  maxLength={20}
+                />
+                <span className="field-hint">
+                  A unidade só pode ser alterada se o alimento ainda não estiver em uso no estoque, em fichas técnicas ou em retiradas.
+                </span>
+              </div>
+
+              <div className="row-actions" style={{ justifyContent: 'flex-end', marginTop: '0.5rem' }}>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setEditandoAlimento(null)}
+                >
+                  Cancelar
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={salvandoEditAlimento}>
+                  {salvandoEditAlimento ? <span className="spinner" /> : 'Salvar Alterações'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div className="toast">

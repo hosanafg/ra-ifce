@@ -71,8 +71,12 @@ export default function RetiradasPage() {
     }
   }
 
-  useEffect(() => {
+  function carregarCardapios() {
     listarCardapiosApi().then(setCardapios).catch(() => {})
+  }
+
+  useEffect(() => {
+    carregarCardapios()
     if (initialId) {
       carregarNota(Number(initialId))
     }
@@ -94,6 +98,8 @@ export default function RetiradasPage() {
       setNotaIdBusca(String(res.id))
       registrarHistorico(res.id)
       setParams({ id: String(res.id) })
+      setCardapioSelecionado('')
+      carregarCardapios()
       showToast(`Nota de retirada #${res.id} gerada!`)
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Erro ao gerar nota de retirada')
@@ -123,6 +129,7 @@ export default function RetiradasPage() {
     try {
       const res = await confirmarRetiradaApi(nota.id)
       setNota(res)
+      carregarCardapios()
       showToast(`Retirada #${res.id} confirmada e baixada do estoque!`)
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Erro ao confirmar retirada')
@@ -161,16 +168,49 @@ export default function RetiradasPage() {
               required
             >
               <option value="">Selecione o cardápio...</option>
-              {cardapios.map(c => (
-                <option key={c.id} value={c.id}>
-                  Cardápio #{c.id} — Semana {c.semanaInicio}
-                </option>
-              ))}
+              {cardapios.map(c => {
+                const jaTemNota = c.notaRetiradaId != null
+                return (
+                  <option key={c.id} value={c.id} disabled={jaTemNota}>
+                    Cardápio #{c.id} — Semana {c.semanaInicio}
+                    {jaTemNota
+                      ? ` (Já possui Nota #${c.notaRetiradaId} · ${c.statusNotaRetirada})`
+                      : ' (Disponível)'}
+                  </option>
+                )
+              })}
             </select>
             <button type="submit" className="btn btn-primary" disabled={loading}>
               Gerar Nota
             </button>
           </form>
+
+          {cardapios.some(c => c.notaRetiradaId != null) && (
+            <div style={{ marginTop: '0.85rem' }}>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.4rem' }}>
+                Cardápios que já possuem nota de retirada:
+              </div>
+              <div className="row-actions" style={{ gap: '0.4rem' }}>
+                {cardapios
+                  .filter(c => c.notaRetiradaId != null)
+                  .map(c => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() => {
+                        if (c.notaRetiradaId != null) {
+                          setNotaIdBusca(String(c.notaRetiradaId))
+                          carregarNota(c.notaRetiradaId)
+                        }
+                      }}
+                    >
+                      Cardápio #{c.id} → Nota #{c.notaRetiradaId} ({c.statusNotaRetirada})
+                    </button>
+                  ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="card">

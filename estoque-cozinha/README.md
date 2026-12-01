@@ -32,14 +32,14 @@ Todas as rotas protegidas usam `Authorization: Bearer <token>` (token vem do log
 | PUT/DELETE | /api/alimentos/{id} | estoquista | editar / apagar (só se não estiver em uso) |
 | POST | /api/estoque/entradas | estoquista | **nota de entrada** (itens com alimentoId ou novoAlimento) |
 | GET | /api/estoque/resumo | todos | total disponível por alimento |
-| GET | /api/estoque/insumos | estoquista | lotes em estoque |
-| POST | /api/pratos | nutricionista | **criar novo prato** (prato + ficha técnica + receita) |
-| PUT | /api/pratos/{id} | nutricionista | editar prato (nome, ficha técnica, receita) |
+| GET | /api/estoque/insumos | estoquista | lotes em estoque (filtros opcionais: `dataEntrada`, `dataEntradaInicio`, `dataEntradaFim`) |
+| POST | /api/pratos | nutricionista | **criar novo prato** (prato + categoria + ficha técnica + receita) |
+| PUT | /api/pratos/{id} | nutricionista | editar prato (nome, categoria, ficha técnica, receita) |
 | GET | /api/pratos, /api/pratos/{id} | todos | consulta |
-| GET | /api/pratos/disponiveis?pesoKg=1 | nutricionista | pratos que o estoque cobre |
-| GET | /api/pratos/{id}/disponibilidade?pesoKg= | nutricionista | falta algo para esse prato? |
+| GET | /api/pratos/disponiveis?porcoes=40 ou ?pesoKg=1 | nutricionista | pratos que o estoque cobre (por porções ou peso) |
+| GET | /api/pratos/{id}/disponibilidade?porcoes= ou ?pesoKg= | nutricionista | falta algo para esse prato? |
 | POST | /api/cardapios | nutricionista | **criar cardápio semanal** (rejeita se faltar insumo) |
-| GET | /api/cardapios, /api/cardapios/{id} | todos | consulta |
+| GET | /api/cardapios, /api/cardapios/{id} | todos | consulta (inclui `notaRetiradaId` e `statusNotaRetirada`) |
 | GET | /api/cardapios/{id}/avaliacoes | nutricionista | média por prato |
 | GET | /api/cardapios/itens/{itemId}/avaliacoes | nutricionista | cada avaliação (nome, nota, data) de um prato |
 | POST | /api/retiradas/cardapio/{id} | estoquista | **criar nota de retirada** (consolida ingredientes) |
