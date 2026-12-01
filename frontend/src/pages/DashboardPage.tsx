@@ -1,10 +1,14 @@
+import type React from 'react'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
   CalendarDays,
   ClipboardList,
+  Eye,
+  MoreHorizontal,
   Package,
+  Plus,
   UtensilsCrossed,
 } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
@@ -17,16 +21,97 @@ import {
 } from '../services/api'
 import type { CardapioResponse, EstoqueResumo, InsumoResponse, PratoResponse } from '../types'
 
+type MenuKey = 'estoque' | 'pratos' | 'cardapios'
+
+interface StatMenuAction {
+  label: string
+  tooltip: string
+  to: string
+  icon: 'eye' | 'plus'
+}
+
+interface StatCardMenuProps {
+  menuKey: MenuKey
+  openMenu: MenuKey | null
+  setOpenMenu: React.Dispatch<React.SetStateAction<MenuKey | null>>
+  buttonLabel: string
+  actions: StatMenuAction[]
+  onNavigate: (to: string) => void
+}
+
+function StatCardMenu({
+  menuKey,
+  openMenu,
+  setOpenMenu,
+  buttonLabel,
+  actions,
+  onNavigate,
+}: StatCardMenuProps) {
+  const isOpen = openMenu === menuKey
+  return (
+    <div className="stat-menu-wrap" data-stat-menu>
+      <button
+        type="button"
+        className="stat-ellipsis-btn has-semi-tooltip"
+        aria-label={buttonLabel}
+        aria-expanded={isOpen}
+        data-tooltip={buttonLabel}
+        onClick={() => setOpenMenu(prev => (prev === menuKey ? null : menuKey))}
+      >
+        <MoreHorizontal size={18} />
+      </button>
+      <div className={`stat-sliding-menu ${isOpen ? 'is-open' : ''}`}>
+        {actions.map(action => (
+          <button
+            key={action.to}
+            type="button"
+            className="stat-menu-action has-semi-tooltip"
+            data-tooltip={action.tooltip}
+            onClick={() => {
+              setOpenMenu(null)
+              onNavigate(action.to)
+            }}
+          >
+            {action.icon === 'eye' ? <Eye size={15} /> : <Plus size={15} />}
+            {action.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export default function DashboardPage() {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const isEstoquista = user?.papel === 'ESTOQUISTA' || user?.papel === 'ADMIN'
-  const isNutri = user?.papel === 'NUTRICIONISTA' || user?.papel === 'ADMIN'
 
   const [resumo, setResumo] = useState<EstoqueResumo[]>([])
   const [pratos, setPratos] = useState<PratoResponse[]>([])
   const [cardapios, setCardapios] = useState<CardapioResponse[]>([])
   const [insumos, setInsumos] = useState<InsumoResponse[]>([])
   const [loading, setLoading] = useState(true)
+  const [openMenu, setOpenMenu] = useState<MenuKey | null>(null)
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const target = event.target as HTMLElement | null
+      if (!target?.closest('[data-stat-menu]')) {
+        setOpenMenu(null)
+      }
+    }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpenMenu(null)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [])
 
   useEffect(() => {
     const tasks: Promise<void>[] = [
@@ -74,24 +159,93 @@ export default function DashboardPage() {
         <>
           <div className="stats-grid">
             <div className="stat-card stat-card-accent">
-              <div className="stat-label">
-                <Package size={17} /> Alimentos em Estoque
+              <div className="stat-card-header">
+                <div className="stat-label">
+                  <Package size={17} /> Alimentos em Estoque
+                </div>
+                <StatCardMenu
+                  menuKey="estoque"
+                  openMenu={openMenu}
+                  setOpenMenu={setOpenMenu}
+                  buttonLabel="Opções de estoque"
+                  onNavigate={navigate}
+                  actions={[
+                    {
+                      label: 'Visualizar estoque',
+                      tooltip: 'Ir para a visualização do estoque',
+                      to: '/estoque',
+                      icon: 'eye',
+                    },
+                    {
+                      label: 'Cadastrar novo Alimento',
+                      tooltip: 'Ir para o cadastro de alimentos',
+                      to: '/estoque?tab=alimentos',
+                      icon: 'plus',
+                    },
+                  ]}
+                />
               </div>
               <div className="stat-value">{resumo.length}</div>
               <div className="stat-desc">{semEstoque.length} zerado(s)</div>
             </div>
 
             <div className="stat-card stat-card-accent">
-              <div className="stat-label">
-                <UtensilsCrossed size={17} /> Pratos Cadastrados
+              <div className="stat-card-header">
+                <div className="stat-label">
+                  <UtensilsCrossed size={17} /> Pratos Cadastrados
+                </div>
+                <StatCardMenu
+                  menuKey="pratos"
+                  openMenu={openMenu}
+                  setOpenMenu={setOpenMenu}
+                  buttonLabel="Opções de pratos"
+                  onNavigate={navigate}
+                  actions={[
+                    {
+                      label: 'Visualizar pratos',
+                      tooltip: 'Ir para a lista de pratos',
+                      to: '/pratos',
+                      icon: 'eye',
+                    },
+                    {
+                      label: 'Cadastrar novo prato',
+                      tooltip: 'Ir para o cadastro de prato',
+                      to: '/pratos?novo=true',
+                      icon: 'plus',
+                    },
+                  ]}
+                />
               </div>
               <div className="stat-value">{pratos.length}</div>
               <div className="stat-desc">Com ficha técnica e receita</div>
             </div>
 
             <div className="stat-card stat-card-accent">
-              <div className="stat-label">
-                <CalendarDays size={17} /> Cardápios Semanais
+              <div className="stat-card-header">
+                <div className="stat-label">
+                  <CalendarDays size={17} /> Cardápios Semanais
+                </div>
+                <StatCardMenu
+                  menuKey="cardapios"
+                  openMenu={openMenu}
+                  setOpenMenu={setOpenMenu}
+                  buttonLabel="Opções de cardápio"
+                  onNavigate={navigate}
+                  actions={[
+                    {
+                      label: 'Visualizar cardápio da semana',
+                      tooltip: 'Ir para o cardápio público da semana',
+                      to: '/',
+                      icon: 'eye',
+                    },
+                    {
+                      label: 'Cadastrar novo cardápio',
+                      tooltip: 'Ir para o cadastro de cardápio semanal',
+                      to: '/cardapios/novo',
+                      icon: 'plus',
+                    },
+                  ]}
+                />
               </div>
               <div className="stat-value">{cardapios.length}</div>
               <div className="stat-desc">Validados contra o estoque</div>
@@ -110,52 +264,47 @@ export default function DashboardPage() {
             )}
           </div>
 
-          <h2 className="section-title">Ações Rápidas</h2>
-          <div className="home-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
-            {isEstoquista && (
-              <Link to="/estoque?tab=entrada" className="card" style={{ textDecoration: 'none', color: 'inherit' }}>
-                <strong style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent)' }}>
-                  <Package size={18} /> Lançar Nota de Entrada
-                </strong>
-                <p className="page-subtitle" style={{ marginTop: '0.4rem' }}>
-                  Registrar novos lotes de insumos com validade no estoque.
-                </p>
-              </Link>
-            )}
+          {isEstoquista && (
+            <>
+              <h2 className="section-title">Ações Rápidas</h2>
+              <div
+                className="home-grid"
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'center',
+                  gap: '1rem',
+                  marginBottom: '2rem',
+                }}
+              >
+                <Link
+                  to="/estoque?tab=entrada"
+                  className="card"
+                  style={{ textDecoration: 'none', color: 'inherit', flex: '0 1 320px', width: '100%' }}
+                >
+                  <strong style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent)' }}>
+                    <Package size={18} /> Lançar Nota de Entrada
+                  </strong>
+                  <p className="page-subtitle" style={{ marginTop: '0.4rem' }}>
+                    Registrar novos lotes de insumos com validade no estoque.
+                  </p>
+                </Link>
 
-            {isNutri && (
-              <Link to="/pratos" className="card" style={{ textDecoration: 'none', color: 'inherit' }}>
-                <strong style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent)' }}>
-                  <UtensilsCrossed size={18} /> Novo Prato / Disponibilidade
-                </strong>
-                <p className="page-subtitle" style={{ marginTop: '0.4rem' }}>
-                  Criar ficha técnica e conferir quais pratos o estoque cobre.
-                </p>
-              </Link>
-            )}
-
-            {isNutri && (
-              <Link to="/cardapios" className="card" style={{ textDecoration: 'none', color: 'inherit' }}>
-                <strong style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent)' }}>
-                  <CalendarDays size={18} /> Montar Cardápio Semanal
-                </strong>
-                <p className="page-subtitle" style={{ marginTop: '0.4rem' }}>
-                  Programar pratos da semana e acompanhar avaliações.
-                </p>
-              </Link>
-            )}
-
-            {isEstoquista && (
-              <Link to="/retiradas" className="card" style={{ textDecoration: 'none', color: 'inherit' }}>
-                <strong style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent)' }}>
-                  <ClipboardList size={18} /> Notas de Retirada
-                </strong>
-                <p className="page-subtitle" style={{ marginTop: '0.4rem' }}>
-                  Gerar lista consolidada de ingredientes e dar baixa PEPS.
-                </p>
-              </Link>
-            )}
-          </div>
+                <Link
+                  to="/retiradas"
+                  className="card"
+                  style={{ textDecoration: 'none', color: 'inherit', flex: '0 1 320px', width: '100%' }}
+                >
+                  <strong style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent)' }}>
+                    <ClipboardList size={18} /> Notas de Retirada
+                  </strong>
+                  <p className="page-subtitle" style={{ marginTop: '0.4rem' }}>
+                    Gerar lista consolidada de ingredientes e dar baixa PEPS.
+                  </p>
+                </Link>
+              </div>
+            </>
+          )}
 
           {isEstoquista && (vencidos.length > 0 || vencendo.length > 0) && (
             <>

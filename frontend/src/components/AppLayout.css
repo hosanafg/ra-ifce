@@ -186,11 +186,129 @@
 }
 
 .stat-card {
+  position: relative;
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: 1.25rem;
   box-shadow: var(--shadow-sm);
+}
+
+.stat-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.stat-menu-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.stat-ellipsis-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.stat-ellipsis-btn:hover,
+.stat-ellipsis-btn[aria-expanded="true"] {
+  background: var(--bg-surface-alt);
+  color: var(--accent);
+  border-color: var(--border-default);
+}
+
+.stat-sliding-menu {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 210px;
+  padding: 0.45rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transform: translateX(12px);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.stat-sliding-menu.is-open {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.stat-menu-action {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-base);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.18s, color 0.18s;
+}
+
+.stat-menu-action:hover,
+.stat-menu-action:focus-visible {
+  background: var(--accent-light);
+  color: var(--accent-hover);
+  outline: none;
+}
+
+.has-semi-tooltip {
+  position: relative;
+}
+
+.has-semi-tooltip::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  padding: 0.32rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: rgba(26, 25, 23, 0.78);
+  backdrop-filter: blur(4px);
+  color: #f7f7f4;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.has-semi-tooltip:hover::after,
+.has-semi-tooltip:focus-visible::after {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .stat-card-accent  { border-left: 4px solid var(--accent); }

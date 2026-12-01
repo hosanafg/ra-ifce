@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   AlertCircle,
   CheckCircle2,
@@ -49,6 +50,7 @@ const CATEGORIAS_SUGERIDAS = [
 
 export default function PratosPage() {
   const { user } = useAuth()
+  const [searchParams, setSearchParams] = useSearchParams()
   const isNutri = user?.papel === 'NUTRICIONISTA' || user?.papel === 'ADMIN'
 
   const [pratos, setPratos] = useState<PratoResponse[]>([])
@@ -103,6 +105,13 @@ export default function PratosPage() {
   useEffect(() => {
     carregar()
   }, [])
+
+  useEffect(() => {
+    if (searchParams.get('novo') === 'true' && isNutri) {
+      abrirModalNovo()
+      setSearchParams({}, { replace: true })
+    }
+  }, [searchParams, isNutri, setSearchParams])
 
   const categoriasDisponiveis = useMemo(() => {
     const set = new Set<string>()
