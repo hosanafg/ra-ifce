@@ -143,11 +143,11 @@ export default function HeroSection() {
         initial={{ opacity: 0, x: shouldReduceMotion ? 0 : 24 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: shouldReduceMotion ? 0.25 : 0.6, ease: 'easeOut' }}
-        className="hero-art-mask hidden lg:block absolute right-0 bottom-0 w-[46vw] z-10 pointer-events-none"
+        className="hero-art-mask hidden lg:block absolute right-0 bottom-20 w-[46vw] z-10 scale-125 pointer-events-none"
         style={{ top: 'var(--hero-top)' }}
       >
         <img
-          src="/images/landingpagenobackground.webp"
+          src="/images/landingpage.png"
           alt="Ilustração editorial de ingredientes, tigelas e utensílios da cozinha"
           className="hero-art-img w-full h-full object-contain object-right-bottom border-0 shadow-none select-none"
         />
@@ -161,9 +161,9 @@ export default function HeroSection() {
         className="hero-art-mask lg:hidden relative z-10 w-[80%] mx-auto pb-28 flex justify-center pointer-events-none"
       >
         <img
-          src="/images/landingpagenobackground.webp"
+          src="/images/landingpage.png"
           alt="Ilustração editorial de ingredientes, tigelas e utensílios da cozinha"
-          className="hero-art-img w-full h-auto object-contain border-0 shadow-none select-none"
+          className="hero-art-mask hidden lg:block absolute right-0 bottom-20 w-[46vw] z-10 scale-125 pointer-events-none"
         />
       </motion.div>
     </section>
