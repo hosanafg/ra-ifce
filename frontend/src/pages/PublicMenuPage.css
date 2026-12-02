@@ -242,10 +242,22 @@
   outline-offset: 2px;
 }
 
-/* Fade suave no topo das 3 colunas do rodapé (para não nascerem como blocos retos) */
+/* Fade suave no topo das 3 colunas: curva ease-in-out, proporcional à altura do card */
 .fluxo-col-fade {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 150px);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 150px);
+  --fluxo-fade-mask: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.03) 5%,
+    rgba(0, 0, 0, 0.10) 11%,
+    rgba(0, 0, 0, 0.24) 18%,
+    rgba(0, 0, 0, 0.44) 26%,
+    rgba(0, 0, 0, 0.66) 34%,
+    rgba(0, 0, 0, 0.85) 42%,
+    rgba(0, 0, 0, 0.96) 50%,
+    #000 58%
+  );
+  -webkit-mask-image: var(--fluxo-fade-mask);
+  mask-image: var(--fluxo-fade-mask);
 }
 
 /* Rodapé sobreposto aos cards Fluxo da Cozinha */

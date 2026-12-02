@@ -184,18 +184,18 @@ export default function CalendarioSemanal({
         className="cal-lights-layer absolute -top-40 -bottom-40 inset-x-0 pointer-events-none z-0"
       />
 
-      <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10">
+      <div className="relative z-10 w-full px-6 sm:px-10 lg:px-16 xl:px-24">
         {/* Cabeçalho editorial do calendário */}
         <div className="grid grid-cols-12 gap-y-6 items-end mb-8 md:mb-10">
           <div className="col-span-12 md:col-span-7">
             <h2
               id="calendario-semana-titulo"
-              className="text-3xl md:text-[2.125rem] font-semibold tracking-[-0.025em] leading-[1.15] text-[var(--ed-ink)]"
-              style={{ fontFamily: 'var(--font-display)' }}
+              className="text-4xl sm:text-5xl md:text-6xl xl:text-[4rem] font-semibold tracking-[-0.02em] leading-[1.05] mb-6"
+              style={{ fontFamily: 'var(--font-display)',color: 'var(--ed-ink)', }}
             >
               Cardápio da semana
             </h2>
-            <p className="mt-2 text-sm md:text-[0.95rem] font-medium tracking-[0.01em] text-[var(--ed-muted)]">
+            <p className="text-sm md:text-[0.95rem] font-medium tracking-[0.01em] text-[var(--ed-muted)]">
               {weekRangeLabel}
             </p>
           </div>

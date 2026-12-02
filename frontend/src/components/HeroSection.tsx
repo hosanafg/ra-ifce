@@ -89,12 +89,13 @@ export default function HeroSection() {
 
       {/* Bloco de texto à esquerda: padding-top = var(--hero-top) alinhado ao topo da imagem */}
       <div
-        className="relative z-10 w-full lg:w-[54%] px-6 sm:px-10 lg:pl-16 xl:pl-24 lg:pr-8 pb-12 lg:pb-44"
+        className="relative z-10 w-full lg:w-1/2 lg:min-h-screen flex flex-col px-6 sm:px-10 lg:pl-16 xl:pl-24 lg:pr-8 pb-12 lg:pb-30"
         style={{ paddingTop: 'var(--hero-top)' }}
       >
-        <div className="max-w-[560px]">
+        <div className="flex flex-col gap-10 lg:flex-1 lg:justify-between">
+          {/* Topo: alinhado ao topo da imagem */}
           <p
-            className="inline-flex items-center gap-3 text-[0.72rem] font-semibold uppercase tracking-[0.18em] mb-6"
+            className="inline-flex items-center gap-3 text-[0.72rem] font-semibold uppercase tracking-[0.18em]"
             style={{ color: 'var(--text-muted)' }}
           >
             <span
@@ -102,26 +103,29 @@ export default function HeroSection() {
               className="inline-block w-7 h-px"
               style={{ backgroundColor: 'var(--text-muted)', opacity: 0.55 }}
             />
-            Cardápio público do dia
+            RA - IFCE Maracanaú
           </p>
 
-          <h1
-            className="text-4xl sm:text-5xl md:text-6xl xl:text-[4rem] font-semibold tracking-[-0.02em] leading-[1.05] mb-6"
-            style={{
-              fontFamily: 'var(--font-display)',
-              color: 'var(--text)',
-            }}
-          >
-            Refeições de hoje na cozinha
-          </h1>
+          {/* Meio: título (até o meio da página) + descrição */}
+          <div>
+            <h1
+              className="text-4xl sm:text-5xl md:text-6xl xl:text-[4.5rem] font-semibold tracking-[-0.02em] leading-[1.05] mb-6"
+              style={{ fontFamily: 'var(--font-display)', color: 'var(--text)' }}
+            >
+              Refeições de hoje na cozinha
+            </h1>
 
-          <p
-            className="text-base md:text-[1.0625rem] leading-[1.65] mb-9 max-w-[500px]"
-            style={{ color: 'var(--text-muted)' }}
-          >
-            Acompanhe os turnos de refeições programados ao longo da semana e o controle integrado entre estoque, nutrição e saída de insumos.
-          </p>
+            <p
+              className="text-base md:text-[1.0625rem] leading-[1.65] max-w-[500px]"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              <span className="block">Confira o cardápio da semana</span>
+              <span className="block">Avalie os pratos</span>
+              <span className="block">Registre o estoque, cadastre as refeições e faça a emissão de notas</span>
+            </p>
+          </div>
 
+          {/* Base: alinhado à base da imagem */}
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to={user ? '/painel' : '/login'}
@@ -143,7 +147,7 @@ export default function HeroSection() {
         initial={{ opacity: 0, x: shouldReduceMotion ? 0 : 24 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: shouldReduceMotion ? 0.25 : 0.6, ease: 'easeOut' }}
-        className="hero-art-mask hidden lg:block absolute right-0 bottom-20 w-[46vw] z-10 scale-125 pointer-events-none"
+        className="hero-art-mask hidden lg:block absolute right-0 bottom-30 w-[50vw] z-10 pointer-events-none"
         style={{ top: 'var(--hero-top)' }}
       >
         <img
@@ -163,7 +167,7 @@ export default function HeroSection() {
         <img
           src="/images/landingpage.png"
           alt="Ilustração editorial de ingredientes, tigelas e utensílios da cozinha"
-          className="hero-art-mask hidden lg:block absolute right-0 bottom-20 w-[46vw] z-10 scale-125 pointer-events-none"
+          className="hero-art-mask hidden lg:block absolute right-0 bottom-30 w-[50vw] z-10 pointer-events-none"
         />
       </motion.div>
     </section>

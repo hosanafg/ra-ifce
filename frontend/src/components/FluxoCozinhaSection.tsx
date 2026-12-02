@@ -178,7 +178,9 @@ export default function FluxoCozinhaSection({ footer }: FluxoCozinhaSectionProps
                 }}
               />
 
-              {/* Overlay semitransparente ativo com backdrop-blur */}
+              {/* CARDS COZINHA
+              Overlay semitransparente com fade vertical suave no topo */}
+
               <AnimatePresence>
                 {isActive && (
                   <motion.div
@@ -206,8 +208,10 @@ export default function FluxoCozinhaSection({ footer }: FluxoCozinhaSectionProps
                     className="absolute inset-0 pointer-events-none z-10"
                     style={{
                       backgroundColor: 'var(--fluxo-overlay-bg, rgba(26, 48, 30, 0.72))',
-                      backdropFilter: 'blur(6px)',
-                      WebkitBackdropFilter: 'blur(6px)',
+                      WebkitMaskImage:
+                        'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.08) 8%, rgba(0,0,0,.25) 18%, rgba(0,0,0,.5) 30%, rgba(0,0,0,.78) 42%, rgba(0,0,0,.95) 54%, #000 62%)',
+                      maskImage:
+                        'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.08) 8%, rgba(0,0,0,.25) 18%, rgba(0,0,0,.5) 30%, rgba(0,0,0,.78) 42%, rgba(0,0,0,.95) 54%, #000 62%)',
                     }}
                   />
                 )}
