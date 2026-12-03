@@ -121,10 +121,10 @@ export default function AdminAvaliacoesStats() {
   }, [stats])
 
   const cardStyle: React.CSSProperties = {
-    backgroundColor: 'var(--bg-surface)',
+    backgroundColor: 'var(--ed-card)',
     border: 'none',
-    borderRadius: '16px',
-    boxShadow: '0 1px 2px rgba(26, 48, 30, 0.06), 0 8px 24px rgba(26, 48, 30, 0.06)',
+    borderRadius: '14px',
+    boxShadow: 'none',
   }
 
   return (
@@ -133,44 +133,42 @@ export default function AdminAvaliacoesStats() {
         <div>
           <h2
             id="admin-avaliacoes-titulo"
-            className="text-xl font-semibold tracking-[-0.02em]"
-            style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}
+            className="text-xl sm:text-2xl font-semibold tracking-[-0.02em]"
+            style={{ fontFamily: 'var(--font-display)', color: 'var(--ed-ink)' }}
           >
             Estatísticas de Avaliações
           </h2>
-          <p className="text-sm mt-0.5" style={{ color: 'var(--text-muted)' }}>
+          <p className="text-sm mt-1" style={{ color: 'var(--ed-muted)' }}>
             Desempenho dos pratos avaliados pelo público no cardápio semanal
           </p>
         </div>
 
         {/* Filtros de período e tipo de refeição */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <label className="flex items-center gap-1.5 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+          <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em]" style={{ color: 'var(--ed-muted)' }}>
             <span>De</span>
             <input
               type="date"
               value={de}
               onChange={e => setDe(e.target.value)}
-              className="h-9 px-2.5 rounded-[10px] border-0 text-sm"
+              className="h-9 px-2.5 rounded-[10px] border-0 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D032]"
               style={{
-                backgroundColor: 'var(--bg-surface)',
-                color: 'var(--text-primary)',
-                boxShadow: '0 1px 2px rgba(26, 48, 30, 0.08)',
+                backgroundColor: 'var(--ed-card)',
+                color: 'var(--ed-ink)',
               }}
             />
           </label>
 
-          <label className="flex items-center gap-1.5 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+          <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em]" style={{ color: 'var(--ed-muted)' }}>
             <span>Até</span>
             <input
               type="date"
               value={ate}
               onChange={e => setAte(e.target.value)}
-              className="h-9 px-2.5 rounded-[10px] border-0 text-sm"
+              className="h-9 px-2.5 rounded-[10px] border-0 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D032]"
               style={{
-                backgroundColor: 'var(--bg-surface)',
-                color: 'var(--text-primary)',
-                boxShadow: '0 1px 2px rgba(26, 48, 30, 0.08)',
+                backgroundColor: 'var(--ed-card)',
+                color: 'var(--ed-ink)',
               }}
             />
           </label>
@@ -179,11 +177,10 @@ export default function AdminAvaliacoesStats() {
             aria-label="Filtrar por tipo de refeição"
             value={tipoRefeicao}
             onChange={e => setTipoRefeicao(e.target.value)}
-            className="h-9 px-3 rounded-[10px] border-0 text-sm cursor-pointer"
+            className="h-9 px-3 rounded-[10px] border-0 text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D032]"
             style={{
-              backgroundColor: 'var(--bg-surface)',
-              color: 'var(--text-primary)',
-              boxShadow: '0 1px 2px rgba(26, 48, 30, 0.08)',
+              backgroundColor: 'var(--ed-card)',
+              color: 'var(--ed-ink)',
             }}
           >
             <option value="">Todos os tipos</option>
@@ -202,8 +199,8 @@ export default function AdminAvaliacoesStats() {
                 setAte('')
                 setTipoRefeicao('')
               }}
-              className="h-9 px-3 rounded-[10px] border-0 text-xs font-semibold cursor-pointer"
-              style={{ backgroundColor: '#EFEDE4', color: '#1A301E' }}
+              className="h-9 px-3 rounded-[10px] border-0 text-xs font-bold cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D032]"
+              style={{ backgroundColor: 'var(--ed-card-hover)', color: 'var(--ed-ink)' }}
             >
               Limpar
             </button>
@@ -237,36 +234,36 @@ export default function AdminAvaliacoesStats() {
           </p>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* 4 Cards de resumo */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5" style={cardStyle}>
-              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="stat-card">
+              <div className="flex items-center justify-between text-[0.72rem] font-semibold uppercase tracking-[0.12em]" style={{ color: 'var(--ed-muted)' }}>
                 <span>Média Geral</span>
                 <Star size={16} style={{ color: '#C4B25E', fill: '#C4B25E' }} aria-hidden="true" />
               </div>
-              <div className="mt-2.5 text-3xl font-bold tracking-tight" style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}>
+              <div className="mt-3 text-3xl font-semibold tracking-[-0.02em]" style={{ fontFamily: 'var(--font-display)', color: 'var(--ed-ink)' }}>
                 {stats.mediaGeral.toFixed(2)}
-                <span className="text-sm font-normal ml-1" style={{ color: 'var(--text-muted)' }}>/ 5</span>
+                <span className="text-sm font-normal ml-1" style={{ color: 'var(--ed-muted)' }}>/ 5</span>
               </div>
             </div>
 
-            <div className="p-5" style={cardStyle}>
-              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
+            <div className="stat-card">
+              <div className="flex items-center justify-between text-[0.72rem] font-semibold uppercase tracking-[0.12em]" style={{ color: 'var(--ed-muted)' }}>
                 <span>Total de Avaliações</span>
-                <BarChart3 size={16} style={{ color: '#1A301E' }} aria-hidden="true" />
+                <BarChart3 size={16} style={{ color: 'var(--ed-ink)' }} aria-hidden="true" />
               </div>
-              <div className="mt-2.5 text-3xl font-bold tracking-tight" style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}>
+              <div className="mt-3 text-3xl font-semibold tracking-[-0.02em]" style={{ fontFamily: 'var(--font-display)', color: 'var(--ed-ink)' }}>
                 {stats.totalAvaliacoes}
               </div>
             </div>
 
-            <div className="p-5" style={cardStyle}>
-              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
+            <div className="stat-card">
+              <div className="flex items-center justify-between text-[0.72rem] font-semibold uppercase tracking-[0.12em]" style={{ color: 'var(--ed-muted)' }}>
                 <span>Melhor Prato</span>
                 <Award size={16} style={{ color: '#C4B25E' }} aria-hidden="true" />
               </div>
-              <div className="mt-2 text-base font-semibold truncate" style={{ color: 'var(--text-primary)' }} title={stats.melhorPrato?.prato}>
+              <div className="mt-2.5 text-base font-semibold truncate" style={{ fontFamily: 'var(--font-display)', color: 'var(--ed-ink)' }} title={stats.melhorPrato?.prato}>
                 {stats.melhorPrato?.prato ?? '—'}
               </div>
               {stats.melhorPrato && (
@@ -277,16 +274,16 @@ export default function AdminAvaliacoesStats() {
               )}
             </div>
 
-            <div className="p-5" style={cardStyle}>
-              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
+            <div className="stat-card">
+              <div className="flex items-center justify-between text-[0.72rem] font-semibold uppercase tracking-[0.12em]" style={{ color: 'var(--ed-muted)' }}>
                 <span>Menor Nota</span>
-                <TrendingDown size={16} style={{ color: '#581F0B' }} aria-hidden="true" />
+                <TrendingDown size={16} style={{ color: 'var(--ed-muted)' }} aria-hidden="true" />
               </div>
-              <div className="mt-2 text-base font-semibold truncate" style={{ color: 'var(--text-primary)' }} title={stats.piorPrato?.prato}>
+              <div className="mt-2.5 text-base font-semibold truncate" style={{ fontFamily: 'var(--font-display)', color: 'var(--ed-ink)' }} title={stats.piorPrato?.prato}>
                 {stats.piorPrato?.prato ?? '—'}
               </div>
               {stats.piorPrato && (
-                <div className="mt-1 text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+                <div className="mt-1 text-xs font-semibold" style={{ color: 'var(--ed-muted)' }}>
                   {stats.piorPrato.media.toFixed(2)} ({stats.piorPrato.total} aval.)
                 </div>
               )}
@@ -294,7 +291,7 @@ export default function AdminAvaliacoesStats() {
           </div>
 
           {/* Gráficos: Distribuição 1–5 + Média por dia */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             {/* Gráfico de barras 1–5 */}
             <div className="p-6" style={cardStyle}>
               <h3 className="text-sm font-semibold uppercase tracking-[0.08em] mb-4" style={{ color: 'var(--text-muted)' }}>
@@ -311,12 +308,12 @@ export default function AdminAvaliacoesStats() {
                         {n}
                         <Star size={13} style={{ color: '#C4B25E', fill: '#C4B25E' }} aria-hidden="true" />
                       </span>
-                      <div className="flex-1 h-3 rounded-full overflow-hidden" style={{ backgroundColor: 'rgba(26, 48, 30, 0.08)' }}>
+                      <div className="flex-1 h-3 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--ed-chip-bg)' }}>
                         <div
                           className="h-full rounded-full transition-all duration-300"
                           style={{
                             width: `${barWidth}%`,
-                            backgroundColor: n >= 4 ? '#C4B25E' : '#1A301E',
+                            backgroundColor: n >= 4 ? '#C4B25E' : 'var(--ed-ink)',
                           }}
                         />
                       </div>
@@ -370,7 +367,7 @@ export default function AdminAvaliacoesStats() {
                   <path d={lineChart.areaPath} fill="rgba(196, 178, 94, 0.16)" />
                   <polyline
                     fill="none"
-                    stroke="#1A301E"
+                    stroke="var(--ed-ink)"
                     strokeWidth="2.4"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -379,7 +376,7 @@ export default function AdminAvaliacoesStats() {
 
                   {lineChart.points.map(p => (
                     <g key={p.data}>
-                      <circle cx={p.x} cy={p.y} r="4.5" fill="#C4B25E" stroke="#FBFAF6" strokeWidth="1.5">
+                      <circle cx={p.x} cy={p.y} r="4.5" fill="#C4B25E" stroke="var(--ed-bg)" strokeWidth="1.5">
                         <title>{`${formatDateShort(p.data)}: média ${p.media.toFixed(2)} (${p.total} aval.)`}</title>
                       </circle>
                       <text

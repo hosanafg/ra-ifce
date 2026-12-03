@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion'
-import { ClipboardCheck, Package, UtensilsCrossed } from 'lucide-react'
+import { ClipboardCheck, GraduationCap, Package, UtensilsCrossed } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 interface FluxoPanel {
@@ -10,7 +10,6 @@ interface FluxoPanel {
   Icon: LucideIcon
   iconColorIdle: string
   iconColorActive: string
-  gradient: string
 }
 
 interface FluxoCozinhaSectionProps {
@@ -24,9 +23,8 @@ const PAINEIS: FluxoPanel[] = [
     descricao:
       'Cadastro de alimentos, emissão e baixa de notas de entrada com lote e validade.',
     Icon: Package,
-    iconColorIdle: 'var(--fluxo-icon-idle-1, #C1D032)',
-    iconColorActive: 'var(--fluxo-icon-active-1, #C1D032)',
-    gradient: 'var(--fluxo-card-1, linear-gradient(165deg, #162B1B 0%, #1B3420 55%, #203D25 100%))',
+    iconColorIdle: 'var(--fluxo-icon-idle-1, #1A301E)',
+    iconColorActive: 'var(--fluxo-icon-active-1, #1A301E)',
   },
   {
     id: 'nutricionista',
@@ -34,18 +32,24 @@ const PAINEIS: FluxoPanel[] = [
     descricao:
       'Fichas técnicas por kg, disponibilidade em estoque e planejamento de cardápios semanais.',
     Icon: UtensilsCrossed,
-    iconColorIdle: 'var(--fluxo-icon-idle-2, #D7DC9A)',
-    iconColorActive: 'var(--fluxo-icon-active-2, #D7DC9A)',
-    gradient: 'var(--fluxo-card-2, linear-gradient(165deg, #0E1B12 0%, #122317 55%, #162B1B 100%))',
+    iconColorIdle: 'var(--fluxo-icon-idle-2, #581F0B)',
+    iconColorActive: 'var(--fluxo-icon-active-2, #581F0B)',
   },
   {
     id: 'retiradas',
     titulo: 'Notas de Retirada',
     descricao: 'Conferência e confirmação de saída do estoque.',
     Icon: ClipboardCheck,
-    iconColorIdle: 'var(--fluxo-icon-idle-3, #C1D032)',
-    iconColorActive: 'var(--fluxo-icon-active-3, #C1D032)',
-    gradient: 'var(--fluxo-card-3, linear-gradient(165deg, #162B1B 0%, #1C3621 55%, #224027 100%))',
+    iconColorIdle: 'var(--fluxo-icon-idle-3, #1A301E)',
+    iconColorActive: 'var(--fluxo-icon-active-3, #1A301E)',
+  },
+  {
+    id: 'aluno',
+    titulo: 'Aluno',
+    descricao: 'Avaliar os pratos e deixar comentários.',
+    Icon: GraduationCap,
+    iconColorIdle: 'var(--fluxo-icon-idle-4, #581F0B)',
+    iconColorActive: 'var(--fluxo-icon-active-4, #581F0B)',
   },
 ]
 
@@ -96,213 +100,156 @@ export default function FluxoCozinhaSection({ footer }: FluxoCozinhaSectionProps
   return (
     <section
       aria-label="Fluxo da Cozinha"
-      className="relative w-full min-h-screen h-screen flex flex-col md:flex-row gap-0 overflow-hidden border-0 shadow-none select-none"
+      className="relative w-full flex flex-col border-0 shadow-none select-none pt-6 md:pt-8"
       style={{
-        backgroundColor: 'var(--fluxo-bg, #1A301E)',
+        backgroundColor: 'var(--fluxo-bg, var(--bg))',
         fontFamily: "var(--font-base, 'Nunito Sans', 'Nunito', sans-serif)",
       }}
     >
       <h2 className="sr-only">Fluxo da Cozinha</h2>
 
-      <LayoutGroup id="fluxo-cozinha-paineis">
-        {PAINEIS.map(panel => {
-          const isActive = activeId === panel.id
-          const Icon = panel.Icon
+      <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-24 pb-16 md:pb-24">
+        <div className="flex flex-col md:flex-row gap-3 w-full">
+          <LayoutGroup id="fluxo-cozinha-paineis">
+            {PAINEIS.map(panel => {
+              const isActive = activeId === panel.id
+              const Icon = panel.Icon
 
-          const targetFlexGrow = shouldReduceMotion
-            ? 1
-            : isActive
-              ? isDesktop
-                ? 2.2
-                : 1.55
-              : 1
+              const targetFlexGrow = !isDesktop
+                ? 0
+                : shouldReduceMotion
+                  ? 1
+                  : isActive
+                    ? 1.8
+                    : 1
 
-          return (
-            <motion.article
-              key={panel.id}
-              layout={!shouldReduceMotion}
-              transition={{ layout: layoutTransition }}
-              style={{
-                flexGrow: targetFlexGrow,
-                flexShrink: 1,
-                flexBasis: 0,
-                background: panel.gradient,
-              }}
-              tabIndex={0}
-              role="button"
-              aria-expanded={isActive}
-              aria-controls={`fluxo-desc-${panel.id}`}
-              onPointerEnter={e => {
-                if (e.pointerType === 'mouse') {
-                  setHoveredId(panel.id)
-                }
-              }}
-              onPointerLeave={e => {
-                if (e.pointerType === 'mouse') {
-                  setHoveredId(prev => (prev === panel.id ? null : prev))
-                  setToggledId(prev => (prev === panel.id ? null : prev))
-                }
-              }}
-              onClick={() => {
-                setToggledId(prev => (prev === panel.id ? null : panel.id))
-              }}
-              onFocus={e => {
-                if (e.currentTarget.matches(':focus-visible')) {
-                  setFocusedId(panel.id)
-                }
-              }}
-              onBlur={() => {
-                setFocusedId(prev => (prev === panel.id ? null : prev))
-              }}
-              onKeyDown={e => handleKeyDown(e, panel.id)}
-              className="fluxo-col-fade relative isolate min-h-[33.333vh] md:min-h-0 h-full w-full overflow-hidden border-0 shadow-none cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#C1D032]"
-            >
-              {/* Textura de papel a 25% de opacidade no modo overlay */}
-              <motion.div
-                aria-hidden="true"
-                animate={{
-                  scale: isActive && !shouldReduceMotion ? 1.04 : 1,
-                }}
-                transition={
-                  shouldReduceMotion
-                    ? { duration: 0 }
-                    : isActive
-                      ? { duration: 0.4, ease: 'easeOut' }
-                      : { duration: 0.2, ease: 'easeOut' }
-                }
-                className="absolute inset-0 pointer-events-none bg-cover bg-center"
-                style={{
-                  backgroundImage: "url('/images/textura-papel.jpg')",
-                  opacity: 0.25,
-                  mixBlendMode: 'overlay',
-                }}
-              />
-
-              {/* CARDS COZINHA
-              Overlay semitransparente com fade vertical suave no topo */}
-
-              <AnimatePresence>
-                {isActive && (
-                  <motion.div
-                    aria-hidden="true"
-                    initial={{
-                      opacity: 0,
-                      y: shouldReduceMotion ? 0 : '100%',
-                    }}
-                    animate={{
-                      opacity: 1,
-                      y: 0,
-                      transition: {
-                        duration: shouldReduceMotion ? 0.2 : 0.28,
-                        ease: 'easeOut',
-                      },
-                    }}
-                    exit={{
-                      opacity: 0,
-                      y: shouldReduceMotion ? 0 : '100%',
-                      transition: {
-                        duration: 0.2,
-                        ease: 'easeOut',
-                      },
-                    }}
-                    className="absolute inset-0 pointer-events-none z-10"
-                    style={{
-                      backgroundColor: 'var(--fluxo-overlay-bg, rgba(26, 48, 30, 0.72))',
-                      WebkitMaskImage:
-                        'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.08) 8%, rgba(0,0,0,.25) 18%, rgba(0,0,0,.5) 30%, rgba(0,0,0,.78) 42%, rgba(0,0,0,.95) 54%, #000 62%)',
-                      maskImage:
-                        'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.08) 8%, rgba(0,0,0,.25) 18%, rgba(0,0,0,.5) 30%, rgba(0,0,0,.78) 42%, rgba(0,0,0,.95) 54%, #000 62%)',
-                    }}
-                  />
-                )}
-              </AnimatePresence>
-
-              {/* Conteúdo central (ícone, título e descrição revelada) */}
-              <motion.div
-                layout={shouldReduceMotion ? false : 'position'}
-                transition={{ layout: layoutTransition }}
-                className="relative z-20 flex flex-col items-center justify-center h-full w-full px-6 md:px-10 pb-14 md:pb-16 text-center"
-              >
-                <motion.div
-                  animate={{
-                    y: isActive && !shouldReduceMotion ? -12 : 0,
+              return (
+                <motion.article
+                  key={panel.id}
+                  layout={!shouldReduceMotion}
+                  transition={{ layout: layoutTransition }}
+                  style={{
+                    flexGrow: targetFlexGrow,
+                    flexShrink: 1,
+                    flexBasis: isDesktop ? 0 : 'auto',
+                    backgroundColor: isActive
+                      ? 'var(--fluxo-card-hover, rgba(26, 48, 30, 0.08))'
+                      : 'var(--fluxo-card-bg, var(--bg))',
+                    transition: 'background-color 200ms ease-out',
                   }}
-                  transition={
-                    shouldReduceMotion
-                      ? { duration: 0 }
-                      : isActive
-                        ? { duration: 0.28, ease: 'easeOut' }
-                        : { duration: 0.2, ease: 'easeOut' }
-                  }
-                  className="flex flex-col items-center"
+                  tabIndex={0}
+                  role="button"
+                  aria-expanded={isActive}
+                  aria-controls={`fluxo-desc-${panel.id}`}
+                  onPointerEnter={e => {
+                    if (e.pointerType === 'mouse') {
+                      setHoveredId(panel.id)
+                    }
+                  }}
+                  onPointerLeave={e => {
+                    if (e.pointerType === 'mouse') {
+                      setHoveredId(prev => (prev === panel.id ? null : prev))
+                      setToggledId(prev => (prev === panel.id ? null : prev))
+                    }
+                  }}
+                  onClick={() => {
+                    setToggledId(prev => (prev === panel.id ? null : panel.id))
+                  }}
+                  onFocus={e => {
+                    if (e.currentTarget.matches(':focus-visible')) {
+                      setFocusedId(panel.id)
+                    }
+                  }}
+                  onBlur={() => {
+                    setFocusedId(prev => (prev === panel.id ? null : prev))
+                  }}
+                  onKeyDown={e => handleKeyDown(e, panel.id)}
+                  className="relative isolate min-h-[168px] md:min-h-0 md:h-[300px] w-full rounded-[14px] overflow-hidden border-0 shadow-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D032]"
                 >
-                  <Icon
-                    size={72}
-                    strokeWidth={1.6}
-                    aria-hidden="true"
-                    style={{
-                      color: isActive ? panel.iconColorActive : panel.iconColorIdle,
-                      transition: 'color 200ms ease-out',
-                    }}
-                    className="mb-4 shrink-0 w-14 h-14 md:w-[72px] md:h-[72px]"
-                  />
-
-                  <h3
-                    className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight transition-all duration-200"
-                    style={{
-                      color: isActive
-                        ? 'var(--fluxo-ink-active, #D7DC9A)'
-                        : 'var(--fluxo-ink-idle, #D7DC9A)',
-                      opacity: isActive ? 1 : 0.85,
-                    }}
+                  {/* Conteúdo central (ícone, título e descrição revelada) */}
+                  <motion.div
+                    layout={shouldReduceMotion ? false : 'position'}
+                    transition={{ layout: layoutTransition }}
+                    className="relative z-20 flex flex-col items-center justify-center h-full w-full px-5 md:px-6 py-6 text-center"
                   >
-                    {panel.titulo}
-                  </h3>
-                </motion.div>
-
-                <AnimatePresence>
-                  {isActive && (
-                    <motion.p
-                      id={`fluxo-desc-${panel.id}`}
-                      initial={{
-                        opacity: 0,
-                        y: shouldReduceMotion ? 0 : 8,
-                      }}
+                    <motion.div
                       animate={{
-                        opacity: 1,
-                        y: 0,
-                        transition: {
-                          duration: shouldReduceMotion ? 0.2 : 0.26,
-                          delay: shouldReduceMotion ? 0 : 0.08,
-                          ease: 'easeOut',
-                        },
+                        y: isActive && !shouldReduceMotion ? -6 : 0,
                       }}
-                      exit={{
-                        opacity: 0,
-                        y: shouldReduceMotion ? 0 : 6,
-                        transition: {
-                          duration: 0.18,
-                          ease: 'easeOut',
-                        },
-                      }}
-                      className="mt-2 max-w-[36ch] text-[18px] leading-[1.6] font-normal text-center"
-                      style={{ color: 'var(--fluxo-desc-active, #D7DC9A)' }}
+                      transition={
+                        shouldReduceMotion
+                          ? { duration: 0 }
+                          : isActive
+                            ? { duration: 0.24, ease: 'easeOut' }
+                            : { duration: 0.2, ease: 'easeOut' }
+                      }
+                      className="flex flex-col items-center"
                     >
-                      {panel.descricao}
-                    </motion.p>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            </motion.article>
-          )
-        })}
-      </LayoutGroup>
+                      <Icon
+                        size={48}
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                        style={{
+                          color: isActive ? panel.iconColorActive : panel.iconColorIdle,
+                          transition: 'color 200ms ease-out',
+                        }}
+                        className="mb-3 shrink-0 w-10 h-10 md:w-12 md:h-12"
+                      />
 
-      {footer && (
-        <div className="absolute bottom-0 inset-x-0 z-30">
-          {footer}
+                      <h3
+                        className="text-xl sm:text-2xl font-semibold tracking-tight transition-all duration-200"
+                        style={{
+                          color: isActive
+                            ? 'var(--fluxo-ink-active, var(--text))'
+                            : 'var(--fluxo-ink-idle, var(--text))',
+                          opacity: isActive ? 1 : 0.85,
+                        }}
+                      >
+                        {panel.titulo}
+                      </h3>
+                    </motion.div>
+
+                    <AnimatePresence>
+                      {isActive && (
+                        <motion.p
+                          id={`fluxo-desc-${panel.id}`}
+                          initial={{
+                            opacity: 0,
+                            y: shouldReduceMotion ? 0 : 6,
+                          }}
+                          animate={{
+                            opacity: 1,
+                            y: 0,
+                            transition: {
+                              duration: shouldReduceMotion ? 0.2 : 0.24,
+                              delay: shouldReduceMotion ? 0 : 0.06,
+                              ease: 'easeOut',
+                            },
+                          }}
+                          exit={{
+                            opacity: 0,
+                            y: shouldReduceMotion ? 0 : 4,
+                            transition: {
+                              duration: 0.16,
+                              ease: 'easeOut',
+                            },
+                          }}
+                          className="mt-2 max-w-[32ch] text-sm sm:text-[15px] leading-[1.55] font-normal text-center"
+                          style={{ color: 'var(--fluxo-desc-active, var(--text))' }}
+                        >
+                          {panel.descricao}
+                        </motion.p>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
+                </motion.article>
+              )
+            })}
+          </LayoutGroup>
         </div>
-      )}
+      </div>
+
+      {footer && <div className="w-full mt-auto">{footer}</div>}
     </section>
   )
 }

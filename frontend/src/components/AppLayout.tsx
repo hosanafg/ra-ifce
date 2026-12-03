@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import ThemeToggle from './ThemeToggle'
+import SiteFooter from './SiteFooter'
 import './AppLayout.css'
 
 interface AppLayoutProps {
@@ -102,6 +103,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
       )}
 
       <main className="app-main">{children}</main>
+      <SiteFooter />
     </div>
   )
 }

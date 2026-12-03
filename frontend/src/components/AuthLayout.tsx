@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { ChefHat } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
+import SiteFooter from './SiteFooter'
 import './AuthLayout.css'
 
 interface AuthLayoutProps {
@@ -30,9 +31,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
         <div className="auth-box">{children}</div>
       </main>
 
-      <footer className="auth-layout-footer">
-        Sistema de Gestão de Estoque, Fichas Técnicas e Cardápio
-      </footer>
+      <SiteFooter />
     </div>
   )
 }

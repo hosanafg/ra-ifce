@@ -50,21 +50,21 @@
   --btn-bg-hover: rgba(26, 48, 30, 0.10);
   --btn-border-hover: #1A301E;
 
-  /* Cards Fluxo da Cozinha — tema claro (mesma base --bg) */
+  /* Cards Fluxo da Cozinha — tema claro (mesma cor do fundo + hover suave sem gradiente) */
   --fluxo-bg: var(--bg);
-  --fluxo-card-1: linear-gradient(165deg, #F4F2EA 0%, #ECEADB 55%, #E3E0CC 100%);
-  --fluxo-card-2: linear-gradient(165deg, #EFECE0 0%, #E7E2CE 55%, #DDD5BC 100%);
-  --fluxo-card-3: linear-gradient(165deg, #EFF0DF 0%, #E5E6CC 55%, #DADCB6 100%);
+  --fluxo-card-bg: var(--bg);
+  --fluxo-card-hover: rgba(26, 48, 30, 0.08);
   --fluxo-ink-idle: #1A301E;
+  --fluxo-ink-active: #1A301E;
+  --fluxo-desc-active: rgba(26, 48, 30, 0.78);
   --fluxo-icon-idle-1: #1A301E;
   --fluxo-icon-idle-2: #581F0B;
   --fluxo-icon-idle-3: #1A301E;
-  --fluxo-overlay-bg: rgba(26, 48, 30, 0.80);
-  --fluxo-ink-active: #D7DC9A;
-  --fluxo-icon-active-1: #C1D032;
-  --fluxo-icon-active-2: #D7DC9A;
-  --fluxo-icon-active-3: #C1D032;
-  --fluxo-desc-active: #D7DC9A;
+  --fluxo-icon-idle-4: #581F0B;
+  --fluxo-icon-active-1: #1A301E;
+  --fluxo-icon-active-2: #581F0B;
+  --fluxo-icon-active-3: #1A301E;
+  --fluxo-icon-active-4: #581F0B;
   --fluxo-footer-bg: rgba(244, 242, 234, 0.52);
   --fluxo-footer-text: #1A301E;
   --fluxo-footer-icon: #1A301E;
@@ -121,21 +121,21 @@
   --btn-bg-hover: rgba(244, 242, 234, 0.12);
   --btn-border-hover: #F4F2EA;
 
-  /* Cards Fluxo da Cozinha — tema escuro (verde escuro, o mais escuro no meio + hover bege #F4F2EA) */
+  /* Cards Fluxo da Cozinha — tema escuro (mesma cor do fundo + hover suave sem gradiente) */
   --fluxo-bg: var(--bg);
-  --fluxo-card-1: linear-gradient(165deg, #162B1B 0%, #1B3420 55%, #203D25 100%);
-  --fluxo-card-2: linear-gradient(165deg, #0E1B12 0%, #122317 55%, #162B1B 100%);
-  --fluxo-card-3: linear-gradient(165deg, #162B1B 0%, #1C3621 55%, #224027 100%);
-  --fluxo-ink-idle: #D7DC9A;
+  --fluxo-card-bg: var(--bg);
+  --fluxo-card-hover: rgba(244, 242, 234, 0.08);
+  --fluxo-ink-idle: #D1CCC8;
+  --fluxo-ink-active: #D7DC9A;
+  --fluxo-desc-active: #C9B79B;
   --fluxo-icon-idle-1: #C1D032;
   --fluxo-icon-idle-2: #D7DC9A;
   --fluxo-icon-idle-3: #C1D032;
-  --fluxo-overlay-bg: rgba(244, 242, 234, 0.88);
-  --fluxo-ink-active: #1A301E;
-  --fluxo-icon-active-1: #1A301E;
-  --fluxo-icon-active-2: #581F0B;
-  --fluxo-icon-active-3: #1A301E;
-  --fluxo-desc-active: #1A301E;
+  --fluxo-icon-idle-4: #D7DC9A;
+  --fluxo-icon-active-1: #C1D032;
+  --fluxo-icon-active-2: #D7DC9A;
+  --fluxo-icon-active-3: #C1D032;
+  --fluxo-icon-active-4: #D7DC9A;
   --fluxo-footer-bg: rgba(26, 48, 30, 0.48);
   --fluxo-footer-text: rgba(247, 247, 244, 0.92);
   --fluxo-footer-icon: #D7DC9A;
@@ -242,25 +242,7 @@
   outline-offset: 2px;
 }
 
-/* Fade suave no topo das 3 colunas: curva ease-in-out, proporcional à altura do card */
-.fluxo-col-fade {
-  --fluxo-fade-mask: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.03) 5%,
-    rgba(0, 0, 0, 0.10) 11%,
-    rgba(0, 0, 0, 0.24) 18%,
-    rgba(0, 0, 0, 0.44) 26%,
-    rgba(0, 0, 0, 0.66) 34%,
-    rgba(0, 0, 0, 0.85) 42%,
-    rgba(0, 0, 0, 0.96) 50%,
-    #000 58%
-  );
-  -webkit-mask-image: var(--fluxo-fade-mask);
-  mask-image: var(--fluxo-fade-mask);
-}
-
-/* Rodapé sobreposto aos cards Fluxo da Cozinha */
+/* Rodapé da seção Fluxo da Cozinha */
 .home-footer {
   text-align: center;
   padding: 1.5rem;

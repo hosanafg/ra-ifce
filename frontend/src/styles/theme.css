@@ -60,6 +60,28 @@
   --radius-md:  10px;
   --radius-lg:  16px;
 
+  /* Tokens Editoriais Globais (Homepage & Painel) — Modo Claro */
+  --ed-bg: #F4F2EA;
+  --ed-surface: #FBFAF6;
+  --ed-card: rgba(26, 48, 30, 0.05);
+  --ed-card-hover: rgba(26, 48, 30, 0.09);
+  --ed-card-accent: rgba(215, 220, 154, 0.55);
+  --ed-warning-tint: rgba(196, 178, 94, 0.16);
+  --ed-danger-tint: rgba(192, 57, 43, 0.10);
+  --ed-chip-bg: rgba(26, 48, 30, 0.07);
+  --ed-ink: #1A301E;
+  --ed-muted: #581F0B;
+  --ed-faint: rgba(26, 48, 30, 0.34);
+  --ed-accent: #C1D032;
+  --ed-accent-soft: #D7DC9A;
+  --ed-gold: #C4B25E;
+  --ed-btn-text: #1A301E;
+  --ed-btn-bg-idle: transparent;
+  --ed-btn-bg-accent-idle: rgba(26, 48, 30, 0.06);
+  --ed-btn-bg-hover: rgba(26, 48, 30, 0.10);
+  --ed-btn-border-hover: #1A301E;
+  --ed-nav-bg: rgba(244, 242, 234, 0.86);
+
   /* Tipografia */
   --font-display: 'Bricolage Grotesque', 'Nunito Sans', sans-serif;
   --font-base: 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -102,6 +124,28 @@
 
   --shadow-sm:  0 1px 3px rgba(0,0,0,.35);
   --shadow-md:  0 4px 12px rgba(0,0,0,.45);
+
+  /* Tokens Editoriais Globais (Homepage & Painel) — Modo Escuro */
+  --ed-bg: #0E1B12;
+  --ed-surface: #15261A;
+  --ed-card: rgba(244, 242, 234, 0.06);
+  --ed-card-hover: rgba(244, 242, 234, 0.10);
+  --ed-card-accent: rgba(193, 208, 50, 0.18);
+  --ed-warning-tint: rgba(245, 197, 66, 0.12);
+  --ed-danger-tint: rgba(229, 115, 115, 0.14);
+  --ed-chip-bg: rgba(244, 242, 234, 0.08);
+  --ed-ink: #D1CCC8;
+  --ed-muted: #C9B79B;
+  --ed-faint: rgba(209, 204, 200, 0.32);
+  --ed-accent: #C1D032;
+  --ed-accent-soft: #D7DC9A;
+  --ed-gold: #C4B25E;
+  --ed-btn-text: #F4F2EA;
+  --ed-btn-bg-idle: transparent;
+  --ed-btn-bg-accent-idle: rgba(244, 242, 234, 0.08);
+  --ed-btn-bg-hover: rgba(244, 242, 234, 0.12);
+  --ed-btn-border-hover: #F4F2EA;
+  --ed-nav-bg: rgba(14, 27, 18, 0.86);
 }
 
 /* ── Reset & Base ── */

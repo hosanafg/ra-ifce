@@ -1,12 +1,16 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AlertCircle, Eye, EyeOff, Lock, LogIn, User } from 'lucide-react'
-import AuthLayout from '../components/AuthLayout'
+import { AlertCircle, Eye, EyeOff, Moon, Sun } from 'lucide-react'
+import AuthCarouselPane from '../components/AuthCarouselPane'
+import SiteFooter from '../components/SiteFooter'
 import { useAuth } from '../contexts/AuthContext'
+import { useTheme } from '../contexts/ThemeContext'
 import { loginApi } from '../services/api'
+import './LoginPage.css'
 
 export default function LoginPage() {
   const { setSession } = useAuth()
+  const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
 
   const [login, setLogin] = useState('')
@@ -31,75 +35,125 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout>
-      <div className="auth-card">
-        <div className="auth-card-header">
-          <div className="auth-card-icon">
-            <LogIn size={24} />
-          </div>
-          <h1 className="auth-title">Entrar no Sistema</h1>
-          <p className="auth-subtitle">Acesse o painel da cozinha com seu login e senha</p>
-        </div>
+    <div className="login-editorial min-h-screen flex flex-col">
+      {/* Grid dividido ao meio (50% formulário / 50% carrossel) */}
+      <main className="relative flex-1 grid grid-cols-1 lg:grid-cols-2">
+        {/* Botão discreto de alternância de tema (sem cabeçalho nem ícone de marca) */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
+          title={theme === 'dark' ? 'Modo claro' : 'Modo escuro'}
+          className="login-theme-btn absolute top-6 left-6 z-20 w-[40px] h-[40px] rounded-[10px] inline-flex items-center justify-center cursor-pointer"
+        >
+          {theme === 'dark' ? (
+            <Sun size={17} aria-hidden="true" />
+          ) : (
+            <Moon size={17} aria-hidden="true" />
+          )}
+        </button>
 
-        {erro && (
-          <div className="alert alert-error" style={{ marginBottom: '1rem' }}>
-            <AlertCircle size={17} className="alert-icon" />
-            <span>{erro}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="auth-form">
-          <div className="field">
-            <label className="field-label" htmlFor="login">Login</label>
-            <div className="field-input-wrap">
-              <span className="field-input-icon"><User size={17} /></span>
-              <input
-                id="login"
-                type="text"
-                className="field-input has-icon-left"
-                value={login}
-                onChange={e => setLogin(e.target.value)}
-                placeholder="ex.: admin"
-                required
-                autoComplete="username"
-              />
-            </div>
-          </div>
-
-          <div className="field">
-            <label className="field-label" htmlFor="senha">Senha</label>
-            <div className="field-input-wrap">
-              <span className="field-input-icon"><Lock size={17} /></span>
-              <input
-                id="senha"
-                type={mostrarSenha ? 'text' : 'password'}
-                className="field-input has-icon-left has-icon-right"
-                value={senha}
-                onChange={e => setSenha(e.target.value)}
-                placeholder="Sua senha"
-                required
-                autoComplete="current-password"
-              />
-              <button
-                type="button"
-                className="field-input-icon-right"
-                onClick={() => setMostrarSenha(s => !s)}
-                aria-label="Mostrar ou ocultar senha"
+        {/* Metade esquerda: Formulário de login */}
+        <section
+          aria-labelledby="login-heading"
+          className="flex flex-col items-center justify-center px-6 sm:px-10 lg:px-16 py-20 lg:py-16"
+        >
+          <div className="w-full max-w-[380px]">
+            <header className="mb-10">
+              <p
+                className="inline-flex items-center gap-3 text-[0.72rem] font-semibold uppercase tracking-[0.18em] mb-4"
+                style={{ color: 'var(--text-muted)' }}
               >
-                {mostrarSenha ? <EyeOff size={17} /> : <Eye size={17} />}
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-6 h-px"
+                  style={{ backgroundColor: 'var(--text-muted)', opacity: 0.55 }}
+                />
+                RA - IFCE Maracanaú
+              </p>
+
+              <h1
+                id="login-heading"
+                className="text-3xl sm:text-4xl font-semibold tracking-[-0.02em] leading-[1.08] mb-2.5"
+                style={{ fontFamily: 'var(--font-display)', color: 'var(--text)' }}
+              >
+                Entrar no Sistema
+              </h1>
+              <p
+                className="text-sm sm:text-[0.95rem] leading-[1.6]"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                Acesse o painel da cozinha com suas credenciais.
+              </p>
+            </header>
+
+            {erro && (
+              <div className="alert alert-error mb-6" role="alert">
+                <AlertCircle size={17} className="alert-icon" />
+                <span>{erro}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+              <div>
+                <label className="sr-only" htmlFor="login">
+                  Email ou Nome de Usuário
+                </label>
+                <input
+                  id="login"
+                  type="text"
+                  className="login-underline-input"
+                  value={login}
+                  onChange={e => setLogin(e.target.value)}
+                  placeholder="Email ou Nome de Usuário"
+                  required
+                  autoComplete="username"
+                />
+              </div>
+
+              <div className="relative">
+                <label className="sr-only" htmlFor="senha">
+                  Senha
+                </label>
+                <input
+                  id="senha"
+                  type={mostrarSenha ? 'text' : 'password'}
+                  className="login-underline-input pr-10"
+                  value={senha}
+                  onChange={e => setSenha(e.target.value)}
+                  placeholder="Senha"
+                  required
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  className="login-eye-btn"
+                  onClick={() => setMostrarSenha(s => !s)}
+                  aria-label="Mostrar ou ocultar senha"
+                >
+                  {mostrarSenha ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
+
+              <button type="submit" className="login-submit-btn mt-2" disabled={loading}>
+                {loading ? <span className="spinner" /> : 'Entrar'}
               </button>
-            </div>
+            </form>
+
+            <p className="mt-8 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
+              Não tem conta?{' '}
+              <Link to="/registrar" className="login-link">
+                Criar conta
+              </Link>
+            </p>
           </div>
+        </section>
 
-          <button type="submit" className="btn btn-primary btn-full" disabled={loading}>
-            {loading ? <span className="spinner" /> : 'Entrar'}
-          </button>
-        </form>
+        {/* Metade direita: Espaço para imagem + Carrossel editorial */}
+        <AuthCarouselPane />
+      </main>
 
-        <div className="auth-footer">
-          Não tem conta? <Link to="/registrar">Criar conta</Link>
-        </div>
-      </div>
-    </AuthLayout>
+      <SiteFooter />
+    </div>
   )
 }
