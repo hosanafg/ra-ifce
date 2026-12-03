@@ -203,7 +203,7 @@ export default function AdminAvaliacoesStats() {
                 setTipoRefeicao('')
               }}
               className="h-9 px-3 rounded-[10px] border-0 text-xs font-semibold cursor-pointer"
-              style={{ backgroundColor: '#EFEDE4', color: '#1A301E' }}
+              style={{ backgroundColor: 'rgba(255,255,255,0.15)', color: '#ffffff' }}
             >
               Limpar
             </button>
@@ -212,7 +212,7 @@ export default function AdminAvaliacoesStats() {
       </div>
 
       {erro && (
-        <div className="p-4 rounded-[14px] mb-4 text-sm text-[#b83227]" style={cardStyle}>
+        <div className="p-4 rounded-[14px] mb-4 text-sm text-[#fecaca]" style={cardStyle}>
           {erro}
         </div>
       )}
@@ -227,7 +227,7 @@ export default function AdminAvaliacoesStats() {
             className="w-12 h-12 rounded-full flex items-center justify-center"
             style={{ backgroundColor: 'rgba(196, 178, 94, 0.16)' }}
           >
-            <Star size={24} style={{ color: '#C4B25E' }} aria-hidden="true" />
+            <Star size={24} style={{ color: '#fde68a' }} aria-hidden="true" />
           </div>
           <h3 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
             Nenhuma avaliação registrada neste período
@@ -243,7 +243,7 @@ export default function AdminAvaliacoesStats() {
             <div className="p-5" style={cardStyle}>
               <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
                 <span>Média Geral</span>
-                <Star size={16} style={{ color: '#C4B25E', fill: '#C4B25E' }} aria-hidden="true" />
+                <Star size={16} style={{ color: '#fde68a', fill: '#fde68a' }} aria-hidden="true" />
               </div>
               <div className="mt-2.5 text-3xl font-bold tracking-tight" style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}>
                 {stats.mediaGeral.toFixed(2)}
@@ -254,7 +254,7 @@ export default function AdminAvaliacoesStats() {
             <div className="p-5" style={cardStyle}>
               <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
                 <span>Total de Avaliações</span>
-                <BarChart3 size={16} style={{ color: '#1A301E' }} aria-hidden="true" />
+                <BarChart3 size={16} style={{ color: '#ffffff' }} aria-hidden="true" />
               </div>
               <div className="mt-2.5 text-3xl font-bold tracking-tight" style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}>
                 {stats.totalAvaliacoes}
@@ -264,13 +264,13 @@ export default function AdminAvaliacoesStats() {
             <div className="p-5" style={cardStyle}>
               <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
                 <span>Melhor Prato</span>
-                <Award size={16} style={{ color: '#C4B25E' }} aria-hidden="true" />
+                <Award size={16} style={{ color: '#fde68a' }} aria-hidden="true" />
               </div>
               <div className="mt-2 text-base font-semibold truncate" style={{ color: 'var(--text-primary)' }} title={stats.melhorPrato?.prato}>
                 {stats.melhorPrato?.prato ?? '—'}
               </div>
               {stats.melhorPrato && (
-                <div className="mt-1 inline-flex items-center gap-1 text-xs font-semibold" style={{ color: '#C4B25E' }}>
+                <div className="mt-1 inline-flex items-center gap-1 text-xs font-semibold" style={{ color: '#fde68a' }}>
                   <TrendingUp size={13} aria-hidden="true" />
                   {stats.melhorPrato.media.toFixed(2)} ({stats.melhorPrato.total} aval.)
                 </div>
@@ -280,7 +280,7 @@ export default function AdminAvaliacoesStats() {
             <div className="p-5" style={cardStyle}>
               <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
                 <span>Menor Nota</span>
-                <TrendingDown size={16} style={{ color: '#581F0B' }} aria-hidden="true" />
+                <TrendingDown size={16} style={{ color: '#fecaca' }} aria-hidden="true" />
               </div>
               <div className="mt-2 text-base font-semibold truncate" style={{ color: 'var(--text-primary)' }} title={stats.piorPrato?.prato}>
                 {stats.piorPrato?.prato ?? '—'}
@@ -309,14 +309,14 @@ export default function AdminAvaliacoesStats() {
                     <div key={n} className="flex items-center gap-3 text-sm">
                       <span className="w-12 inline-flex items-center gap-1 font-semibold" style={{ color: 'var(--text-primary)' }}>
                         {n}
-                        <Star size={13} style={{ color: '#C4B25E', fill: '#C4B25E' }} aria-hidden="true" />
+                        <Star size={13} style={{ color: '#fde68a', fill: '#fde68a' }} aria-hidden="true" />
                       </span>
                       <div className="flex-1 h-3 rounded-full overflow-hidden" style={{ backgroundColor: 'rgba(26, 48, 30, 0.08)' }}>
                         <div
                           className="h-full rounded-full transition-all duration-300"
                           style={{
                             width: `${barWidth}%`,
-                            backgroundColor: n >= 4 ? '#C4B25E' : '#1A301E',
+                            backgroundColor: n >= 4 ? '#fde68a' : '#ffffff',
                           }}
                         />
                       </div>
@@ -370,7 +370,7 @@ export default function AdminAvaliacoesStats() {
                   <path d={lineChart.areaPath} fill="rgba(196, 178, 94, 0.16)" />
                   <polyline
                     fill="none"
-                    stroke="#1A301E"
+                    stroke="#ffffff"
                     strokeWidth="2.4"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -379,7 +379,7 @@ export default function AdminAvaliacoesStats() {
 
                   {lineChart.points.map(p => (
                     <g key={p.data}>
-                      <circle cx={p.x} cy={p.y} r="4.5" fill="#C4B25E" stroke="#FBFAF6" strokeWidth="1.5">
+                      <circle cx={p.x} cy={p.y} r="4.5" fill="#fde68a" stroke="#FBFAF6" strokeWidth="1.5">
                         <title>{`${formatDateShort(p.data)}: média ${p.media.toFixed(2)} (${p.total} aval.)`}</title>
                       </circle>
                       <text
@@ -459,7 +459,7 @@ export default function AdminAvaliacoesStats() {
                     </td>
                     <td className="py-3 px-4">
                       <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: 'var(--text-primary)' }}>
-                        <Star size={14} style={{ color: '#C4B25E', fill: '#C4B25E' }} aria-hidden="true" />
+                        <Star size={14} style={{ color: '#fde68a', fill: '#fde68a' }} aria-hidden="true" />
                         {p.media.toFixed(2)}
                       </span>
                     </td>

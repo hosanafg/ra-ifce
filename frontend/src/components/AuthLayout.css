@@ -109,3 +109,15 @@
   color: var(--text-muted);
   border-top: 1px solid var(--border-default);
 }
+
+/* ══ Atmospheric Glass ══ */
+.auth-layout { background: transparent; }
+.auth-layout-header {
+  background: var(--glass-1); border-bottom: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+}
+.auth-layout-footer { border-top-color: var(--glass-border); }
+.auth-card { padding: 2.5rem 2rem; }
+.auth-title { letter-spacing: -0.02em; }
+.auth-logo-icon { background: #fff; color: #2f3131; border-radius: var(--radius-md); }
+.auth-card-icon { background: var(--glass-2); color: #fff; }

@@ -336,3 +336,18 @@
   color: var(--text-muted);
   margin-top: 0.2rem;
 }
+
+/* ══ Atmospheric Glass ══ */
+.app-shell { background: transparent; }
+.app-nav {
+  margin: 16px 24px 0; border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: var(--glass-shadow), inset 1px 1px 0 rgba(255,255,255,0.25);
+  top: 16px;
+}
+.stat-card, .stat-sliding-menu {
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  border-radius: var(--radius-lg);
+}
+.stat-sliding-menu { background: var(--glass-2); border-color: var(--glass-border); }

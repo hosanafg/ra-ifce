@@ -85,11 +85,11 @@ function StarRatingRow({
         const tabIndex = value === 0 ? (n === 1 ? 0 : -1) : isChecked ? 0 : -1
 
         const strokeColor = isPreview
-          ? '#D7DC9A'
+          ? '#E2E8F0'
           : isFilled
-            ? '#C4B25E'
+            ? '#fde68a'
             : 'rgba(201, 183, 155, 0.6)'
-        const fillColor = isPreview ? '#D7DC9A' : isFilled ? '#C4B25E' : 'transparent'
+        const fillColor = isPreview ? '#E2E8F0' : isFilled ? '#fde68a' : 'transparent'
 
         return (
           <motion.button
@@ -111,7 +111,7 @@ function StarRatingRow({
                 : { scale: 1 }
             }
             transition={{ duration: 0.24, ease: 'easeOut' }}
-            className="p-0.5 rounded-[6px] bg-transparent border-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D032]"
+            className="p-0.5 rounded-[6px] bg-transparent border-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffffff]"
           >
             <Star
               size={24}
@@ -267,7 +267,7 @@ export default function ModalAvaliacaoDia({
           onClick={onClose}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
           style={{
-            backgroundColor: 'rgba(26, 48, 30, 0.45)',
+            backgroundColor: 'rgba(11,19,38,0.45)',
             backdropFilter: 'blur(6px)',
             WebkitBackdropFilter: 'blur(6px)',
           }}
@@ -313,7 +313,7 @@ export default function ModalAvaliacaoDia({
                 type="button"
                 onClick={onClose}
                 aria-label="Fechar modal"
-                className="w-9 h-9 rounded-full border-0 bg-transparent inline-flex items-center justify-center cursor-pointer transition-colors duration-150 hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D032]"
+                className="w-9 h-9 rounded-full border-0 bg-transparent inline-flex items-center justify-center cursor-pointer transition-colors duration-150 hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffffff]"
                 style={{ color: 'var(--ed-ink)' }}
               >
                 <X size={20} aria-hidden="true" />
@@ -362,7 +362,7 @@ export default function ModalAvaliacaoDia({
                 ))}
 
                 {erro && (
-                  <p className="text-sm font-medium text-[#b83227]" role="alert">
+                  <p className="text-sm font-medium text-[#fecaca]" role="alert">
                     {erro}
                   </p>
                 )}
@@ -381,7 +381,7 @@ export default function ModalAvaliacaoDia({
                           style={{ color: 'var(--ed-ink)' }}
                           role="status"
                         >
-                          <Check size={16} className="text-[#C1D032]" aria-hidden="true" />
+                          <Check size={16} className="text-[#ffffff]" aria-hidden="true" />
                           Obrigado pela avaliação
                         </motion.span>
                       )}
@@ -392,10 +392,10 @@ export default function ModalAvaliacaoDia({
                     type="button"
                     onClick={handleEnviar}
                     disabled={enviando || carregandoNotas || notasSelecionadas.length === 0}
-                    className="h-[44px] px-5 rounded-[10px] border-0 text-sm font-medium cursor-pointer transition-all duration-150 ease-out hover:-translate-y-[1px] active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1D032] focus-visible:ring-offset-2"
+                    className="h-[44px] px-5 rounded-[10px] border-0 text-sm font-medium cursor-pointer transition-all duration-150 ease-out hover:-translate-y-[1px] active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffffff] focus-visible:ring-offset-2"
                     style={{
-                      backgroundColor: '#1A301E',
-                      color: '#D7DC9A',
+                      backgroundColor: '#ffffff',
+                      color: '#2f3131',
                     }}
                   >
                     {enviando ? 'Enviando...' : 'Enviar avaliações'}

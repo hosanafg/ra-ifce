@@ -1,161 +1,158 @@
 /* ============================================================
-   TEMA: Verde Musgo — claro e escuro (baseado em ra-ifce)
-   Fonte: "Nunito Sans" (similar a Helvética, livre e legível)
-   Contraste: WCAG AA+ para astigmatismo / baixa visão
+   TEMA: Atmospheric Glass (glassmorphism)
+   Canvas em gradiente + superfícies de vidro fosco translúcidas.
+   Fonte: Inter. Texto branco/prata. Grade de 8px.
    ============================================================ */
 
-:root {
-  /* Verde musgo: escala */
-  --moss-50:  #f2f7f0;
-  --moss-100: #ddecd8;
-  --moss-200: #bcd9b2;
-  --moss-300: #90be83;
-  --moss-400: #67a056;
-  --moss-500: #4d8440;
-  --moss-600: #3c6b30;
-  --moss-700: #2f5424;
-  --moss-800: #25421b;
-  --moss-900: #1b3214;
+:root, [data-theme="light"], [data-theme="dark"] {
+  color-scheme: dark;
 
-  /* Neutros cálidos (evita branco puro – melhor para astigmatismo) */
-  --warm-50:  #f7f7f4;
-  --warm-100: #eeede8;
-  --warm-200: #d9d8d1;
-  --warm-300: #b8b6ac;
-  --warm-700: #4a4844;
-  --warm-800: #2e2d2a;
-  --warm-900: #1a1917;
+  --canvas: linear-gradient(135deg, #1E3A8A 0%, #7E22CE 50%, #DB2777 100%);
+  --fallback: #0b1326;
 
-  /* Semânticas — Modo Claro */
-  --bg-page:        var(--warm-50);
-  --bg-surface:     #ffffff;
-  --bg-surface-alt: var(--warm-100);
-  --bg-nav:         var(--moss-800);
-  --bg-nav-text:    var(--warm-50);
+  /* Superfícies de vidro (sempre translúcidas) */
+  --glass-1: rgba(255, 255, 255, 0.10);
+  --glass-2: rgba(255, 255, 255, 0.20);
+  --glass-ghost: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.20);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.10);
 
-  --text-primary:   var(--warm-800);
-  --text-secondary: var(--warm-700);
-  --text-muted:     #6b6966;
-  --text-inverse:   var(--warm-50);
+  --bg-page:        transparent;
+  --bg-surface:     var(--glass-1);
+  --bg-surface-alt: rgba(255, 255, 255, 0.12);
+  --bg-nav:         rgba(255, 255, 255, 0.10);
+  --bg-nav-text:    #ffffff;
 
-  --border-default: var(--warm-200);
-  --border-focus:   var(--moss-500);
+  --text-primary:   #ffffff;
+  --text-secondary: #E2E8F0;
+  --text-muted:     #c4c7c8;
+  --text-inverse:   #2f3131;
 
-  --accent:         var(--moss-500);
-  --accent-hover:   var(--moss-600);
-  --accent-light:   var(--moss-100);
-  --accent-text:    var(--warm-50);
+  --border-default: var(--glass-border);
+  --border-focus:   #ffffff;
 
-  --error:          #c0392b;
-  --error-bg:       #fdf0ee;
-  --warning:        #9a6700;
-  --warning-bg:     #fff8e1;
-  --success:        var(--moss-600);
-  --success-bg:     var(--moss-50);
+  --accent:         #ffffff;
+  --accent-hover:   #c6c6c7;
+  --accent-light:   rgba(255, 255, 255, 0.15);
+  --accent-text:    #2f3131;
 
-  --shadow-sm:  0 1px 3px rgba(0,0,0,.10);
-  --shadow-md:  0 4px 12px rgba(0,0,0,.12);
+  /* Acentos semânticos: alta saturação, baixa opacidade */
+  --error:          #fecaca;
+  --error-bg:       rgba(239, 68, 68, 0.22);
+  --warning:        #fde68a;
+  --warning-bg:     rgba(250, 204, 21, 0.20);
+  --success:        #bbf7d0;
+  --success-bg:     rgba(34, 197, 94, 0.20);
 
-  --radius-sm:  6px;
-  --radius-md:  10px;
+  --shadow-sm:  var(--glass-shadow);
+  --shadow-md:  var(--glass-shadow);
+
+  --radius-sm:  8px;
+  --radius-md:  12px;
   --radius-lg:  16px;
+  --radius-xl:  24px;
 
   /* Tipografia */
-  --font-display: 'Bricolage Grotesque', 'Nunito Sans', sans-serif;
-  --font-base: 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-size-sm: 0.9rem;
+  --font-display: 'Inter', system-ui, sans-serif;
+  --font-base: 'Inter', system-ui, sans-serif;
+  --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
   --font-size-lg: 1.125rem;
-  --font-size-xl: 1.4rem;
-  --font-size-2xl: 1.9rem;
-  --line-height: 1.6;
-  --letter-spacing: 0.012em;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+  --line-height: 1.5;
+  --letter-spacing: 0;
 }
 
-/* ── Modo Escuro ── */
-[data-theme="dark"] {
-  --bg-page:        var(--warm-900);
-  --bg-surface:     #242320;
-  --bg-surface-alt: #2e2d2a;
-  --bg-nav:         #111110;
-  --bg-nav-text:    var(--moss-200);
-
-  --text-primary:   #e8e6e1;
-  --text-secondary: #c5c3bc;
-  --text-muted:     #9e9c96;
-  --text-inverse:   var(--warm-900);
-
-  --border-default: #3d3c38;
-  --border-focus:   var(--moss-400);
-
-  --accent:         var(--moss-400);
-  --accent-hover:   var(--moss-300);
-  --accent-light:   #2a3d24;
-  --accent-text:    var(--warm-900);
-
-  --error:          #e57373;
-  --error-bg:       #2c1a1a;
-  --warning:        #f5c542;
-  --warning-bg:     #33280a;
-  --success:        var(--moss-300);
-  --success-bg:     #1c2d18;
-
-  --shadow-sm:  0 1px 3px rgba(0,0,0,.35);
-  --shadow-md:  0 4px 12px rgba(0,0,0,.45);
-}
-
-/* ── Reset & Base ── */
 @layer base {
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   html {
     font-size: 16px;
     scroll-behavior: smooth;
+    background: var(--fallback);
   }
 
   body {
+    min-height: 100vh;
     font-family: var(--font-base);
     font-size: var(--font-size-base);
-    font-weight: 400;
+    font-weight: 500;
     line-height: var(--line-height);
-    letter-spacing: var(--letter-spacing);
     color: var(--text-primary);
-    background-color: var(--bg-page);
-    transition: background-color .25s, color .25s;
+    background: var(--fallback);
+    background: var(--canvas);
+    background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
+  h1, h2, h3, h4 { letter-spacing: -0.02em; font-weight: 600; }
+
   :focus-visible {
-    outline: 3px solid var(--border-focus);
+    outline: 2px solid #ffffff;
     outline-offset: 2px;
     border-radius: var(--radius-sm);
   }
 
   a {
-    color: var(--accent);
+    color: #ffffff;
     text-decoration: underline;
     text-underline-offset: 3px;
     font-weight: 600;
   }
-  a:hover { color: var(--accent-hover); }
+  a:hover { color: var(--text-secondary); }
+
+  ::selection { background: rgba(255,255,255,0.3); }
 }
 
-/* ── Textura de papel fixa em todo o site ── */
+/* Textura de grão sobre o canvas */
 body::after {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 9999;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
   background-size: 220px 220px;
-  mix-blend-mode: multiply;
-  opacity: 0.04;
+  mix-blend-mode: overlay;
+  opacity: 0.08;
 }
 
-[data-theme="dark"] body::after {
-  mix-blend-mode: screen;
-  opacity: 0.03;
+/* ── Utilitários de vidro ── */
+.glass, .card, .stat-card, .auth-card, .table-wrap {
+  background: var(--glass-1);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 1px 1px 0 rgba(255,255,255,0.25);
+}
+.glass--elevated, .modal-card, .auth-card {
+  background: var(--glass-2);
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+  border-radius: var(--radius-xl);
+}
+
+/* Fallback sem backdrop-filter */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .card, .stat-card, .auth-card, .table-wrap, .modal-card, .app-nav {
+    background: rgba(11, 19, 38, 0.75);
+  }
+}
+
+/* Dropdowns nativos legíveis */
+select option { background: #1e1b4b; color: #ffffff; }
+
+/* Fluxo da cozinha: cartões de vidro sobre o canvas */
+:root {
+  --fluxo-bg: transparent;
+  --fluxo-card-1: rgba(255,255,255,0.10);
+  --fluxo-card-2: rgba(255,255,255,0.16);
+  --fluxo-card-3: rgba(255,255,255,0.10);
+  --fluxo-overlay-bg: rgba(255,255,255,0.12);
+  --fluxo-icon-idle-1: #fff; --fluxo-icon-active-1: #fff;
+  --fluxo-icon-idle-2: #E2E8F0; --fluxo-icon-active-2: #E2E8F0;
+  --fluxo-icon-idle-3: #fff; --fluxo-icon-active-3: #fff;
+  --fluxo-ink-idle: #E2E8F0; --fluxo-ink-active: #fff; --fluxo-desc-active: #E2E8F0;
 }
