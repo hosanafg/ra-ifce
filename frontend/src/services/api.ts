@@ -19,6 +19,7 @@ import type {
   NotaRetiradaResponse,
   PratoRequest,
   PratoResponse,
+  RedefinirSenhaInicialRequest,
   RegistroRequest,
   ResumoAvaliacao,
   TokenResponse,
@@ -79,10 +80,13 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 export const loginApi = (body: LoginRequest) =>
   request<TokenResponse>('/api/auth/login', { method: 'POST', body: JSON.stringify(body) })
 
-export const registrarApi = (body: RegistroRequest) =>
-  request<UsuarioResponse>('/api/auth/registrar', { method: 'POST', body: JSON.stringify(body) })
-
 export const euApi = () => request<UsuarioResponse>('/api/auth/eu')
+
+export const redefinirSenhaInicialApi = (body: RedefinirSenhaInicialRequest) =>
+  request<TokenResponse>('/api/auth/redefinir-senha-inicial', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
 
 // ---- Público ----
 export const cardapioHojeApi = () => request<ItemCardapioResponse[]>('/api/publico/cardapio-hoje')
@@ -158,6 +162,9 @@ export const atualizarUsuarioApi = (id: number, body: AlterarUsuarioRequest) =>
 
 export const desativarUsuarioApi = (id: number) =>
   request<void>(`/api/admin/usuarios/${id}`, { method: 'DELETE' })
+
+export const excluirUsuarioApi = (id: number) =>
+  request<void>(`/api/admin/usuarios/${id}?permanente=true`, { method: 'DELETE' })
 
 export const tokenSuporteApi = (id: number) =>
   request<TokenResponse>(`/api/admin/usuarios/${id}/token-suporte`, { method: 'POST' })

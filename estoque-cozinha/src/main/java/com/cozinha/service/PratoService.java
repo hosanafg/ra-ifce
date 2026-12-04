@@ -1,6 +1,6 @@
 package com.cozinha.service;
 
-import com.cozinha.dto.Dtos.*;
+import com.cozinha.dto.*;
 import com.cozinha.exception.RegraNegocioException;
 import com.cozinha.model.*;
 import com.cozinha.repository.*;

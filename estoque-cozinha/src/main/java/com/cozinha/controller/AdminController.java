@@ -1,7 +1,7 @@
 package com.cozinha.controller;
 
 import com.cozinha.config.Perfis;
-import com.cozinha.dto.Dtos.*;
+import com.cozinha.dto.*;
 import com.cozinha.service.AuthService;
 import com.cozinha.service.UsuarioService;
 import jakarta.validation.Valid;
@@ -38,8 +38,15 @@ public class AdminController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> desativar(@PathVariable Long id, Authentication a) {
-        usuarios.desativar(id, a.getName());
+    public ResponseEntity<Void> desativar(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "false") boolean permanente,
+            Authentication a) {
+        if (permanente) {
+            usuarios.excluir(id, a.getName());
+        } else {
+            usuarios.desativar(id, a.getName());
+        }
         return ResponseEntity.noContent().build();
     }
 

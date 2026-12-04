@@ -1,5 +1,5 @@
 import React from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import type { Papel } from '../types'
 
@@ -10,6 +10,7 @@ interface ProtectedRouteProps {
 
 export default function ProtectedRoute({ children, roles }: ProtectedRouteProps) {
   const { user, loading } = useAuth()
+  const location = useLocation()
 
   if (loading) {
     return (
@@ -21,6 +22,10 @@ export default function ProtectedRoute({ children, roles }: ProtectedRouteProps)
 
   if (!user) {
     return <Navigate to="/login" replace />
+  }
+
+  if (user.precisaRedefinirSenha && location.pathname !== '/redefinir-senha-admin') {
+    return <Navigate to="/redefinir-senha-admin" replace />
   }
 
   if (roles && !roles.includes(user.papel)) {

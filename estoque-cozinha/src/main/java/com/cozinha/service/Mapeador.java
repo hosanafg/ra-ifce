@@ -1,6 +1,6 @@
 package com.cozinha.service;
 
-import com.cozinha.dto.Dtos.*;
+import com.cozinha.dto.*;
 import com.cozinha.model.*;
 import java.util.List;
 
@@ -9,7 +9,7 @@ public final class Mapeador {
     private Mapeador() {}
 
     public static UsuarioResponse usuario(Usuario u) {
-        return new UsuarioResponse(u.getId(), u.getLogin(), u.getNome(), u.getPapel(), u.isAtivo());
+        return new UsuarioResponse(u.getId(), u.getLogin(), u.getNome(), u.getPapel(), u.isAtivo(), u.isPrecisaRedefinirSenha());
     }
 
     public static AlimentoResponse alimento(Alimento a) {

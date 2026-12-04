@@ -1,6 +1,6 @@
 package com.cozinha.controller;
 
-import com.cozinha.dto.Dtos.*;
+import com.cozinha.dto.*;
 import com.cozinha.service.AvaliacaoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -1,42 +1,42 @@
 import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Moon, Sun } from 'lucide-react'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { AlertCircle, Eye, EyeOff, Info, Moon, Sun } from 'lucide-react'
 import AuthCarouselPane from '../components/AuthCarouselPane'
 import SiteFooter from '../components/SiteFooter'
+import { useAuth } from '../contexts/AuthContext'
 import { useTheme } from '../contexts/ThemeContext'
-import { registrarApi } from '../services/api'
-import type { Papel } from '../types'
+import { loginApi } from '../services/api'
 import './LoginPage.css'
 
-export default function RegisterPage() {
+export default function PrimeiroAcessoAdminPage() {
+  const { user, setSession } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
 
-  const [nome, setNome] = useState('')
-  const [login, setLogin] = useState('')
+  const [login] = useState('admin')
   const [senha, setSenha] = useState('')
-  const [papel, setPapel] = useState<Papel>('ESTOQUISTA')
   const [mostrarSenha, setMostrarSenha] = useState(false)
   const [erro, setErro] = useState('')
-  const [sucesso, setSucesso] = useState('')
   const [loading, setLoading] = useState(false)
+
+  if (user?.precisaRedefinirSenha) {
+    return <Navigate to="/redefinir-senha-admin" replace />
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setErro('')
-    setSucesso('')
     setLoading(true)
     try {
-      await registrarApi({
-        nome: nome.trim(),
-        login: login.trim(),
-        senha,
-        papel,
-      })
-      setSucesso('Conta criada com sucesso! Redirecionando para o login...')
-      setTimeout(() => navigate('/login'), 1400)
+      const res = await loginApi({ login, senha })
+      setSession(res)
+      if (res.usuario.precisaRedefinirSenha) {
+        navigate('/redefinir-senha-admin', { replace: true })
+      } else {
+        navigate('/painel', { replace: true })
+      }
     } catch (err) {
-      setErro(err instanceof Error ? err.message : 'Erro ao criar conta')
+      setErro(err instanceof Error ? err.message : 'Senha padrão inválida ou já alterada.')
     } finally {
       setLoading(false)
     }
@@ -44,9 +44,7 @@ export default function RegisterPage() {
 
   return (
     <div className="login-editorial min-h-screen flex flex-col">
-      {/* Grid dividido ao meio (50% formulário / 50% carrossel) */}
       <main className="relative flex-1 grid grid-cols-1 lg:grid-cols-2">
-        {/* Botão discreto de alternância de tema (sem cabeçalho nem ícone de marca) */}
         <button
           type="button"
           onClick={toggleTheme}
@@ -61,13 +59,12 @@ export default function RegisterPage() {
           )}
         </button>
 
-        {/* Metade esquerda: Formulário de cadastro */}
         <section
-          aria-labelledby="register-heading"
+          aria-labelledby="first-access-heading"
           className="flex flex-col items-center justify-center px-6 sm:px-10 lg:px-16 py-20 lg:py-16"
         >
-          <div className="w-full max-w-[380px]">
-            <header className="mb-10">
+          <div className="w-full max-w-[400px]">
+            <header className="mb-8">
               <p
                 className="inline-flex items-center gap-3 text-[0.72rem] font-semibold uppercase tracking-[0.18em] mb-4"
                 style={{ color: 'var(--text-muted)' }}
@@ -81,19 +78,32 @@ export default function RegisterPage() {
               </p>
 
               <h1
-                id="register-heading"
+                id="first-access-heading"
                 className="text-3xl sm:text-4xl font-semibold tracking-[-0.02em] leading-[1.08] mb-2.5"
                 style={{ fontFamily: 'var(--font-display)', color: 'var(--text)' }}
               >
-                Criar Conta
+                Primeiro Acesso Admin
               </h1>
               <p
                 className="text-sm sm:text-[0.95rem] leading-[1.6]"
                 style={{ color: 'var(--text-muted)' }}
               >
-                Cadastro de Servidores (Nutricionista e/ou Estoquista)
+                Entre com o administrador padrão do sistema para configurar sua senha definitiva.
               </p>
             </header>
+
+            <div className="alert alert-warning mb-6" role="note">
+              <Info size={18} className="alert-icon" />
+              <div>
+                <strong>Atenção — Credenciais padrão:</strong>
+                <div className="mt-1">
+                  Usuário: <code>admin</code> · Senha padrão: <code>ifce@2026</code>
+                </div>
+                <div className="mt-1 text-xs opacity-90">
+                  Esta é a senha padrão de fábrica. Ao entrar, você será direcionado obrigatoriamente para definir uma nova senha, e a senha padrão deixará de funcionar.
+                </div>
+              </div>
+            </div>
 
             {erro && (
               <div className="alert alert-error mb-6" role="alert">
@@ -102,64 +112,37 @@ export default function RegisterPage() {
               </div>
             )}
 
-            {sucesso && (
-              <div className="alert alert-success mb-6" role="status">
-                <CheckCircle2 size={17} className="alert-icon" />
-                <span>{sucesso}</span>
-              </div>
-            )}
-
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
               <div>
-                <label className="sr-only" htmlFor="nome">
-                  Nome completo
+                <label
+                  htmlFor="admin-login"
+                  className="block text-[0.72rem] font-semibold uppercase tracking-[0.12em] mb-1"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  Usuário Administrador
                 </label>
                 <input
-                  id="nome"
-                  type="text"
-                  className="login-underline-input"
-                  value={nome}
-                  onChange={e => setNome(e.target.value)}
-                  placeholder="Nome completo"
-                  required
-                  maxLength={100}
-                  autoComplete="name"
-                />
-              </div>
-
-              <div>
-                <label className="sr-only" htmlFor="reg-login">
-                  Email ou Nome de Usuário
-                </label>
-                <input
-                  id="reg-login"
+                  id="admin-login"
                   type="text"
                   className="login-underline-input"
                   value={login}
-                  onChange={e => setLogin(e.target.value)}
-                  placeholder="Email ou Nome de Usuário"
-                  required
-                  minLength={3}
-                  maxLength={50}
-                  autoComplete="username"
+                  readOnly
                 />
               </div>
 
               <div className="relative">
-                <label className="sr-only" htmlFor="reg-senha">
-                  Senha
+                <label className="sr-only" htmlFor="admin-senha-padrao">
+                  Senha padrão
                 </label>
                 <input
-                  id="reg-senha"
+                  id="admin-senha-padrao"
                   type={mostrarSenha ? 'text' : 'password'}
                   className="login-underline-input pr-10"
                   value={senha}
                   onChange={e => setSenha(e.target.value)}
-                  placeholder="Senha (mínimo 6 caracteres)"
+                  placeholder="Digite a senha padrão (ifce@2026)"
                   required
-                  minLength={6}
-                  maxLength={100}
-                  autoComplete="new-password"
+                  autoComplete="current-password"
                 />
                 <button
                   type="button"
@@ -171,40 +154,20 @@ export default function RegisterPage() {
                 </button>
               </div>
 
-              <div>
-                <label
-                  htmlFor="papel"
-                  className="block text-[0.72rem] font-semibold uppercase tracking-[0.12em] mb-1"
-                  style={{ color: 'var(--text-muted)' }}
-                >
-                  Perfil
-                </label>
-                <select
-                  id="papel"
-                  className="login-underline-input cursor-pointer"
-                  value={papel}
-                  onChange={e => setPapel(e.target.value as Papel)}
-                >
-                  <option value="ESTOQUISTA">Estoquista</option>
-                  <option value="NUTRICIONISTA">Nutricionista</option>
-                </select>
-              </div>
-
               <button type="submit" className="login-submit-btn mt-2" disabled={loading}>
-                {loading ? <span className="spinner" /> : 'Cadastrar'}
+                {loading ? <span className="spinner" /> : 'Entrar como Admin'}
               </button>
             </form>
 
             <p className="mt-8 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
-              Já tem conta?{' '}
+              Já redefiniu a senha?{' '}
               <Link to="/login" className="login-link">
-                Entrar
+                Voltar para o login
               </Link>
             </p>
           </div>
         </section>
 
-        {/* Metade direita: Espaço para imagem + Carrossel editorial */}
         <AuthCarouselPane />
       </main>
 
@@ -212,3 +175,4 @@ export default function RegisterPage() {
     </div>
   )
 }
+

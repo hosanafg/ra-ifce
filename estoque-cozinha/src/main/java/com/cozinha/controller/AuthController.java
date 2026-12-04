@@ -1,6 +1,6 @@
 package com.cozinha.controller;
 
-import com.cozinha.dto.Dtos.*;
+import com.cozinha.dto.*;
 import com.cozinha.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,5 +28,12 @@ public class AuthController {
     @GetMapping("/eu")
     public UsuarioResponse eu(Authentication a) {
         return auth.eu(a.getName());
+    }
+
+    @PostMapping("/redefinir-senha-inicial")
+    public TokenResponse redefinirSenhaInicial(
+            @Valid @RequestBody RedefinirSenhaPrimeiroAcessoRequest r,
+            Authentication a) {
+        return auth.redefinirSenhaInicial(a.getName(), r);
     }
 }

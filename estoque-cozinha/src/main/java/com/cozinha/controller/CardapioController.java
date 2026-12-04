@@ -1,7 +1,7 @@
 package com.cozinha.controller;
 
 import com.cozinha.config.Perfis;
-import com.cozinha.dto.Dtos.*;
+import com.cozinha.dto.*;
 import com.cozinha.service.AvaliacaoService;
 import com.cozinha.service.CardapioService;
 import jakarta.validation.Valid;

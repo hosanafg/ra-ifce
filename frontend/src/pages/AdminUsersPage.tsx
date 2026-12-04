@@ -6,6 +6,7 @@ import {
   Edit3,
   KeyRound,
   Plus,
+  Trash2,
   UserX,
   X,
 } from 'lucide-react'
@@ -15,10 +16,12 @@ import {
   atualizarUsuarioApi,
   criarUsuarioApi,
   desativarUsuarioApi,
+  excluirUsuarioApi,
   listarUsuariosApi,
   tokenSuporteApi,
 } from '../services/api'
 import type { Papel, UsuarioResponse } from '../types'
+import { formatCpf, formatCpfOrLogin, isValidCpf, onlyDigits } from '../utils/cpf'
 
 export default function AdminUsersPage() {
   const { impersonate } = useAuth()
@@ -33,7 +36,6 @@ export default function AdminUsersPage() {
   const [modalCriar, setModalCriar] = useState(false)
   const [novoNome, setNovoNome] = useState('')
   const [novoLogin, setNovoLogin] = useState('')
-  const [novaSenha, setNovaSenha] = useState('')
   const [novoPapel, setNovoPapel] = useState<Papel>('ESTOQUISTA')
 
   // Modal Editar
@@ -67,21 +69,24 @@ export default function AdminUsersPage() {
 
   async function handleCriar(e: React.FormEvent) {
     e.preventDefault()
+    const cpfDigits = onlyDigits(novoLogin)
+    if (!isValidCpf(cpfDigits)) {
+      setErro('CPF inválido. Informe um CPF válido com 11 dígitos.')
+      return
+    }
     setSalvando(true)
     setErro('')
     try {
       await criarUsuarioApi({
         nome: novoNome.trim(),
-        login: novoLogin.trim(),
-        senha: novaSenha,
+        login: cpfDigits,
         papel: novoPapel,
       })
       setModalCriar(false)
       setNovoNome('')
       setNovoLogin('')
-      setNovaSenha('')
       await carregar()
-      showToast('Usuário criado com sucesso!')
+      showToast('Usuário criado! A senha inicial é o próprio CPF (somente números).')
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Erro ao criar usuário')
     } finally {
@@ -120,14 +125,31 @@ export default function AdminUsersPage() {
   }
 
   async function handleDesativar(u: UsuarioResponse) {
-    if (!confirm(`Desativar a conta de ${u.nome} (${u.login})?`)) return
+    if (!confirm(`Desativar a conta de ${u.nome} (${formatCpfOrLogin(u.login)})?`)) return
     setErro('')
     try {
       await desativarUsuarioApi(u.id)
       await carregar()
-      showToast(`Usuário ${u.login} desativado.`)
+      showToast(`Usuário ${formatCpfOrLogin(u.login)} desativado.`)
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Erro ao desativar usuário')
+    }
+  }
+
+  async function handleExcluir(u: UsuarioResponse) {
+    if (
+      !confirm(
+        `Apagar permanentemente a conta de ${u.nome} (${formatCpfOrLogin(u.login)})? Esta ação não pode ser desfeita.`
+      )
+    )
+      return
+    setErro('')
+    try {
+      await excluirUsuarioApi(u.id)
+      await carregar()
+      showToast(`Usuário ${formatCpfOrLogin(u.login)} apagado permanentemente.`)
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : 'Erro ao apagar usuário')
     }
   }
 
@@ -170,7 +192,7 @@ export default function AdminUsersPage() {
               <tr>
                 <th>ID</th>
                 <th>Nome</th>
-                <th>Login</th>
+                <th>CPF / Login</th>
                 <th>Perfil</th>
                 <th>Status</th>
                 <th>Ações</th>
@@ -181,7 +203,7 @@ export default function AdminUsersPage() {
                 <tr key={u.id}>
                   <td>#{u.id}</td>
                   <td><strong>{u.nome}</strong></td>
-                  <td>{u.login}</td>
+                  <td>{formatCpfOrLogin(u.login)}</td>
                   <td><span className="badge">{u.papel}</span></td>
                   <td>
                     <span className={`badge ${u.ativo ? '' : 'badge-error'}`}>
@@ -197,7 +219,7 @@ export default function AdminUsersPage() {
                       >
                         <Edit3 size={14} /> Editar
                       </button>
-                      {u.ativo && (
+                      {u.ativo && u.papel !== 'ADMIN' && (
                         <>
                           <button
                             type="button"
@@ -209,12 +231,21 @@ export default function AdminUsersPage() {
                           </button>
                           <button
                             type="button"
-                            className="btn btn-danger btn-sm"
+                            className="btn btn-outline btn-sm"
                             onClick={() => handleDesativar(u)}
                           >
                             <UserX size={14} /> Desativar
                           </button>
                         </>
+                      )}
+                      {u.papel !== 'ADMIN' && (
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-sm"
+                          onClick={() => handleExcluir(u)}
+                        >
+                          <Trash2 size={14} /> Apagar
+                        </button>
                       )}
                     </div>
                   </td>
@@ -247,27 +278,19 @@ export default function AdminUsersPage() {
                 />
               </div>
               <div className="field">
-                <label className="field-label">Login</label>
+                <label className="field-label">CPF (usuário de acesso)</label>
                 <input
                   className="field-input"
                   value={novoLogin}
-                  onChange={e => setNovoLogin(e.target.value)}
+                  onChange={e => setNovoLogin(formatCpf(e.target.value))}
+                  placeholder="000.000.000-00"
                   required
-                  minLength={3}
-                  maxLength={50}
+                  maxLength={14}
+                  inputMode="numeric"
                 />
-              </div>
-              <div className="field">
-                <label className="field-label">Senha</label>
-                <input
-                  type="password"
-                  className="field-input"
-                  value={novaSenha}
-                  onChange={e => setNovaSenha(e.target.value)}
-                  required
-                  minLength={6}
-                  maxLength={100}
-                />
+                <span className="field-hint">
+                  A senha inicial será o próprio CPF (somente números). No primeiro acesso, o usuário será obrigado a definir uma nova senha.
+                </span>
               </div>
               <div className="field">
                 <label className="field-label">Perfil</label>
@@ -278,7 +301,6 @@ export default function AdminUsersPage() {
                 >
                   <option value="ESTOQUISTA">Estoquista</option>
                   <option value="NUTRICIONISTA">Nutricionista</option>
-                  <option value="ADMIN">Admin</option>
                 </select>
               </div>
               <div className="row-actions" style={{ justifyContent: 'flex-end' }}>
@@ -317,15 +339,18 @@ export default function AdminUsersPage() {
               </div>
               <div className="field">
                 <label className="field-label">Perfil</label>
-                <select
-                  className="field-input"
-                  value={editPapel}
-                  onChange={e => setEditPapel(e.target.value as Papel)}
-                >
-                  <option value="ESTOQUISTA">Estoquista</option>
-                  <option value="NUTRICIONISTA">Nutricionista</option>
-                  <option value="ADMIN">Admin</option>
-                </select>
+                {editando.papel === 'ADMIN' ? (
+                  <input className="field-input" value="Administrador (único)" disabled />
+                ) : (
+                  <select
+                    className="field-input"
+                    value={editPapel}
+                    onChange={e => setEditPapel(e.target.value as Papel)}
+                  >
+                    <option value="ESTOQUISTA">Estoquista</option>
+                    <option value="NUTRICIONISTA">Nutricionista</option>
+                  </select>
+                )}
               </div>
               <div className="field">
                 <label className="field-label">Nova senha (opcional)</label>
@@ -339,14 +364,16 @@ export default function AdminUsersPage() {
                   maxLength={100}
                 />
               </div>
-              <label className="row-actions" style={{ cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  checked={editAtivo}
-                  onChange={e => setEditAtivo(e.target.checked)}
-                />
-                <span className="field-label">Conta ativa</span>
-              </label>
+              {editando.papel !== 'ADMIN' && (
+                <label className="row-actions" style={{ cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={editAtivo}
+                    onChange={e => setEditAtivo(e.target.checked)}
+                  />
+                  <span className="field-label">Conta ativa</span>
+                </label>
+              )}
 
               <div className="row-actions" style={{ justifyContent: 'flex-end' }}>
                 <button type="button" className="btn btn-ghost" onClick={() => setEditando(null)}>

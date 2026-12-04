@@ -65,25 +65,17 @@ export default function HeroSection() {
             />
           </Link>
         ) : (
-          <>
-            <Link
-              to="/login"
-              className="hero-glass-btn h-[44px] px-4 sm:px-5 rounded-[10px] text-sm font-bold no-underline inline-flex items-center justify-center"
-            >
-              Entrar
-            </Link>
-            <Link
-              to="/registrar"
-              className="hero-glass-btn-accent group h-[44px] px-4 sm:px-5 rounded-[10px] text-sm font-bold no-underline inline-flex items-center justify-center gap-2"
-            >
-              <span>Criar Conta</span>
-              <ArrowRight
-                size={16}
-                aria-hidden="true"
-                className="transition-transform duration-150 ease-out group-hover:translate-x-[3px]"
-              />
-            </Link>
-          </>
+          <Link
+            to="/login"
+            className="hero-glass-btn-accent group h-[44px] px-4 sm:px-5 rounded-[10px] text-sm font-bold no-underline inline-flex items-center justify-center gap-2"
+          >
+            <span>Entrar</span>
+            <ArrowRight
+              size={16}
+              aria-hidden="true"
+              className="transition-transform duration-150 ease-out group-hover:translate-x-[3px]"
+            />
+          </Link>
         )}
       </nav>
 

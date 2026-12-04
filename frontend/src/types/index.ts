@@ -7,6 +7,12 @@ export interface UsuarioResponse {
   nome: string
   papel: Papel
   ativo: boolean
+  precisaRedefinirSenha?: boolean
+}
+
+export interface RedefinirSenhaInicialRequest {
+  novaSenha: string
+  confirmarSenha: string
 }
 
 export interface TokenResponse {
@@ -18,7 +24,7 @@ export interface TokenResponse {
 
 export interface RegistroRequest {
   login: string
-  senha: string
+  senha?: string
   nome: string
   papel: Papel
 }

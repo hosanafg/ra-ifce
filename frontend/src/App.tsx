@@ -9,8 +9,9 @@ import EstoquePage from './pages/EstoquePage'
 import LoginPage from './pages/LoginPage'
 import NovoCardapioPage from './pages/NovoCardapioPage'
 import PratosPage from './pages/PratosPage'
+import PrimeiroAcessoAdminPage from './pages/PrimeiroAcessoAdminPage'
 import PublicMenuPage from './pages/PublicMenuPage'
-import RegisterPage from './pages/RegisterPage'
+import RedefinirSenhaAdminPage from './pages/RedefinirSenhaAdminPage'
 import RetiradasPage from './pages/RetiradasPage'
 
 export default function App() {
@@ -21,7 +22,15 @@ export default function App() {
           <Routes>
             <Route path="/" element={<PublicMenuPage />} />
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/registrar" element={<RegisterPage />} />
+            <Route path="/primeiro-acesso-admin" element={<PrimeiroAcessoAdminPage />} />
+            <Route
+              path="/redefinir-senha-admin"
+              element={
+                <ProtectedRoute>
+                  <RedefinirSenhaAdminPage />
+                </ProtectedRoute>
+              }
+            />
 
             <Route
               path="/painel"

@@ -23,13 +23,26 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         String l = login.trim().toLowerCase();
-        if (usuarios.existsByLogin(l)) return;
+        var existente = usuarios.findByLogin(l);
+        if (existente.isPresent()) {
+            Usuario u = existente.get();
+            if (u.getPrecisaRedefinirSenha() == null) {
+                u.setPapel(Papel.ADMIN);
+                u.setAtivo(true);
+                u.setSenhaHash(encoder.encode(senha));
+                u.setPrecisaRedefinirSenha(true);
+                usuarios.save(u);
+                log.info("Admin existente '{}' atualizado para senha padrão com redefinição obrigatória.", l);
+            }
+            return;
+        }
         Usuario u = new Usuario();
         u.setLogin(l);
         u.setNome("Administrador");
         u.setPapel(Papel.ADMIN);
         u.setSenhaHash(encoder.encode(senha));
+        u.setPrecisaRedefinirSenha(true);
         usuarios.save(u);
-        log.info("Admin inicial '{}' criado.", l);
+        log.info("Admin inicial '{}' criado com senha padrão (redefinição obrigatória no primeiro acesso).", l);
     }
 }

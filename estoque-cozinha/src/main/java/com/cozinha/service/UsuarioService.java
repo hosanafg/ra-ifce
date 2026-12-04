@@ -1,9 +1,11 @@
 package com.cozinha.service;
 
-import com.cozinha.dto.Dtos.*;
+import com.cozinha.dto.*;
 import com.cozinha.exception.RegraNegocioException;
 import com.cozinha.model.Papel;
 import com.cozinha.model.Usuario;
+import com.cozinha.repository.CardapioRepository;
+import com.cozinha.repository.NotaEntradaRepository;
 import com.cozinha.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +21,8 @@ import java.util.List;
 @Slf4j
 public class UsuarioService {
     private final UsuarioRepository usuarios;
+    private final CardapioRepository cardapios;
+    private final NotaEntradaRepository notasEntrada;
     private final PasswordEncoder encoder;
     private final AuthService auth;
 
@@ -37,6 +41,8 @@ public class UsuarioService {
         boolean eleMesmo = u.getLogin().equals(adminLogin);
         if (eleMesmo && ((r.papel() != null && r.papel() != Papel.ADMIN) || Boolean.FALSE.equals(r.ativo())))
             throw RegraNegocioException.invalido("Você não pode rebaixar ou desativar a própria conta.");
+        if (r.papel() == Papel.ADMIN && u.getPapel() != Papel.ADMIN)
+            throw RegraNegocioException.invalido("Não é permitido promover outro usuário para Administrador.");
         if (r.nome() != null && !r.nome().isBlank()) u.setNome(r.nome().trim());
         if (r.papel() != null) u.setPapel(r.papel());
         if (r.ativo() != null) u.setAtivo(r.ativo());
@@ -49,6 +55,16 @@ public class UsuarioService {
         Usuario u = obter(id);
         if (u.getLogin().equals(adminLogin)) throw RegraNegocioException.invalido("Você não pode desativar a própria conta.");
         u.setAtivo(false);
+    }
+
+    /** Exclusão definitiva do usuário, desvinculando referências em cardápios e notas de entrada. */
+    public void excluir(Long id, String adminLogin) {
+        Usuario u = obter(id);
+        if (u.getLogin().equals(adminLogin)) throw RegraNegocioException.invalido("Você não pode apagar a própria conta.");
+        if (u.getPapel() == Papel.ADMIN) throw RegraNegocioException.invalido("Não é permitido apagar o administrador padrão.");
+        cardapios.desvincularCriador(id);
+        notasEntrada.desvincularResponsavel(id);
+        usuarios.delete(u);
     }
 
     /** Gera um token para o admin acessar o sistema como aquela conta (suporte). Fica registrado em log. */

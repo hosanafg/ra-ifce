@@ -17,4 +17,9 @@ public class Usuario {
     @Enumerated(EnumType.STRING) @Column(nullable = false)
     private Papel papel;
     private boolean ativo = true;
+    private Boolean precisaRedefinirSenha = false;
+
+    public boolean isPrecisaRedefinirSenha() {
+        return Boolean.TRUE.equals(precisaRedefinirSenha);
+    }
 }

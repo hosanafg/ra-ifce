@@ -9,8 +9,8 @@ services:
       SUPABASE_DB_PASSWORD: ${SUPABASE_DB_PASSWORD:?Defina SUPABASE_DB_PASSWORD no arquivo .env}
       JWT_SECRET: ${JWT_SECRET:-uma-chave-aleatoria-com-mais-de-32-caracteres-aqui}
       ADMIN_LOGIN: ${ADMIN_LOGIN:-admin}
-      ADMIN_SENHA: ${ADMIN_SENHA:-admin123}
-      REGISTRO_PUBLICO: ${REGISTRO_PUBLICO:-true}
+      ADMIN_SENHA: ${ADMIN_SENHA:-ifce@2026}
+      REGISTRO_PUBLICO: ${REGISTRO_PUBLICO:-false}
     ports:
       - "8080:8080"
 
