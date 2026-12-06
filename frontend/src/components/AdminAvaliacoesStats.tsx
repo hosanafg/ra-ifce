@@ -447,7 +447,11 @@ export default function AdminAvaliacoesStats() {
                 <span>Melhor Prato</span>
                 <Award size={16} style={{ color: '#C4B25E' }} aria-hidden="true" />
               </div>
-              <div className="mt-2.5 text-base font-semibold truncate" style={{ fontFamily: 'var(--font-display)', color: 'var(--ed-ink)' }} title={stats.melhorPrato?.prato}>
+              <div
+                className={`mt-2.5 text-base font-semibold truncate ${stats.melhorPrato?.prato ? 'has-semi-tooltip has-semi-tooltip-left' : ''}`}
+                style={{ fontFamily: 'var(--font-display)', color: 'var(--ed-ink)' }}
+                data-tooltip={stats.melhorPrato?.prato || undefined}
+              >
                 {stats.melhorPrato?.prato ?? '—'}
               </div>
               {stats.melhorPrato && (
@@ -463,7 +467,11 @@ export default function AdminAvaliacoesStats() {
                 <span>Menor Nota</span>
                 <TrendingDown size={16} style={{ color: 'var(--ed-muted)' }} aria-hidden="true" />
               </div>
-              <div className="mt-2.5 text-base font-semibold truncate" style={{ fontFamily: 'var(--font-display)', color: 'var(--ed-ink)' }} title={stats.piorPrato?.prato}>
+              <div
+                className={`mt-2.5 text-base font-semibold truncate ${stats.piorPrato?.prato ? 'has-semi-tooltip has-semi-tooltip-left' : ''}`}
+                style={{ fontFamily: 'var(--font-display)', color: 'var(--ed-ink)' }}
+                data-tooltip={stats.piorPrato?.prato || undefined}
+              >
                 {stats.piorPrato?.prato ?? '—'}
               </div>
               {stats.piorPrato && (
@@ -686,10 +694,10 @@ export default function AdminAvaliacoesStats() {
                 >
                   <button
                     type="button"
-                    className="ed-chart-nav-btn"
+                    className="ed-chart-nav-btn has-semi-tooltip has-semi-tooltip-left"
                     onClick={() => shiftWeek(-1)}
                     aria-label="Semana anterior"
-                    title="Semana anterior"
+                    data-tooltip="Semana anterior"
                   >
                     <ChevronLeft size={16} />
                   </button>
@@ -713,10 +721,10 @@ export default function AdminAvaliacoesStats() {
 
                   <button
                     type="button"
-                    className="ed-chart-nav-btn"
+                    className="ed-chart-nav-btn has-semi-tooltip"
                     onClick={() => shiftWeek(1)}
                     aria-label="Próxima semana"
-                    title="Próxima semana"
+                    data-tooltip="Próxima semana"
                   >
                     <ChevronRight size={16} />
                   </button>

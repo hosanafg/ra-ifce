@@ -424,8 +424,10 @@
   box-shadow: inset 0 0 0 2px #C1D032;
 }
 
-.has-semi-tooltip {
-  position: relative;
+@layer components {
+  :where(.has-semi-tooltip) {
+    position: relative;
+  }
 }
 
 .has-semi-tooltip::after {
@@ -433,15 +435,19 @@
   position: absolute;
   bottom: calc(100% + 6px);
   right: 0;
-  z-index: 40;
-  padding: 0.32rem 0.65rem;
+  z-index: 140;
+  padding: 0.35rem 0.7rem;
   border-radius: 8px;
-  background: rgba(26, 48, 30, 0.88);
+  background: rgba(26, 48, 30, 0.92);
   backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   color: #F4F2EA;
+  font-family: var(--font-base);
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.3;
+  letter-spacing: 0.01em;
+  text-transform: none;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -449,10 +455,62 @@
   transition: opacity 160ms ease-out, transform 160ms ease-out;
 }
 
+[data-theme="dark"] .has-semi-tooltip::after {
+  background: rgba(244, 242, 234, 0.95);
+  color: #0E1B12;
+}
+
 .has-semi-tooltip:hover::after,
 .has-semi-tooltip:focus-visible::after {
   opacity: 1;
   transform: translateY(0);
+}
+
+.has-semi-tooltip-center::after {
+  right: auto;
+  left: 50%;
+  transform: translate(-50%, 4px);
+}
+
+.has-semi-tooltip-center:hover::after,
+.has-semi-tooltip-center:focus-visible::after {
+  transform: translate(-50%, 0);
+}
+
+.has-semi-tooltip-left::after {
+  right: auto;
+  left: 0;
+}
+
+.has-semi-tooltip-bottom::after {
+  bottom: auto;
+  top: calc(100% + 6px);
+  transform: translateY(-4px);
+}
+
+.has-semi-tooltip-bottom:hover::after,
+.has-semi-tooltip-bottom:focus-visible::after {
+  transform: translateY(0);
+}
+
+.has-semi-tooltip-center.has-semi-tooltip-bottom::after {
+  transform: translate(-50%, -4px);
+}
+
+.has-semi-tooltip-center.has-semi-tooltip-bottom:hover::after,
+.has-semi-tooltip-center.has-semi-tooltip-bottom:focus-visible::after {
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .has-semi-tooltip::after {
+    transition: opacity 120ms ease-out;
+    transform: none;
+  }
+  .has-semi-tooltip-center::after,
+  .has-semi-tooltip-center.has-semi-tooltip-bottom::after {
+    transform: translateX(-50%);
+  }
 }
 
 .stat-label {
@@ -489,6 +547,20 @@
   border-radius: 14px;
   background-color: var(--ed-card);
   padding: 0.25rem 0.5rem;
+}
+
+/* Tabelas e subcards dentro de cards devem ser transparentes */
+.app-shell .ed-panel-card .table-wrap,
+.ed-panel-card .table-wrap {
+  background-color: transparent !important;
+  padding: 0;
+  border-radius: 0;
+}
+
+.ed-nested-card {
+  background-color: transparent;
+  border: 1px solid var(--ed-chip-bg);
+  border-radius: 14px;
 }
 
 .app-shell .data-table th {
@@ -670,6 +742,22 @@
 .ed-field-input option {
   background-color: var(--ed-surface);
   color: var(--ed-ink);
+}
+
+[data-theme="dark"] .ed-field-input {
+  background-color: rgba(244, 242, 234, 0.09) !important;
+  border-color: rgba(244, 242, 234, 0.16);
+  color: #ECEAE4;
+}
+
+[data-theme="dark"] .ed-field-input:hover:not(:disabled) {
+  background-color: rgba(244, 242, 234, 0.13) !important;
+  border-color: rgba(244, 242, 234, 0.26);
+}
+
+[data-theme="dark"] .ed-field-input:focus {
+  background-color: #16291C !important;
+  border-color: #C1D032;
 }
 
 .ed-field-hint {
@@ -854,6 +942,17 @@
 
 .ed-select-trigger:hover:not(:disabled) {
   background-color: var(--ed-card-hover);
+}
+
+[data-theme="dark"] .ed-select-trigger {
+  background-color: rgba(244, 242, 234, 0.09);
+  border-color: rgba(244, 242, 234, 0.16);
+  color: #ECEAE4;
+}
+
+[data-theme="dark"] .ed-select-trigger:hover:not(:disabled) {
+  background-color: rgba(244, 242, 234, 0.13);
+  border-color: rgba(244, 242, 234, 0.26);
 }
 
 .ed-select-trigger[aria-expanded="true"],
@@ -1242,6 +1341,12 @@
   color: var(--ed-ink);
 }
 
+[data-theme="dark"] .ed-tab-btn.active {
+  background-color: rgba(193, 208, 50, 0.24);
+  border-color: rgba(193, 208, 50, 0.45);
+  color: #ECEAE4;
+}
+
 .ed-tab-btn:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--ed-bg), 0 0 0 4px #C1D032;
@@ -1254,6 +1359,11 @@
   padding: 0.25rem;
   border-radius: 10px;
   background-color: var(--ed-card);
+}
+
+[data-theme="dark"] .ed-segmented {
+  background-color: rgba(244, 242, 234, 0.07);
+  border: 1px solid rgba(244, 242, 234, 0.14);
 }
 
 .ed-segmented-btn {
@@ -1281,6 +1391,11 @@
 .ed-segmented-btn.active {
   background-color: var(--ed-surface);
   color: var(--ed-ink);
+}
+
+[data-theme="dark"] .ed-segmented-btn.active {
+  background-color: #C1D032;
+  color: #0E1B12;
 }
 
 .ed-segmented-btn:focus-visible {

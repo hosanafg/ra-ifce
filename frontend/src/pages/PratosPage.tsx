@@ -470,10 +470,10 @@ export default function PratosPage() {
                     <div className="row-actions" style={{ gap: '0.4rem' }}>
                       <button
                         type="button"
-                        className="ed-icon-btn"
+                        className="ed-icon-btn has-semi-tooltip"
                         onClick={() => abrirModalEditar(prato)}
                         aria-label={`Editar ${prato.nome}`}
-                        title="Editar prato"
+                        data-tooltip="Editar prato"
                       >
                         <Pencil size={15} strokeWidth={1.8} />
                       </button>
@@ -521,7 +521,7 @@ export default function PratosPage() {
                   <strong style={{ color: 'var(--ed-ink)' }}>Modo de preparo:</strong> {prato.receita?.modoPreparo}
                 </p>
 
-                <div className="table-wrap" style={{ backgroundColor: 'var(--ed-surface)' }}>
+                <div className="table-wrap">
                   <table className="data-table">
                     <thead>
                       <tr>
@@ -744,10 +744,10 @@ export default function PratosPage() {
                         {ingredientes.length > 1 && (
                           <button
                             type="button"
-                            className="ed-icon-btn ed-icon-btn-danger"
+                            className="ed-icon-btn ed-icon-btn-danger has-semi-tooltip"
                             onClick={() => setIngredientes(prev => prev.filter((_, i) => i !== idx))}
                             aria-label="Remover ingrediente"
-                            title="Remover ingrediente"
+                            data-tooltip="Remover ingrediente"
                           >
                             <Trash2 size={15} strokeWidth={1.8} />
                           </button>

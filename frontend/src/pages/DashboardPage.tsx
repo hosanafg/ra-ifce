@@ -534,7 +534,6 @@ export default function DashboardPage() {
                       className={bannerClass}
                       onClick={handleStepClick}
                       aria-label={step.titulo}
-                      title={step.titulo}
                     >
                       <Icon size={28} strokeWidth={1.7} aria-hidden="true" />
                     </button>
@@ -554,12 +553,12 @@ export default function DashboardPage() {
                   return (
                     <li
                       key={step.id}
-                      className={`ed-timeline-col ${
+                      className={`ed-timeline-col has-semi-tooltip has-semi-tooltip-center ${
                         podeDestacar ? 'is-highlightable' : 'is-restricted'
                       }`}
-                      title={
+                      data-tooltip={
                         podeDestacar
-                          ? undefined
+                          ? step.titulo
                           : 'Etapa fora das permissões do seu perfil'
                       }
                       aria-disabled={!podeDestacar}
@@ -716,14 +715,14 @@ export default function DashboardPage() {
                           <td>
                             <button
                               type="button"
-                              className="ed-icon-btn"
+                              className="ed-icon-btn has-semi-tooltip"
                               onClick={() =>
                                 navigate(
                                   `/estoque?tab=insumos&lote=${encodeURIComponent(lote.lote)}&alimento=${encodeURIComponent(lote.alimento)}`
                                 )
                               }
                               aria-label={`Visualizar ${lote.alimento} no lote ${lote.lote}`}
-                              title={`Visualizar ${lote.alimento} (Lote ${lote.lote})`}
+                              data-tooltip={`Visualizar ${lote.alimento} (Lote ${lote.lote})`}
                             >
                               <Eye size={16} strokeWidth={1.8} />
                             </button>

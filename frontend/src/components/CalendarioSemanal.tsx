@@ -333,8 +333,8 @@ export default function CalendarioSemanal({
                           {day.isToday && (
                             <span
                               aria-hidden="true"
-                              className="inline-block w-2 h-2 rounded-full bg-[#C1D032]"
-                              title="Hoje"
+                              className="inline-block w-2 h-2 rounded-full bg-[#C1D032] has-semi-tooltip has-semi-tooltip-center"
+                              data-tooltip="Hoje"
                             />
                           )}
                         </div>

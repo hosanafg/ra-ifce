@@ -394,8 +394,7 @@ export default function NovoCardapioPage() {
                         return (
                           <div
                             key={itemIdx}
-                            className="rounded-[12px] p-3 flex flex-col gap-2.5"
-                            style={{ backgroundColor: 'var(--ed-surface)' }}
+                            className="ed-nested-card p-3 flex flex-col gap-2.5"
                           >
                             <div className="row-actions" style={{ alignItems: 'center', gap: '0.45rem' }}>
                               <select
@@ -422,8 +421,8 @@ export default function NovoCardapioPage() {
 
                               <button
                                 type="button"
-                                className="ed-icon-btn ed-icon-btn-danger"
-                                title="Remover prato deste dia"
+                                className="ed-icon-btn ed-icon-btn-danger has-semi-tooltip"
+                                data-tooltip="Remover prato deste dia"
                                 aria-label="Remover prato deste dia"
                                 onClick={() => removerItem(dia.idx, itemIdx)}
                               >

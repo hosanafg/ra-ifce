@@ -589,10 +589,10 @@ export default function EstoquePage() {
 
                   <button
                     type="button"
-                    className="ed-action-btn"
+                    className="ed-action-btn has-semi-tooltip"
                     style={{ height: '44px' }}
                     onClick={() => setInsumoSortDir(prev => (prev === 'asc' ? 'desc' : 'asc'))}
-                    title="Inverter direção da ordenação"
+                    data-tooltip="Inverter direção da ordenação"
                   >
                     <ArrowUpDown size={15} />
                     {insumoSortDir === 'asc' ? 'Crescente' : 'Decrescente'}
@@ -960,19 +960,19 @@ export default function EstoquePage() {
                             <div className="row-actions" style={{ gap: '0.25rem' }}>
                               <button
                                 type="button"
-                                className="ed-icon-btn"
+                                className="ed-icon-btn has-semi-tooltip"
                                 onClick={() => abrirEditarAlimento(a)}
                                 aria-label={`Editar ${a.nome}`}
-                                title="Editar alimento"
+                                data-tooltip="Editar alimento"
                               >
                                 <Pencil size={15} strokeWidth={1.8} />
                               </button>
                               <button
                                 type="button"
-                                className="ed-icon-btn ed-icon-btn-danger"
+                                className="ed-icon-btn ed-icon-btn-danger has-semi-tooltip"
                                 onClick={() => handleExcluirAlimento(a)}
                                 aria-label={`Apagar ${a.nome}`}
-                                title="Apagar alimento"
+                                data-tooltip="Apagar alimento"
                               >
                                 <Trash2 size={15} strokeWidth={1.8} />
                               </button>
@@ -1021,19 +1021,19 @@ export default function EstoquePage() {
                           <div className="flex items-center gap-1 shrink-0">
                             <button
                               type="button"
-                              className="ed-icon-btn"
+                              className="ed-icon-btn has-semi-tooltip"
                               onClick={() => abrirEditarAlimento(a)}
                               aria-label={`Editar ${a.nome}`}
-                              title="Editar alimento"
+                              data-tooltip="Editar alimento"
                             >
                               <Pencil size={15} strokeWidth={1.8} />
                             </button>
                             <button
                               type="button"
-                              className="ed-icon-btn ed-icon-btn-danger"
+                              className="ed-icon-btn ed-icon-btn-danger has-semi-tooltip"
                               onClick={() => handleExcluirAlimento(a)}
                               aria-label={`Apagar ${a.nome}`}
-                              title="Apagar alimento"
+                              data-tooltip="Apagar alimento"
                             >
                               <Trash2 size={15} strokeWidth={1.8} />
                             </button>
@@ -1063,7 +1063,6 @@ export default function EstoquePage() {
                 id="dataEntrada"
                 type="date"
                 className="ed-field-input"
-                style={{ backgroundColor: 'var(--ed-surface)' }}
                 value={dataEntrada}
                 onChange={e => setDataEntrada(e.target.value)}
                 required
@@ -1073,8 +1072,7 @@ export default function EstoquePage() {
             {itensEntrada.map((item, idx) => (
               <div
                 key={idx}
-                className="rounded-[14px] p-5"
-                style={{ backgroundColor: 'var(--ed-surface)' }}
+                className="ed-nested-card p-5"
               >
                 <div
                   className="row-actions"
@@ -1119,10 +1117,10 @@ export default function EstoquePage() {
                     {itensEntrada.length > 1 && (
                       <button
                         type="button"
-                        className="ed-icon-btn ed-icon-btn-danger"
+                        className="ed-icon-btn ed-icon-btn-danger has-semi-tooltip"
                         onClick={() => setItensEntrada(prev => prev.filter((_, i) => i !== idx))}
                         aria-label={`Remover item #${idx + 1}`}
-                        title="Remover item"
+                        data-tooltip="Remover item"
                       >
                         <Trash2 size={15} strokeWidth={1.8} />
                       </button>

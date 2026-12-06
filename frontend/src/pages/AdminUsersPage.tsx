@@ -299,9 +299,9 @@ export default function AdminUsersPage() {
                             <>
                               <button
                                 type="button"
-                                className="btn btn-ghost btn-sm"
+                                className="btn btn-ghost btn-sm has-semi-tooltip has-semi-tooltip-center"
                                 onClick={() => handleTokenSuporte(u)}
-                                title="Entrar como esta conta"
+                                data-tooltip="Entrar como esta conta"
                               >
                                 <KeyRound size={14} /> Suporte
                               </button>

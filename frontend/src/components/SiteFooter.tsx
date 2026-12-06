@@ -14,8 +14,8 @@ export default function SiteFooter() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Repositório no GitHub"
-          title="https://github.com/hosanafg/ra-ifce"
-          className="site-footer-github"
+          data-tooltip="Repositório no GitHub"
+          className="site-footer-github has-semi-tooltip"
         >
           <svg
             viewBox="0 0 24 24"

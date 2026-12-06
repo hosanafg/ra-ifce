@@ -49,8 +49,8 @@ export default function PrimeiroAcessoAdminPage() {
           type="button"
           onClick={toggleTheme}
           aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
-          title={theme === 'dark' ? 'Modo claro' : 'Modo escuro'}
-          className="login-theme-btn absolute top-6 left-6 z-20 w-[40px] h-[40px] rounded-[10px] inline-flex items-center justify-center cursor-pointer"
+          data-tooltip={theme === 'dark' ? 'Modo claro' : 'Modo escuro'}
+          className="login-theme-btn has-semi-tooltip has-semi-tooltip-left has-semi-tooltip-bottom absolute top-6 left-6 z-20 w-[40px] h-[40px] rounded-[10px] inline-flex items-center justify-center cursor-pointer"
         >
           {theme === 'dark' ? (
             <Sun size={17} aria-hidden="true" />

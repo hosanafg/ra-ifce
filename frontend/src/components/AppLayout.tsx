@@ -157,9 +157,9 @@ export default function AppLayout({ children }: AppLayoutProps) {
               <div className="app-nav-submenu" role="menu" aria-label="Menu de Notas">
                 <NavLink
                   to={rotaNotasEntrada}
-                  className="app-nav-subitem"
+                  className="app-nav-subitem has-semi-tooltip has-semi-tooltip-left"
                   role="menuitem"
-                  title={
+                  data-tooltip={
                     isEstoquista
                       ? 'Ir para Notas de Entrada'
                       : 'Visualização do resumo do estoque'
@@ -173,9 +173,9 @@ export default function AppLayout({ children }: AppLayoutProps) {
                 </NavLink>
                 <NavLink
                   to={rotaNotasRetirada}
-                  className="app-nav-subitem"
+                  className="app-nav-subitem has-semi-tooltip has-semi-tooltip-left"
                   role="menuitem"
-                  title={
+                  data-tooltip={
                     isNutricionista
                       ? 'Ir para Notas de Retirada'
                       : 'Visualização do resumo de notas de retirada'

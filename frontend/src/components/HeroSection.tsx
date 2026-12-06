@@ -23,8 +23,8 @@ export default function HeroSection() {
           type="button"
           onClick={toggleTheme}
           aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
-          title={theme === 'dark' ? 'Modo claro' : 'Modo escuro'}
-          className="hero-glass-btn w-[44px] h-[44px] rounded-[10px] inline-flex items-center justify-center cursor-pointer"
+          data-tooltip={theme === 'dark' ? 'Modo claro' : 'Modo escuro'}
+          className="hero-glass-btn has-semi-tooltip has-semi-tooltip-bottom w-[44px] h-[44px] rounded-[10px] inline-flex items-center justify-center cursor-pointer"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.span

@@ -272,12 +272,12 @@ export default function CardapiosPage() {
                       <>
                         <button
                           type="button"
-                          className="ed-icon-btn"
+                          className="ed-icon-btn has-semi-tooltip"
                           disabled={notaConfirmada}
                           style={notaConfirmada ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
                           onClick={() => navigate(`/cardapios/novo?editar=${c.id}`)}
                           aria-label={`Editar Cardápio #${c.id}`}
-                          title={
+                          data-tooltip={
                             notaConfirmada
                               ? 'Não é possível editar um cardápio com retirada confirmada'
                               : 'Editar cardápio'
@@ -287,12 +287,12 @@ export default function CardapiosPage() {
                         </button>
                         <button
                           type="button"
-                          className="ed-icon-btn ed-icon-btn-danger"
+                          className="ed-icon-btn ed-icon-btn-danger has-semi-tooltip"
                           disabled={notaConfirmada}
                           style={notaConfirmada ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
                           onClick={() => handleExcluirCardapio(c)}
                           aria-label={`Excluir Cardápio #${c.id}`}
-                          title={
+                          data-tooltip={
                             notaConfirmada
                               ? 'Não é possível excluir um cardápio com retirada confirmada'
                               : 'Excluir cardápio'
@@ -338,7 +338,7 @@ export default function CardapiosPage() {
                   </div>
                 </div>
 
-                <div className="table-wrap" style={{ backgroundColor: 'var(--ed-surface)' }}>
+                <div className="table-wrap">
                   <table className="data-table">
                     <thead>
                       <tr>
@@ -565,7 +565,7 @@ export default function CardapiosPage() {
 
                             {expandido && (
                               <tr>
-                                <td colSpan={5} style={{ background: 'var(--ed-surface)' }}>
+                                <td colSpan={5} style={{ background: 'transparent' }}>
                                   {carregandoDetalheId === av.itemCardapioId ? (
                                     <div style={{ padding: '0.5rem', color: 'var(--ed-muted)' }}>
                                       Carregando notas individuais...

@@ -467,7 +467,7 @@ export default function RetiradasPage() {
             )}
           </div>
 
-          <div className="table-wrap" style={{ backgroundColor: 'var(--ed-surface)' }}>
+          <div className="table-wrap">
             <table className="data-table">
               <thead>
                 <tr>
