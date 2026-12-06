@@ -45,7 +45,9 @@ type MenuKey = 'estoque' | 'pratos' | 'cardapios'
 interface StatMenuAction {
   label: string
   tooltip: string
-  to: string
+  to?: string
+  onClick?: () => void
+  disabled?: boolean
   icon: 'eye' | 'plus'
 }
 
@@ -216,13 +218,21 @@ function StatCardMenu({
       <div className={`stat-sliding-menu ${isOpen ? 'is-open' : ''}`}>
         {actions.map(action => (
           <button
-            key={action.to}
+            key={action.label}
             type="button"
-            className="stat-menu-action has-semi-tooltip"
-            data-tooltip={action.tooltip}
+            aria-disabled={action.disabled || undefined}
+            className={`stat-menu-action has-semi-tooltip ${action.disabled ? 'is-restricted' : ''}`}
+            data-tooltip={
+              action.disabled ? 'Ação fora das permissões do seu perfil' : action.tooltip
+            }
             onClick={() => {
+              if (action.disabled) return
               setOpenMenu(null)
-              onNavigate(action.to)
+              if (action.onClick) {
+                action.onClick()
+              } else if (action.to) {
+                onNavigate(action.to)
+              }
             }}
           >
             {action.icon === 'eye' ? <Eye size={15} /> : <Plus size={15} />}
@@ -240,6 +250,7 @@ export default function DashboardPage() {
   const shouldReduceMotion = useReducedMotion()
   const isDesktop = useIsDesktop()
   const isEstoquista = user?.papel === 'ESTOQUISTA' || user?.papel === 'ADMIN'
+  const isNutri = user?.papel === 'NUTRICIONISTA' || user?.papel === 'ADMIN'
 
   const [resumo, setResumo] = useState<EstoqueResumo[]>([])
   const [pratos, setPratos] = useState<PratoResponse[]>([])
@@ -358,14 +369,18 @@ export default function DashboardPage() {
         </div>
 
         <div className="row-actions">
-          <Link to="/" className="ed-action-btn group">
+          <button
+            type="button"
+            onClick={() => setModalCardapioAberto(true)}
+            className="ed-action-btn group"
+          >
             <span>Ver Cardápio Público</span>
             <ArrowRight
               size={15}
               aria-hidden="true"
               className="transition-transform duration-150 ease-out group-hover:translate-x-[3px]"
             />
-          </Link>
+          </button>
         </div>
       </div>
 
@@ -401,6 +416,7 @@ export default function DashboardPage() {
                       label: 'Cadastrar novo Alimento',
                       tooltip: 'Ir para o cadastro de alimentos',
                       to: '/estoque?tab=alimentos',
+                      disabled: !isEstoquista,
                       icon: 'plus',
                     },
                   ]}
@@ -432,6 +448,7 @@ export default function DashboardPage() {
                       label: 'Cadastrar novo prato',
                       tooltip: 'Ir para o cadastro de prato',
                       to: '/pratos?novo=true',
+                      disabled: !isNutri,
                       icon: 'plus',
                     },
                   ]}
@@ -455,14 +472,15 @@ export default function DashboardPage() {
                   actions={[
                     {
                       label: 'Visualizar cardápio da semana',
-                      tooltip: 'Ir para o cardápio público da semana',
-                      to: '/',
+                      tooltip: 'Abrir prévia rápida do cardápio da semana',
+                      onClick: () => setModalCardapioAberto(true),
                       icon: 'eye',
                     },
                     {
                       label: 'Cadastrar novo cardápio',
                       tooltip: 'Ir para o cadastro de cardápio semanal',
                       to: '/cardapios/novo',
+                      disabled: !isNutri,
                       icon: 'plus',
                     },
                   ]}
@@ -760,6 +778,7 @@ export default function DashboardPage() {
                 itensPorData={itensPorData}
                 loading={loadingSemana}
                 onWeekRangeChange={handleWeekRangeChange}
+                compact
               />
             </motion.div>
           </motion.div>

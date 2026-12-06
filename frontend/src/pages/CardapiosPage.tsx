@@ -10,9 +10,11 @@ import {
   ChevronUp,
   ClipboardCheck,
   ClipboardList,
+  Pencil,
   Plus,
   Star,
   Tag,
+  Trash2,
   X,
 } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
@@ -20,6 +22,7 @@ import { useAuth } from '../contexts/AuthContext'
 import {
   avaliacoesCardapioApi,
   avaliacoesItemApi,
+  excluirCardapioApi,
   gerarRetiradaApi,
   listarCardapiosApi,
 } from '../services/api'
@@ -173,6 +176,20 @@ export default function CardapiosPage() {
     }
   }
 
+  async function handleExcluirCardapio(c: CardapioResponse) {
+    if (!confirm(`Deseja realmente excluir o Cardápio #${c.id} (Semana de ${formatDateBr(c.semanaInicio)})?`)) {
+      return
+    }
+    setErro('')
+    try {
+      await excluirCardapioApi(c.id)
+      await carregar()
+      showToast(`Cardápio #${c.id} excluído com sucesso!`)
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : 'Erro ao excluir cardápio')
+    }
+  }
+
   return (
     <AppLayout>
       <div className="page-header">
@@ -252,14 +269,46 @@ export default function CardapiosPage() {
 
                   <div className="row-actions" style={{ gap: '0.45rem' }}>
                     {isNutri && (
-                      <button
-                        type="button"
-                        className="ed-action-btn"
-                        style={{ height: '38px', padding: '0 0.9rem' }}
-                        onClick={() => handleVerAvaliacoes(c.id)}
-                      >
-                        <Star size={15} /> Avaliações
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          className="ed-icon-btn"
+                          disabled={notaConfirmada}
+                          style={notaConfirmada ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
+                          onClick={() => navigate(`/cardapios/novo?editar=${c.id}`)}
+                          aria-label={`Editar Cardápio #${c.id}`}
+                          title={
+                            notaConfirmada
+                              ? 'Não é possível editar um cardápio com retirada confirmada'
+                              : 'Editar cardápio'
+                          }
+                        >
+                          <Pencil size={15} strokeWidth={1.8} />
+                        </button>
+                        <button
+                          type="button"
+                          className="ed-icon-btn ed-icon-btn-danger"
+                          disabled={notaConfirmada}
+                          style={notaConfirmada ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
+                          onClick={() => handleExcluirCardapio(c)}
+                          aria-label={`Excluir Cardápio #${c.id}`}
+                          title={
+                            notaConfirmada
+                              ? 'Não é possível excluir um cardápio com retirada confirmada'
+                              : 'Excluir cardápio'
+                          }
+                        >
+                          <Trash2 size={15} strokeWidth={1.8} />
+                        </button>
+                        <button
+                          type="button"
+                          className="ed-action-btn"
+                          style={{ height: '38px', padding: '0 0.9rem' }}
+                          onClick={() => handleVerAvaliacoes(c.id)}
+                        >
+                          <Star size={15} /> Avaliações
+                        </button>
+                      </>
                     )}
                     {temNota ? (
                       <button

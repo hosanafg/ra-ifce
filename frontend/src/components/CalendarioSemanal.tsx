@@ -1,13 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion'
 import {
-  Apple,
   ChevronLeft,
   ChevronRight,
-  Coffee,
-  Soup,
-  Utensils,
-  UtensilsCrossed,
 } from 'lucide-react'
 import type { ItemCardapioResponse } from '../types'
 import ModalAvaliacaoDia from './ModalAvaliacaoDia'
@@ -22,6 +17,7 @@ interface CalendarioSemanalProps {
   itensPorData?: Record<string, ItemCardapioResponse[]>
   loading?: boolean
   onWeekRangeChange?: (de: string, ate: string) => void
+  compact?: boolean
 }
 
 const DIAS_SEMANA_PT = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'] as const
@@ -41,40 +37,41 @@ function getMondayOfWeek(baseDate: Date, weekOffset = 0): Date {
   return d
 }
 
-function formatWeekRangePtBr(monday: Date): string {
-  const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6)
+function formatDateRangePtBr(startDate: Date, endDate: Date): string {
   const monthFmt = new Intl.DateTimeFormat('pt-BR', { month: 'short' })
-  const mStart = monthFmt.format(monday).replace('.', '')
-  const mEnd = monthFmt.format(sunday).replace('.', '')
+  const mStart = monthFmt.format(startDate).replace('.', '')
+  const mEnd = monthFmt.format(endDate).replace('.', '')
 
-  const dStart = String(monday.getDate()).padStart(2, '0')
-  const dEnd = String(sunday.getDate()).padStart(2, '0')
+  const dStart = String(startDate.getDate()).padStart(2, '0')
+  const dEnd = String(endDate.getDate()).padStart(2, '0')
 
-  const yStart = monday.getFullYear()
-  const yEnd = sunday.getFullYear()
+  const yStart = startDate.getFullYear()
+  const yEnd = endDate.getFullYear()
 
   if (yStart !== yEnd) {
     return `${dStart} ${mStart} ${yStart} – ${dEnd} ${mEnd} ${yEnd}`
   }
-  if (monday.getMonth() === sunday.getMonth()) {
+  if (startDate.getMonth() === endDate.getMonth()) {
     return `${dStart} – ${dEnd} ${mEnd} ${yEnd}`
   }
   return `${dStart} ${mStart} – ${dEnd} ${mEnd} ${yEnd}`
 }
 
-function getMealIcon(tipo: string) {
-  const normalized = tipo
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-
-  if (normalized.includes('cafe')) return Coffee
-  if (normalized.includes('almoco')) return Utensils
-  if (normalized.includes('lanche') || normalized.includes('fruta')) return Apple
-  if (normalized.includes('jantar') || normalized.includes('ceia') || normalized.includes('sopa')) {
-    return Soup
+function groupDishesByCategory(itens: ItemCardapioResponse[]): Array<{ categoria: string; pratos: string[] }> {
+  const map = new Map<string, Set<string>>()
+  for (const item of itens) {
+    const cat = item.categoria?.trim() || 'Refeição'
+    if (!map.has(cat)) map.set(cat, new Set())
+    if (item.prato?.trim()) {
+      map.get(cat)!.add(item.prato.trim())
+    }
   }
-  return UtensilsCrossed
+  return Array.from(map.entries())
+    .sort(([a], [b]) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }))
+    .map(([categoria, set]) => ({
+      categoria,
+      pratos: Array.from(set),
+    }))
 }
 
 export default function CalendarioSemanal({
@@ -82,6 +79,7 @@ export default function CalendarioSemanal({
   itensPorData = {},
   loading = false,
   onWeekRangeChange,
+  compact = false,
 }: CalendarioSemanalProps) {
   const shouldReduceMotion = useReducedMotion()
   const [weekOffset, setWeekOffset] = useState(0)
@@ -98,6 +96,8 @@ export default function CalendarioSemanal({
       const iso = toIsoDateLocal(date)
       return {
         iso,
+        date,
+        isWeekend: i >= 5,
         weekdayLabel: DIAS_SEMANA_PT[i],
         dayNumber: String(date.getDate()).padStart(2, '0'),
         fullLabel: new Intl.DateTimeFormat('pt-BR', {
@@ -127,13 +127,36 @@ export default function CalendarioSemanal({
     return map
   }, [refeicoesPorData])
 
+  // Oculta sábado e domingo quando não houver refeições cadastradas/liberadas nesses dias
+  const visibleDays = useMemo(
+    () =>
+      weekDays.filter(
+        day =>
+          !day.isWeekend ||
+          (itensPorData[day.iso]?.length ?? 0) > 0 ||
+          (mealsMap.get(day.iso)?.length ?? 0) > 0
+      ),
+    [weekDays, itensPorData, mealsMap]
+  )
+
+  const gridColsClass =
+    visibleDays.length === 5
+      ? 'md:grid-cols-5'
+      : visibleDays.length === 6
+        ? 'md:grid-cols-6'
+        : 'md:grid-cols-7'
+
   const weekHasAnyMeal = useMemo(
-    () => weekDays.some(day => (mealsMap.get(day.iso)?.length ?? 0) > 0),
-    [weekDays, mealsMap]
+    () => visibleDays.some(day => (mealsMap.get(day.iso)?.length ?? 0) > 0 || (itensPorData[day.iso]?.length ?? 0) > 0),
+    [visibleDays, mealsMap, itensPorData]
   )
 
   const weekKey = toIsoDateLocal(monday)
-  const weekRangeLabel = useMemo(() => formatWeekRangePtBr(monday), [monday])
+  const weekRangeLabel = useMemo(() => {
+    const first = visibleDays[0]?.date ?? weekDays[0].date
+    const last = visibleDays[visibleDays.length - 1]?.date ?? weekDays[4].date
+    return formatDateRangePtBr(first, last)
+  }, [visibleDays, weekDays])
 
   function handlePrevWeek() {
     setDirection(-1)
@@ -173,9 +196,11 @@ export default function CalendarioSemanal({
 
   return (
     <section
-      id="cardapio-semana"
+      id={compact ? undefined : 'cardapio-semana'}
       aria-labelledby="calendario-semana-titulo"
-      className="relative z-10 w-full py-24 md:py-32 border-0 shadow-none"
+      className={`relative z-10 w-full border-0 shadow-none ${
+        compact ? 'py-6 md:py-7' : 'py-24 md:py-32'
+      }`}
       style={{ backgroundColor: 'var(--cal-bg)' }}
     >
       {/* Semicírculos (180°) centralizados nas bordas esquerda e direita do calendário */}
@@ -184,14 +209,26 @@ export default function CalendarioSemanal({
         className="cal-lights-layer absolute -top-40 -bottom-40 inset-x-0 pointer-events-none z-0"
       />
 
-      <div className="relative z-10 w-full px-6 sm:px-10 lg:px-16 xl:px-24">
+      <div
+        className={`relative z-10 w-full ${
+          compact ? 'px-5 sm:px-7 lg:px-8' : 'px-6 sm:px-10 lg:px-16 xl:px-24'
+        }`}
+      >
         {/* Cabeçalho editorial do calendário */}
-        <div className="grid grid-cols-12 gap-y-6 items-end mb-8 md:mb-10">
+        <div
+          className={`grid grid-cols-12 items-end ${
+            compact ? 'gap-y-3 mb-5' : 'gap-y-6 mb-8 md:mb-10'
+          }`}
+        >
           <div className="col-span-12 md:col-span-7">
             <h2
               id="calendario-semana-titulo"
-              className="text-4xl sm:text-5xl md:text-6xl xl:text-[4rem] font-semibold tracking-[-0.02em] leading-[1.05] mb-6"
-              style={{ fontFamily: 'var(--font-display)',color: 'var(--ed-ink)', }}
+              className={
+                compact
+                  ? 'text-2xl sm:text-3xl md:text-4xl font-semibold tracking-[-0.02em] leading-[1.08] mb-2'
+                  : 'text-4xl sm:text-5xl md:text-6xl xl:text-[4rem] font-semibold tracking-[-0.02em] leading-[1.05] mb-6'
+              }
+              style={{ fontFamily: 'var(--font-display)', color: 'var(--ed-ink)' }}
             >
               Cardápio da semana
             </h2>
@@ -246,9 +283,11 @@ export default function CalendarioSemanal({
                 transition={{ duration: 0.25, ease: 'easeOut' }}
                 role="grid"
                 aria-label={`Cardápio da semana de ${weekRangeLabel}`}
-                className="grid grid-cols-1 md:grid-cols-7 gap-3"
+                className={`grid grid-cols-1 ${gridColsClass} gap-3`}
               >
-                {weekDays.map(day => {
+                {visibleDays.map(day => {
+                  const itensDia = itensPorData[day.iso] ?? []
+                  const gruposDia = groupDishesByCategory(itensDia)
                   const tipos = mealsMap.get(day.iso) ?? []
 
                   return (
@@ -259,16 +298,24 @@ export default function CalendarioSemanal({
                       role="gridcell"
                       aria-current={day.isToday ? 'date' : undefined}
                       aria-label={`${day.fullLabel}: ${
-                        tipos.length > 0 ? tipos.join(', ') : 'sem refeições programadas'
+                        gruposDia.length > 0
+                          ? gruposDia.map(g => `${g.categoria}: ${g.pratos.join(', ')}`).join('; ')
+                          : tipos.length > 0
+                            ? tipos.join(', ')
+                            : 'sem refeições programadas'
                       }. Clique para ver e avaliar pratos.`}
                       onClick={e => {
                         triggerBtnRef.current = e.currentTarget
                         setDiaSelecionado(day.iso)
                       }}
-                      className={`cal-day-card ${day.isToday ? 'is-today' : ''} text-left flex flex-row md:flex-col items-center md:items-stretch justify-between md:justify-start gap-4 md:gap-5 min-h-[72px] md:min-h-[214px] p-4 rounded-[14px] border-0 cursor-pointer`}
+                      className={`cal-day-card ${day.isToday ? 'is-today' : ''} min-w-0 overflow-hidden text-left flex flex-col items-stretch justify-start rounded-[14px] border-0 cursor-pointer ${
+                        compact
+                          ? 'gap-3 min-h-[104px] md:min-h-[188px] p-3'
+                          : 'gap-4 min-h-[120px] md:min-h-[240px] p-4'
+                      }`}
                     >
                       {/* Cabeçalho do dia */}
-                      <div className="flex flex-row md:flex-col items-baseline md:items-start gap-2 md:gap-1">
+                      <div className="flex flex-row md:flex-col items-baseline md:items-start gap-2 md:gap-1 min-w-0">
                         <span className="text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-[var(--ed-muted)]">
                           {day.weekdayLabel}
                         </span>
@@ -293,11 +340,11 @@ export default function CalendarioSemanal({
                         </div>
                       </div>
 
-                      {/* Lista de tipos de refeição */}
-                      <div className="flex flex-wrap md:flex-col items-center md:items-stretch gap-1.5 flex-1 justify-end md:justify-start">
+                      {/* Pratos agrupados por categoria */}
+                      <div className="flex flex-col items-stretch gap-2 flex-1 justify-start min-w-0 w-full">
                         {loading ? (
                           <span className="text-xs text-[var(--ed-faint)]">...</span>
-                        ) : tipos.length === 0 ? (
+                        ) : gruposDia.length === 0 ? (
                           <span
                             aria-hidden="true"
                             className="text-base text-[var(--ed-faint)] select-none md:mt-1"
@@ -305,33 +352,36 @@ export default function CalendarioSemanal({
                             —
                           </span>
                         ) : (
-                          tipos.map((tipo, index) => {
-                            const MealIcon = getMealIcon(tipo)
-                            return (
-                              <motion.span
-                                key={tipo}
-                                initial={{
-                                  opacity: 0,
-                                  y: shouldReduceMotion ? 0 : 6,
-                                }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{
-                                  duration: 0.2,
-                                  delay: shouldReduceMotion ? 0 : index * 0.03,
-                                  ease: 'easeOut',
-                                }}
-                                className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-[8px] border-0 bg-[var(--ed-chip-bg)] text-[0.8rem] font-medium text-[var(--ed-ink)] leading-snug"
-                              >
-                                <MealIcon
-                                  size={13}
-                                  strokeWidth={2}
-                                  aria-hidden="true"
-                                  className="shrink-0 text-[var(--ed-muted)]"
-                                />
-                                <span className="truncate">{tipo}</span>
-                              </motion.span>
-                            )
-                          })
+                          gruposDia.map((grupo, index) => (
+                            <motion.div
+                              key={grupo.categoria}
+                              initial={{
+                                opacity: 0,
+                                y: shouldReduceMotion ? 0 : 6,
+                              }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{
+                                duration: 0.2,
+                                delay: shouldReduceMotion ? 0 : index * 0.03,
+                                ease: 'easeOut',
+                              }}
+                              className="min-w-0 w-full flex flex-col gap-1 px-2.5 py-2 rounded-[10px] border-0 bg-[var(--ed-chip-bg)]"
+                            >
+                              <span className="text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-[var(--ed-muted)] leading-tight break-words">
+                                {grupo.categoria}
+                              </span>
+                              <div className="flex flex-col gap-0.5 min-w-0">
+                                {grupo.pratos.map(nomePrato => (
+                                  <span
+                                    key={nomePrato}
+                                    className="text-[0.8rem] font-semibold text-[var(--ed-ink)] leading-snug break-words"
+                                  >
+                                    {nomePrato}
+                                  </span>
+                                ))}
+                              </div>
+                            </motion.div>
+                          ))
                         )}
                       </div>
                     </motion.button>

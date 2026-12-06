@@ -410,6 +410,16 @@
   outline: none;
 }
 
+.stat-menu-action.is-restricted {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.stat-menu-action.is-restricted:hover,
+.stat-menu-action.is-restricted:focus-visible {
+  background-color: transparent;
+}
+
 .stat-menu-action:focus-visible {
   box-shadow: inset 0 0 0 2px #C1D032;
 }
@@ -1077,12 +1087,13 @@
 .ed-modal-cardapio-panel {
   position: relative;
   width: 100%;
-  max-width: 1120px;
-  max-height: 90vh;
+  max-width: 1240px;
+  max-height: 92vh;
+  overflow-x: hidden;
   overflow-y: auto;
   border-radius: 20px;
   border: 0;
-  background-color: rgba(244, 242, 234, 0.9);
+  background-color: rgba(244, 242, 234, 0.92);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   color: var(--ed-ink);
@@ -1148,21 +1159,8 @@
 }
 
 .app-nav-dropdown:hover .app-nav-submenu,
-.app-nav-dropdown:focus-within .app-nav-submenu {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-/* Dropdown controlado por clique (Notas) */
-.app-nav-dropdown-click:hover .app-nav-submenu,
-.app-nav-dropdown-click:focus-within .app-nav-submenu {
-  opacity: 0;
-  transform: translateY(-6px);
-  pointer-events: none;
-}
-
-.app-nav-dropdown-click.is-open .app-nav-submenu {
+.app-nav-dropdown:focus-within .app-nav-submenu,
+.app-nav-dropdown.is-open .app-nav-submenu {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
@@ -1187,7 +1185,7 @@
   font-weight: 700;
   line-height: 1.25;
   text-decoration: none;
-  text-align: right;
+  text-align: left;
   white-space: normal;
   word-break: break-word;
   box-shadow: none;

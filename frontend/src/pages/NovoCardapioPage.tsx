@@ -10,7 +10,12 @@ import {
   Trash2,
 } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
-import { criarCardapioApi, listarPratosApi } from '../services/api'
+import {
+  atualizarCardapioApi,
+  buscarCardapioApi,
+  criarCardapioApi,
+  listarPratosApi,
+} from '../services/api'
 import type { PratoResponse } from '../types'
 
 interface PratoDiaForm {
@@ -49,6 +54,9 @@ export default function NovoCardapioPage() {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
 
+  const editarParam = params.get('editar')
+  const editarId = editarParam && /^\d+$/.test(editarParam) ? Number(editarParam) : null
+
   const inicioParam = params.get('inicio') || ''
   const [semanaInicio, setSemanaInicio] = useState(() =>
     /^\d{4}-\d{2}-\d{2}$/.test(inicioParam) ? inicioParam : toLocalIsoDate()
@@ -65,17 +73,45 @@ export default function NovoCardapioPage() {
   )
 
   useEffect(() => {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(inicioParam) && inicioParam !== semanaInicio) {
+    if (!editarId && /^\d{4}-\d{2}-\d{2}$/.test(inicioParam) && inicioParam !== semanaInicio) {
       setSemanaInicio(inicioParam)
     }
-  }, [inicioParam])
+  }, [inicioParam, editarId])
 
   useEffect(() => {
-    listarPratosApi()
-      .then(setPratos)
-      .catch(err => setErro(err instanceof Error ? err.message : 'Erro ao carregar pratos'))
+    setLoading(true)
+    setErro('')
+    const tasks: Promise<unknown>[] = [listarPratosApi().then(setPratos)]
+    if (editarId != null) {
+      tasks.push(
+        buscarCardapioApi(editarId).then(cardapio => {
+          const base = cardapio.semanaInicio
+          setSemanaInicio(base)
+          const diasIso = Array.from({ length: 7 }, (_, idx) => addDaysIso(base, idx))
+          const buckets: PratoDiaForm[][] = Array.from({ length: 7 }, () => [])
+          let temFimDeSemana = false
+
+          for (const item of cardapio.itens) {
+            const diaIdx = diasIso.indexOf(item.dia)
+            if (diaIdx >= 0) {
+              buckets[diaIdx].push({
+                pratoId: String(item.pratoId),
+                pesoKg: String(item.pesoKg),
+              })
+              if (formatDayInfo(item.dia).isWeekend) {
+                temFimDeSemana = true
+              }
+            }
+          }
+          setDiasItens(buckets)
+          if (temFimDeSemana) setPermitirFimDeSemana(true)
+        })
+      )
+    }
+    Promise.all(tasks)
+      .catch(err => setErro(err instanceof Error ? err.message : 'Erro ao carregar dados do cardápio'))
       .finally(() => setLoading(false))
-  }, [])
+  }, [editarId])
 
   const diasDaSemana = useMemo(() => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(semanaInicio)) return []
@@ -197,13 +233,21 @@ export default function NovoCardapioPage() {
 
     setSalvando(true)
     try {
-      await criarCardapioApi({
-        semanaInicio,
-        itens: itensPayload,
-      })
-      navigate('/cardapios', { state: { toast: 'Cardápio semanal criado com sucesso!' } })
+      if (editarId != null) {
+        await atualizarCardapioApi(editarId, {
+          semanaInicio,
+          itens: itensPayload,
+        })
+        navigate('/cardapios', { state: { toast: `Cardápio #${editarId} atualizado com sucesso!` } })
+      } else {
+        await criarCardapioApi({
+          semanaInicio,
+          itens: itensPayload,
+        })
+        navigate('/cardapios', { state: { toast: 'Cardápio semanal criado com sucesso!' } })
+      }
     } catch (err) {
-      setErro(err instanceof Error ? err.message : 'Erro ao criar cardápio')
+      setErro(err instanceof Error ? err.message : 'Erro ao salvar cardápio')
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } finally {
       setSalvando(false)
@@ -218,7 +262,9 @@ export default function NovoCardapioPage() {
             <span aria-hidden="true" className="ed-panel-kicker-line" />
             Planejamento semanal
           </p>
-          <h1 className="page-title">Montar Cardápio Semanal</h1>
+          <h1 className="page-title">
+            {editarId != null ? `Editar Cardápio #${editarId}` : 'Montar Cardápio Semanal'}
+          </h1>
           <p className="page-subtitle">
             {diasDaSemana.length === 7
               ? `Semana de ${diasDaSemana[0].dateBr} a ${diasDaSemana[6].dateBr} — distribua os pratos nos dias úteis abaixo`
@@ -441,7 +487,8 @@ export default function NovoCardapioPage() {
                   <span className="spinner" />
                 ) : (
                   <>
-                    <Save size={16} /> Salvar Cardápio Semanal
+                    <Save size={16} />{' '}
+                    {editarId != null ? 'Salvar Alterações' : 'Salvar Cardápio Semanal'}
                   </>
                 )}
               </button>

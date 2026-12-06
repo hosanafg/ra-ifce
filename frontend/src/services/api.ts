@@ -235,8 +235,17 @@ export const disponibilidadePratoApi = (
 // ---- Cardápios ----
 export const listarCardapiosApi = () => request<CardapioResponse[]>('/api/cardapios')
 
+export const buscarCardapioApi = (id: number) =>
+  request<CardapioResponse>(`/api/cardapios/${id}`)
+
 export const criarCardapioApi = (body: CardapioRequest) =>
   request<CardapioResponse>('/api/cardapios', { method: 'POST', body: JSON.stringify(body) })
+
+export const atualizarCardapioApi = (id: number, body: CardapioRequest) =>
+  request<CardapioResponse>(`/api/cardapios/${id}`, { method: 'PUT', body: JSON.stringify(body) })
+
+export const excluirCardapioApi = (id: number) =>
+  request<void>(`/api/cardapios/${id}`, { method: 'DELETE' })
 
 export const avaliacoesCardapioApi = (id: number) =>
   request<ResumoAvaliacao[]>(`/api/cardapios/${id}/avaliacoes`)

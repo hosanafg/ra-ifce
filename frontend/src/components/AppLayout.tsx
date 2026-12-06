@@ -143,7 +143,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
               <CalendarDays size={16} />
               Cardápios
             </NavLink>
-            <div ref={notasRef} className={`app-nav-dropdown app-nav-dropdown-click ${notasAberto ? 'is-open' : ''}`}>
+            <div ref={notasRef} className={`app-nav-dropdown ${notasAberto ? 'is-open' : ''}`}>
               <button
                 type="button"
                 className={`app-nav-link app-nav-link-btn ${notasAtivo ? 'active' : ''}`}

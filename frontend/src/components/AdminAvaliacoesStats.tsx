@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowUpDown,
   Award,
@@ -15,13 +15,6 @@ import type { EstatisticasAvaliacoesResponse } from '../types'
 
 type SortField = 'media' | 'total' | 'ultimaAvaliacao'
 type SortDir = 'asc' | 'desc'
-
-const LINE_COLORS = [
-  'var(--ed-ink)',
-  '#C4B25E',
-  '#581F0B',
-  '#67a056',
-]
 
 const WEEKDAYS_PT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'] as const
 
@@ -111,6 +104,21 @@ export default function AdminAvaliacoesStats() {
   const [hoveredDay, setHoveredDay] = useState<string | null>(null)
   const [weekMonday, setWeekMonday] = useState<Date>(() => getMondayOfDate(new Date()))
   const [weekInitialized, setWeekInitialized] = useState(false)
+  const chartContainerRef = useRef<HTMLDivElement | null>(null)
+  const [chartWidth, setChartWidth] = useState(760)
+
+  useEffect(() => {
+    const el = chartContainerRef.current
+    if (!el) return
+    const updateWidth = () => {
+      const w = el.clientWidth
+      if (w > 120) setChartWidth(Math.round(w))
+    }
+    updateWidth()
+    const observer = new ResizeObserver(updateWidth)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [loading, stats])
 
   useEffect(() => {
     let active = true
@@ -190,86 +198,90 @@ export default function AdminAvaliacoesStats() {
     return Math.max(1, ...[1, 2, 3, 4, 5].map(n => stats.distribuicaoGeral[String(n)] ?? 0))
   }, [stats])
 
-  // Dados da semana selecionada (Seg..Dom) para o gráfico em linhas + cards laterais
+  // Dados da semana selecionada (Seg..Dom) com média única por dia ocupando toda a extensão do grid
   const mealLineChart = useMemo(() => {
+    const serieDiaria = stats?.serieDiaria ?? []
     const porRefeicao = stats?.serieDiariaPorRefeicao ?? []
-    const fallback = stats?.serieDiaria ?? []
 
-    const allEntries =
-      porRefeicao.length > 0
-        ? porRefeicao
-        : fallback.map(d => ({
-            data: d.data,
-            tipoRefeicao: 'Refeição',
-            media: d.media,
-            total: d.total,
-          }))
+    const mediaPorDiaMap = new Map<string, { media: number; total: number }>()
+    for (const d of serieDiaria) {
+      mediaPorDiaMap.set(d.data, { media: d.media, total: d.total })
+    }
 
-    const weekDays = Array.from({ length: 7 }, (_, idx) => {
+    const allWeekDays = Array.from({ length: 7 }, (_, idx) => {
       const dt = new Date(
         weekMonday.getFullYear(),
         weekMonday.getMonth(),
         weekMonday.getDate() + idx
       )
       const iso = toIsoLocal(dt)
+      const refeicoesDia = porRefeicao.filter(e => e.data === iso)
+      const diaGeral = mediaPorDiaMap.get(iso)
+
+      // Média aritmética simples do dia (se houver pratos/refeições no dia, calcula a média consolidada única)
+      let mediaDia: number | null = null
+      let totalDia = 0
+      if (refeicoesDia.length > 0) {
+        const somaMedias = refeicoesDia.reduce((acc, r) => acc + r.media, 0)
+        mediaDia = Number((somaMedias / refeicoesDia.length).toFixed(2))
+        totalDia = refeicoesDia.reduce((acc, r) => acc + r.total, 0)
+      } else if (diaGeral) {
+        mediaDia = diaGeral.media
+        totalDia = diaGeral.total
+      }
+
       return {
         data: iso,
         weekday: WEEKDAYS_PT[idx],
         shortDate: formatDateShort(iso),
-        refeicoes: allEntries.filter(e => e.data === iso),
+        isWeekend: idx >= 5,
+        mediaDia,
+        totalDia,
+        refeicoes: refeicoesDia,
       }
     })
 
-    const weekEntries = weekDays.flatMap(d => d.refeicoes)
-    const tipos = Array.from(
-      new Set(
-        (weekEntries.length > 0 ? weekEntries : allEntries).map(e => e.tipoRefeicao)
-      )
-    )
+    // Oculta sábado e domingo quando não houver funcionamento/avaliações liberadas nesses dias
+    const weekDays = allWeekDays.filter(d => !d.isWeekend || d.mediaDia != null)
 
-    const width = 640
-    const height = 260
-    const padLeft = 32
+    const width = Math.max(360, chartWidth - 28)
+    const height = 272
+    const padLeft = 38
     const padRight = 24
     const padTop = 20
-    const padBottom = 44
-    const usableW = width - padLeft - padRight
-    const usableH = height - padTop - padBottom
+    const axisBottomGap = 46
+    const usableW = Math.max(200, width - padLeft - padRight)
+    const axisY = height - axisBottomGap
+    const usableH = axisY - padTop - 12
 
-    const xForIndex = (idx: number) => padLeft + (idx / 6) * usableW
+    // Distribui os dias visíveis (Seg..Sex, ou incluindo Sáb/Dom se liberados) por toda a extensão do grid
+    const divisor = Math.max(1, weekDays.length - 1)
+    const xForIndex = (idx: number) => padLeft + 26 + (idx / divisor) * Math.max(100, usableW - 52)
     const yForVal = (val: number) => {
       const ratio = (val - 1) / 4
       return padTop + usableH - Math.max(0, Math.min(1, ratio)) * usableH
     }
 
-    const dayIndexMap = new Map(weekDays.map((d, i) => [d.data, i]))
-
-    const series = tipos.map((tipo, sIdx) => {
-      const pts = weekEntries
-        .filter(e => e.tipoRefeicao === tipo)
-        .sort((a, b) => a.data.localeCompare(b.data))
-        .map(e => ({
-          data: e.data,
-          media: e.media,
-          total: e.total,
-          x: xForIndex(dayIndexMap.get(e.data) ?? 0),
-          y: yForVal(e.media),
-        }))
-
-      return {
-        tipo,
-        color: LINE_COLORS[sIdx % LINE_COLORS.length],
-        points: pts,
-        polyline: pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '),
-      }
-    })
-
     const diasComCoords = weekDays.map((d, idx) => ({
       ...d,
       x: xForIndex(idx),
+      y: d.mediaDia != null ? yForVal(d.mediaDia) : null,
     }))
 
-    const diasComAvaliacao = diasComCoords.filter(d => d.refeicoes.length > 0)
+    const points = diasComCoords
+      .filter((d): d is typeof d & { mediaDia: number; y: number } => d.mediaDia != null && d.y != null)
+      .map(d => ({
+        data: d.data,
+        weekday: d.weekday,
+        shortDate: d.shortDate,
+        media: d.mediaDia,
+        total: d.totalDia,
+        x: d.x,
+        y: d.y,
+      }))
+
+    const polyline = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')
+    const diasComAvaliacao = diasComCoords.filter(d => d.mediaDia != null)
 
     return {
       width,
@@ -277,15 +289,16 @@ export default function AdminAvaliacoesStats() {
       padLeft,
       padRight,
       padTop,
-      padBottom,
+      axisY,
       usableW,
       usableH,
       yForVal,
-      series,
+      points,
+      polyline,
       diasSemana: diasComCoords,
       diasComAvaliacao,
     }
-  }, [stats, weekMonday])
+  }, [stats, weekMonday, chartWidth])
 
   const cardStyle: React.CSSProperties = {
     backgroundColor: 'var(--ed-card)',
@@ -478,13 +491,14 @@ export default function AdminAvaliacoesStats() {
                   </p>
                 </div>
 
-                <div className="ed-chart-canvas">
+                <div ref={chartContainerRef} className="ed-chart-canvas">
                   <svg
                     viewBox={`0 0 ${mealLineChart.width} ${mealLineChart.height}`}
-                    preserveAspectRatio="xMinYMid meet"
-                    className="w-full h-[260px] block overflow-visible"
+                    width="100%"
+                    height={mealLineChart.height}
+                    className="w-full block overflow-visible"
                     role="img"
-                    aria-label="Gráfico de linhas da média diária de avaliações por refeição"
+                    aria-label="Gráfico de linhas da média diária das avaliações"
                   >
                     {/* Faixa vertical de destaque ao passar o mouse em um dia */}
                     {mealLineChart.diasSemana.map(d => {
@@ -499,7 +513,7 @@ export default function AdminAvaliacoesStats() {
                             x={d.x - 24}
                             y={mealLineChart.padTop - 8}
                             width={48}
-                            height={mealLineChart.usableH + 16}
+                            height={mealLineChart.axisY - mealLineChart.padTop + 8}
                             rx={10}
                             fill={isActive ? 'var(--ed-card-accent)' : 'transparent'}
                             style={{ transition: 'fill 180ms ease-out' }}
@@ -508,83 +522,134 @@ export default function AdminAvaliacoesStats() {
                       )
                     })}
 
-                    {/* Rótulos do Eixo Y (1 a 5) */}
+                    {/* Eixo Y (linha vertical) e Eixo X (linha horizontal de referência) */}
+                    <line
+                      x1={mealLineChart.padLeft}
+                      y1={mealLineChart.padTop - 6}
+                      x2={mealLineChart.padLeft}
+                      y2={mealLineChart.axisY}
+                      stroke="var(--ed-ink)"
+                      strokeOpacity="0.45"
+                      strokeWidth="1.5"
+                    />
+                    <line
+                      x1={mealLineChart.padLeft}
+                      y1={mealLineChart.axisY}
+                      x2={mealLineChart.width - mealLineChart.padRight}
+                      y2={mealLineChart.axisY}
+                      stroke="var(--ed-ink)"
+                      strokeOpacity="0.45"
+                      strokeWidth="1.5"
+                    />
+
+                    {/* Rótulos e marcações do Eixo Y (1 a 5) */}
                     {[1, 2, 3, 4, 5].map(val => {
                       const y = mealLineChart.yForVal(val)
                       return (
-                        <text
-                          key={val}
-                          x={mealLineChart.padLeft - 10}
-                          y={y + 4}
-                          textAnchor="end"
-                          fontSize="11"
-                          fontWeight="600"
-                          fill="var(--ed-muted)"
-                        >
-                          {val}
-                        </text>
+                        <g key={val}>
+                          <line
+                            x1={mealLineChart.padLeft - 4}
+                            y1={y}
+                            x2={mealLineChart.padLeft}
+                            y2={y}
+                            stroke="var(--ed-ink)"
+                            strokeOpacity="0.4"
+                            strokeWidth="1.2"
+                          />
+                          <text
+                            x={mealLineChart.padLeft - 10}
+                            y={y + 4}
+                            textAnchor="end"
+                            fontSize="11"
+                            fontWeight="600"
+                            fill="var(--ed-muted)"
+                          >
+                            {val}
+                          </text>
+                        </g>
                       )
                     })}
 
-                    {/* Linhas de cada refeição */}
-                    {mealLineChart.series.map(s => (
-                      <g key={s.tipo}>
-                        {s.points.length > 1 && (
-                          <polyline
-                            fill="none"
-                            stroke={s.color}
-                            strokeWidth="2.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            points={s.polyline}
-                          />
-                        )}
-                        {s.points.map(p => {
-                          const isActive = hoveredDay === p.data
-                          return (
-                            <circle
-                              key={`${s.tipo}-${p.data}`}
-                              cx={p.x}
-                              cy={p.y}
-                              r={isActive ? 6.5 : 4.5}
-                              fill={isActive ? '#C1D032' : s.color}
-                              stroke="var(--ed-bg)"
-                              strokeWidth="2"
-                              style={{ transition: 'r 160ms ease-out, fill 160ms ease-out' }}
-                              onMouseEnter={() => setHoveredDay(p.data)}
-                              onMouseLeave={() => setHoveredDay(prev => (prev === p.data ? null : prev))}
-                            >
-                              <title>{`${formatDateShort(p.data)} · ${s.tipo}: ${p.media.toFixed(2)} ★ (${p.total} aval.)`}</title>
-                            </circle>
-                          )
-                        })}
-                      </g>
-                    ))}
+                    {/* Linha única consolidada com a média diária */}
+                    {mealLineChart.points.length > 1 && (
+                      <polyline
+                        fill="none"
+                        stroke="var(--ed-ink)"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        points={mealLineChart.polyline}
+                      />
+                    )}
 
-                    {/* Rótulos do Eixo X (Seg..Dom + data) */}
+                    {mealLineChart.points.map(p => {
+                      const isActive = hoveredDay === p.data
+                      return (
+                        <g
+                          key={`pt-${p.data}`}
+                          onMouseEnter={() => setHoveredDay(p.data)}
+                          onMouseLeave={() => setHoveredDay(prev => (prev === p.data ? null : prev))}
+                        >
+                          <circle
+                            cx={p.x}
+                            cy={p.y}
+                            r={isActive ? 6.5 : 4.8}
+                            fill={isActive ? '#C1D032' : 'var(--ed-ink)'}
+                            stroke="var(--ed-bg)"
+                            strokeWidth="2"
+                            style={{ transition: 'r 160ms ease-out, fill 160ms ease-out' }}
+                          >
+                            <title>{`${p.weekday} (${p.shortDate}) · Média do dia: ${p.media.toFixed(2)} ★ (${p.total} aval.)`}</title>
+                          </circle>
+                          {isActive && (
+                            <text
+                              x={p.x}
+                              y={p.y - 12}
+                              textAnchor="middle"
+                              fontSize="11"
+                              fontWeight="700"
+                              fill="var(--ed-ink)"
+                            >
+                              {p.media.toFixed(2)} ★
+                            </text>
+                          )}
+                        </g>
+                      )
+                    })}
+
+                    {/* Rótulos do Eixo X abaixo da linha de referência (Seg..Dom + data) */}
                     {mealLineChart.diasSemana.map(d => {
                       const isActive = hoveredDay === d.data
-                      const hasData = d.refeicoes.length > 0
+                      const hasData = d.mediaDia != null
                       return (
                         <g
                           key={`xlabel-${d.data}`}
                           onMouseEnter={() => setHoveredDay(d.data)}
                           onMouseLeave={() => setHoveredDay(prev => (prev === d.data ? null : prev))}
                         >
+                          <line
+                            x1={d.x}
+                            y1={mealLineChart.axisY}
+                            x2={d.x}
+                            y2={mealLineChart.axisY + 4}
+                            stroke="var(--ed-ink)"
+                            strokeOpacity="0.4"
+                            strokeWidth="1.2"
+                          />
                           <text
                             x={d.x}
-                            y={mealLineChart.height - 20}
+                            y={mealLineChart.axisY + 19}
                             textAnchor="middle"
                             fontSize="11.5"
                             fontWeight={isActive || hasData ? '700' : '600'}
                             fill={isActive ? 'var(--ed-ink)' : 'var(--ed-muted)'}
-                            opacity={hasData || isActive ? 1 : 0.55}
+                            opacity={hasData || isActive ? 1 : 0.6}
                           >
                             {d.weekday}
                           </text>
                           <text
                             x={d.x}
-                            y={mealLineChart.height - 6}
+                            y={mealLineChart.axisY + 33}
                             textAnchor="middle"
                             fontSize="10"
                             fill="var(--ed-muted)"
@@ -599,23 +664,18 @@ export default function AdminAvaliacoesStats() {
                 </div>
 
                 {/* Legenda dentro da seção esquerda */}
-                {mealLineChart.series.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-4 mt-3 px-1">
-                    {mealLineChart.series.map(s => (
-                      <span
-                        key={s.tipo}
-                        className="inline-flex items-center gap-2 text-xs font-semibold"
-                        style={{ color: 'var(--ed-ink)' }}
-                      >
-                        <span
-                          className="inline-block w-3.5 h-1 rounded-full"
-                          style={{ backgroundColor: s.color }}
-                        />
-                        {s.tipo}
-                      </span>
-                    ))}
-                  </div>
-                )}
+                <div className="flex flex-wrap items-center gap-4 mt-3 px-1">
+                  <span
+                    className="inline-flex items-center gap-2 text-xs font-semibold"
+                    style={{ color: 'var(--ed-ink)' }}
+                  >
+                    <span
+                      className="inline-block w-3.5 h-1 rounded-full"
+                      style={{ backgroundColor: 'var(--ed-ink)' }}
+                    />
+                    Média consolidada do dia (refeição)
+                  </span>
+                </div>
               </div>
 
               {/* Seção Direita (Laranja): Navegação da semana + Cards verticais dos dias */}
@@ -698,23 +758,22 @@ export default function AdminAvaliacoesStats() {
                           </div>
 
                           <div className="space-y-1.5">
-                            {d.refeicoes.map(r => (
+                            {d.mediaDia != null && (
                               <div
-                                key={`${d.data}-${r.tipoRefeicao}`}
                                 className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[10px]"
                                 style={{ backgroundColor: 'var(--ed-chip-bg)' }}
                               >
                                 <div className="min-w-0">
                                   <span className="text-xs font-semibold block truncate" style={{ color: 'var(--ed-ink)' }}>
-                                    {r.tipoRefeicao}
+                                    Média do dia ({d.totalDia} aval.)
                                   </span>
-                                  <StarStrip value={r.media} />
+                                  <StarStrip value={d.mediaDia} />
                                 </div>
                                 <span className="text-xs font-bold shrink-0" style={{ color: 'var(--ed-ink)' }}>
-                                  {r.media.toFixed(2)}
+                                  {d.mediaDia.toFixed(2)}
                                 </span>
                               </div>
-                            ))}
+                            )}
                           </div>
                         </div>
                       )

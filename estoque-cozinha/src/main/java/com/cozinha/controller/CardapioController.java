@@ -26,6 +26,19 @@ public class CardapioController {
         return ResponseEntity.status(HttpStatus.CREATED).body(cardapios.criar(r, a.getName()));
     }
 
+    @PutMapping("/{id}")
+    @PreAuthorize(Perfis.NUTRICIONISTA)
+    public CardapioResponse atualizar(@PathVariable Long id, @Valid @RequestBody CardapioRequest r) {
+        return cardapios.atualizar(id, r);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize(Perfis.NUTRICIONISTA)
+    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+        cardapios.excluir(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping
     @PreAuthorize(Perfis.QUALQUER_CONTA)
     public List<CardapioResponse> listar() { return cardapios.listar(); }
