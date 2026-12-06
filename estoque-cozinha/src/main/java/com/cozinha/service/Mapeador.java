@@ -24,7 +24,7 @@ public final class Mapeador {
     }
 
     public static AlimentoResponse alimento(Alimento a) {
-        return new AlimentoResponse(a.getId(), a.getNome(), a.getUnidade());
+        return new AlimentoResponse(a.getId(), a.getNome(), a.getUnidade(), a.getCategoria());
     }
 
     public static InsumoResponse insumo(Insumo i) {

@@ -18,7 +18,7 @@ public class RetiradaController {
 
     /** Gera a nota de retirada (lista consolidada de ingredientes) de um cardápio. */
     @PostMapping("/cardapio/{cardapioId}")
-    @PreAuthorize(Perfis.ESTOQUISTA)
+    @PreAuthorize(Perfis.NUTRICIONISTA)
     public ResponseEntity<NotaRetiradaResponse> gerar(@PathVariable Long cardapioId) {
         return ResponseEntity.status(HttpStatus.CREATED).body(retiradas.gerar(cardapioId));
     }
@@ -27,9 +27,9 @@ public class RetiradaController {
     @PreAuthorize(Perfis.QUALQUER_CONTA)
     public NotaRetiradaResponse buscar(@PathVariable Long id) { return retiradas.buscar(id); }
 
-    /** Revisão do estoquista: ajusta a quantidade de um item antes de confirmar. */
+    /** Ajusta a quantidade de um item antes de confirmar a retirada. */
     @PutMapping("/{id}/itens/{itemId}")
-    @PreAuthorize(Perfis.ESTOQUISTA)
+    @PreAuthorize(Perfis.NUTRICIONISTA)
     public NotaRetiradaResponse editarItem(@PathVariable Long id, @PathVariable Long itemId,
                                            @Valid @RequestBody EditarItemRetiradaRequest r) {
         return retiradas.editarItem(id, itemId, r.quantidade());
@@ -37,6 +37,6 @@ public class RetiradaController {
 
     /** Confirma a retirada: baixa no estoque e status RETIRADA. */
     @PostMapping("/{id}/confirmar")
-    @PreAuthorize(Perfis.ESTOQUISTA)
+    @PreAuthorize(Perfis.NUTRICIONISTA)
     public NotaRetiradaResponse confirmar(@PathVariable Long id) { return retiradas.confirmar(id); }
 }

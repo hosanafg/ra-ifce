@@ -10,6 +10,7 @@ import {
   Search,
 } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
+import { useAuth } from '../contexts/AuthContext'
 import {
   buscarRetiradaApi,
   confirmarRetiradaApi,
@@ -20,9 +21,13 @@ import {
 import type { CardapioResponse, NotaRetiradaResponse } from '../types'
 
 export default function RetiradasPage() {
+  const { user } = useAuth()
   const [params, setParams] = useSearchParams()
   const initialId = params.get('id') || ''
   const shouldReduceMotion = useReducedMotion() ?? false
+
+  const podeGerenciar = user?.papel === 'ADMIN' || user?.papel === 'NUTRICIONISTA'
+  const somenteResumo = !podeGerenciar || params.get('modo') === 'resumo'
 
   const [cardapios, setCardapios] = useState<CardapioResponse[]>([])
   const [cardapioSelecionado, setCardapioSelecionado] = useState('')
@@ -72,7 +77,7 @@ export default function RetiradasPage() {
       })
       setQuantidades(qMap)
       registrarHistorico(res.id)
-      setParams({ id: String(res.id) })
+      setParams(somenteResumo ? { modo: 'resumo', id: String(res.id) } : { id: String(res.id) })
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Nota de retirada não encontrada')
     } finally {
@@ -182,11 +187,15 @@ export default function RetiradasPage() {
         <div>
           <p className="ed-panel-kicker">
             <span aria-hidden="true" className="ed-panel-kicker-line" />
-            Controle de estoque
+            {somenteResumo ? 'Visualização do resumo' : 'Controle de estoque'}
           </p>
-          <h1 className="page-title">Notas de Retirada</h1>
+          <h1 className="page-title">
+            {somenteResumo ? 'Resumo de Notas de Retirada' : 'Notas de Retirada'}
+          </h1>
           <p className="page-subtitle">
-            Consolidação de ingredientes do cardápio e baixa PEPS no estoque
+            {somenteResumo
+              ? 'Consulta somente leitura das notas de retirada geradas a partir dos cardápios'
+              : 'Consolidação de ingredientes do cardápio e baixa PEPS no estoque'}
           </p>
         </div>
       </div>
@@ -202,126 +211,130 @@ export default function RetiradasPage() {
         className="grid grid-cols-1 lg:grid-cols-2 gap-3"
         style={{ marginBottom: '1.5rem' }}
       >
-        {/* Card 1: Gerar ou abrir nota de um Cardápio */}
+        {/* Card 1: Gerar ou visualizar resumo de notas por Cardápio */}
         <section className="ed-panel-card">
           <p className="ed-field-label" style={{ marginBottom: '0.35rem' }}>
             Cardápios semanais
           </p>
           <h2 className="section-title" style={{ marginBottom: '1rem' }}>
-            Gerar de um Cardápio
+            {somenteResumo ? 'Notas de Retirada Emitidas' : 'Gerar de um Cardápio'}
           </h2>
 
-          <form onSubmit={handleAcaoCardapio} className="row-actions" style={{ alignItems: 'stretch' }}>
-            <div ref={dropdownRef} className="ed-select-wrap">
-              <button
-                type="button"
-                className="ed-select-trigger"
-                aria-haspopup="listbox"
-                aria-expanded={dropdownAberto}
-                onClick={() => setDropdownAberto(prev => !prev)}
-              >
-                <span className={cardapioAtual ? '' : 'ed-select-placeholder'} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {cardapioAtual
-                    ? `Cardápio #${cardapioAtual.id} — Semana ${cardapioAtual.semanaInicio}`
-                    : 'Selecione o cardápio...'}
-                </span>
-                <ChevronDown
-                  size={17}
-                  aria-hidden="true"
-                  style={{
-                    flexShrink: 0,
-                    color: 'var(--ed-muted)',
-                    transform: dropdownAberto ? 'rotate(180deg)' : 'rotate(0deg)',
-                    transition: 'transform 180ms ease-out',
-                  }}
-                />
-              </button>
+          {!somenteResumo && (
+            <form onSubmit={handleAcaoCardapio} className="row-actions" style={{ alignItems: 'stretch' }}>
+              <div ref={dropdownRef} className="ed-select-wrap">
+                <button
+                  type="button"
+                  className="ed-select-trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded={dropdownAberto}
+                  onClick={() => setDropdownAberto(prev => !prev)}
+                >
+                  <span className={cardapioAtual ? '' : 'ed-select-placeholder'} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {cardapioAtual
+                      ? `Cardápio #${cardapioAtual.id} — Semana ${cardapioAtual.semanaInicio}`
+                      : 'Selecione o cardápio...'}
+                  </span>
+                  <ChevronDown
+                    size={17}
+                    aria-hidden="true"
+                    style={{
+                      flexShrink: 0,
+                      color: 'var(--ed-muted)',
+                      transform: dropdownAberto ? 'rotate(180deg)' : 'rotate(0deg)',
+                      transition: 'transform 180ms ease-out',
+                    }}
+                  />
+                </button>
 
-              <AnimatePresence>
-                {dropdownAberto && (
-                  <motion.div
-                    role="listbox"
-                    aria-label="Selecione o cardápio"
-                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                    animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                    transition={{ duration: 0.18, ease: 'easeOut' }}
-                    className="ed-select-menu"
-                  >
-                    {cardapios.length === 0 ? (
-                      <div
-                        style={{
-                          padding: '0.75rem 0.85rem',
-                          fontSize: '0.86rem',
-                          color: 'var(--ed-muted)',
-                        }}
-                      >
-                        Nenhum cardápio cadastrado.
-                      </div>
-                    ) : (
-                      cardapios.map(c => {
-                        const jaTemNota = c.notaRetiradaId != null
-                        const selecionado = String(c.id) === cardapioSelecionado
-                        return (
-                          <button
-                            key={c.id}
-                            type="button"
-                            role="option"
-                            aria-selected={selecionado}
-                            className={`ed-select-option ${selecionado ? 'is-selected' : ''}`}
-                            onClick={() => {
-                              setCardapioSelecionado(String(c.id))
-                              setDropdownAberto(false)
-                            }}
-                          >
-                            <span>
-                              Cardápio #{c.id} — Semana {c.semanaInicio}
-                            </span>
-                            <span
-                              className={`ed-chip ${
-                                !jaTemNota
-                                  ? 'ed-chip-accent'
-                                  : c.statusNotaRetirada === 'RASCUNHO'
-                                    ? 'ed-chip-warning'
-                                    : ''
-                              }`}
+                <AnimatePresence>
+                  {dropdownAberto && (
+                    <motion.div
+                      role="listbox"
+                      aria-label="Selecione o cardápio"
+                      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                      animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                      transition={{ duration: 0.18, ease: 'easeOut' }}
+                      className="ed-select-menu"
+                    >
+                      {cardapios.length === 0 ? (
+                        <div
+                          style={{
+                            padding: '0.75rem 0.85rem',
+                            fontSize: '0.86rem',
+                            color: 'var(--ed-muted)',
+                          }}
+                        >
+                          Nenhum cardápio cadastrado.
+                        </div>
+                      ) : (
+                        cardapios.map(c => {
+                          const jaTemNota = c.notaRetiradaId != null
+                          const selecionado = String(c.id) === cardapioSelecionado
+                          return (
+                            <button
+                              key={c.id}
+                              type="button"
+                              role="option"
+                              aria-selected={selecionado}
+                              className={`ed-select-option ${selecionado ? 'is-selected' : ''}`}
+                              onClick={() => {
+                                setCardapioSelecionado(String(c.id))
+                                setDropdownAberto(false)
+                              }}
                             >
-                              {jaTemNota
-                                ? `Nota #${c.notaRetiradaId} · ${c.statusNotaRetirada}`
-                                : 'Disponível'}
-                            </span>
-                          </button>
-                        )
-                      })
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+                              <span>
+                                Cardápio #{c.id} — Semana {c.semanaInicio}
+                              </span>
+                              <span
+                                className={`ed-chip ${
+                                  !jaTemNota
+                                    ? 'ed-chip-accent'
+                                    : c.statusNotaRetirada === 'RASCUNHO'
+                                      ? 'ed-chip-warning'
+                                      : ''
+                                }`}
+                              >
+                                {jaTemNota
+                                  ? `Nota #${c.notaRetiradaId} · ${c.statusNotaRetirada}`
+                                  : 'Disponível'}
+                              </span>
+                            </button>
+                          )
+                        })
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
-            <button
-              type="submit"
-              className="ed-btn-primary"
-              disabled={loading || !cardapioAtual}
-            >
-              {cardapioAtual?.notaRetiradaId != null ? (
-                <>
-                  <ExternalLink size={16} /> Abrir Nota #{cardapioAtual.notaRetiradaId}
-                </>
-              ) : (
-                'Gerar Nota'
-              )}
-            </button>
-          </form>
-
-          {cardapios.some(c => c.notaRetiradaId != null) && (
-            <div style={{ marginTop: '1rem' }}>
-              <p
-                className="ed-field-label"
-                style={{ marginBottom: '0.5rem', letterSpacing: '0.1em' }}
+              <button
+                type="submit"
+                className="ed-btn-primary"
+                disabled={loading || !cardapioAtual}
               >
-                Cardápios que já possuem nota de retirada
-              </p>
+                {cardapioAtual?.notaRetiradaId != null ? (
+                  <>
+                    <ExternalLink size={16} /> Abrir Nota #{cardapioAtual.notaRetiradaId}
+                  </>
+                ) : (
+                  'Gerar Nota'
+                )}
+              </button>
+            </form>
+          )}
+
+          {cardapios.some(c => c.notaRetiradaId != null) ? (
+            <div style={{ marginTop: somenteResumo ? '0' : '1rem' }}>
+              {!somenteResumo && (
+                <p
+                  className="ed-field-label"
+                  style={{ marginBottom: '0.5rem', letterSpacing: '0.1em' }}
+                >
+                  Cardápios que já possuem nota de retirada
+                </p>
+              )}
               <div className="row-actions" style={{ gap: '0.45rem' }}>
                 {cardapios
                   .filter(c => c.notaRetiradaId != null)
@@ -348,7 +361,11 @@ export default function RetiradasPage() {
                   ))}
               </div>
             </div>
-          )}
+          ) : somenteResumo ? (
+            <p className="text-sm" style={{ color: 'var(--ed-muted)' }}>
+              Nenhuma nota de retirada emitida até o momento.
+            </p>
+          ) : null}
         </section>
 
         {/* Card 2: Consultar Nota por ID */}
@@ -438,7 +455,7 @@ export default function RetiradasPage() {
               </p>
             </div>
 
-            {nota.status === 'RASCUNHO' && (
+            {!somenteResumo && nota.status === 'RASCUNHO' && (
               <button
                 type="button"
                 className="ed-btn-primary"
@@ -457,7 +474,7 @@ export default function RetiradasPage() {
                   <th>Alimento</th>
                   <th>Unidade</th>
                   <th>Quantidade</th>
-                  {nota.status === 'RASCUNHO' && <th>Ajustar</th>}
+                  {!somenteResumo && nota.status === 'RASCUNHO' && <th>Ajustar</th>}
                 </tr>
               </thead>
               <tbody>
@@ -466,7 +483,7 @@ export default function RetiradasPage() {
                     <td><strong>{item.alimento}</strong></td>
                     <td>{item.unidade}</td>
                     <td>
-                      {nota.status === 'RASCUNHO' ? (
+                      {!somenteResumo && nota.status === 'RASCUNHO' ? (
                         <input
                           type="number"
                           step="0.001"
@@ -482,7 +499,7 @@ export default function RetiradasPage() {
                         item.quantidade
                       )}
                     </td>
-                    {nota.status === 'RASCUNHO' && (
+                    {!somenteResumo && nota.status === 'RASCUNHO' && (
                       <td>
                         <button
                           type="button"

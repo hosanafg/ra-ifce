@@ -1,29 +1,44 @@
 import type React from 'react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { LayoutGroup, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion'
 import {
   AlertTriangle,
   ArrowRight,
   CalendarDays,
   ClipboardList,
   Eye,
+  FileInput,
+  FileOutput,
   MoreHorizontal,
   Package,
   Plus,
   UtensilsCrossed,
+  X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import AdminAvaliacoesStats from '../components/AdminAvaliacoesStats'
 import AppLayout from '../components/AppLayout'
+import CalendarioSemanal from '../components/CalendarioSemanal'
+import type { RefeicoesDia } from '../components/CalendarioSemanal'
 import { useAuth } from '../contexts/AuthContext'
 import {
+  cardapioHojeApi,
+  cardapioSemanaApi,
   listarCardapiosApi,
   listarInsumosApi,
   listarPratosApi,
   resumoEstoqueApi,
 } from '../services/api'
-import type { CardapioResponse, EstoqueResumo, InsumoResponse, PratoResponse } from '../types'
+import type {
+  CardapioResponse,
+  EstoqueResumo,
+  InsumoResponse,
+  ItemCardapioResponse,
+  Papel,
+  PratoResponse,
+} from '../types'
+import './PublicMenuPage.css'
 
 type MenuKey = 'estoque' | 'pratos' | 'cardapios'
 
@@ -67,6 +82,96 @@ const ACOES_RAPIDAS: QuickActionCard[] = [
     Icon: ClipboardList,
   },
 ]
+
+interface TimelineStep {
+  id: string
+  etapa: string
+  titulo: string
+  Icon: LucideIcon
+  perfisDestaque: Papel[]
+  to?: string
+  action?: 'modal-cardapio'
+}
+
+const FLUXO_SISTEMA: TimelineStep[] = [
+  {
+    id: 'alimentos-lotes',
+    etapa: 'Etapa 01',
+    titulo: 'Cadastro de alimentos e lotes',
+    Icon: Package,
+    perfisDestaque: ['ADMIN', 'ESTOQUISTA'],
+    to: '/estoque?tab=resumo',
+  },
+  {
+    id: 'nota-entrada',
+    etapa: 'Etapa 02',
+    titulo: 'Emissão de nota de entrada',
+    Icon: FileInput,
+    perfisDestaque: ['ADMIN', 'ESTOQUISTA'],
+    to: '/estoque?tab=entrada',
+  },
+  {
+    id: 'cadastro-pratos',
+    etapa: 'Etapa 03',
+    titulo: 'Cadastro de pratos',
+    Icon: UtensilsCrossed,
+    perfisDestaque: ['ADMIN', 'NUTRICIONISTA'],
+  },
+  {
+    id: 'cardapio-semanal',
+    etapa: 'Etapa 04',
+    titulo: 'Cadastro de cardápio semanal',
+    Icon: CalendarDays,
+    perfisDestaque: ['ADMIN', 'NUTRICIONISTA'],
+  },
+  {
+    id: 'nota-saida',
+    etapa: 'Etapa 05',
+    titulo: 'Emissão de nota de saída',
+    Icon: FileOutput,
+    perfisDestaque: ['ADMIN', 'NUTRICIONISTA'],
+  },
+  {
+    id: 'visualizacao-cardapio',
+    etapa: 'Etapa 06',
+    titulo: 'Visualização rápida do cardápio',
+    Icon: Eye,
+    perfisDestaque: ['ADMIN', 'ESTOQUISTA', 'NUTRICIONISTA'],
+    action: 'modal-cardapio',
+  },
+]
+
+function normalizeIsoDate(raw: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw
+  const brMatch = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw)
+  if (brMatch) return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`
+  return raw.slice(0, 10)
+}
+
+function agruparCardapioPorData(itens: ItemCardapioResponse[]) {
+  const itensPorData: Record<string, ItemCardapioResponse[]> = {}
+  const tiposPorData = new Map<string, Set<string>>()
+
+  for (const item of itens) {
+    if (!item.dia) continue
+    const dataIso = normalizeIsoDate(item.dia)
+    if (!itensPorData[dataIso]) itensPorData[dataIso] = []
+    itensPorData[dataIso].push(item)
+
+    const tipo = item.categoria?.trim() || 'Refeição'
+    if (!tiposPorData.has(dataIso)) tiposPorData.set(dataIso, new Set())
+    tiposPorData.get(dataIso)!.add(tipo)
+  }
+
+  const refeicoesPorData: RefeicoesDia[] = Array.from(tiposPorData.entries()).map(
+    ([data, tipos]) => ({
+      data,
+      tiposRefeicao: Array.from(tipos),
+    })
+  )
+
+  return { itensPorData, refeicoesPorData }
+}
 
 function useIsDesktop() {
   const [isDesktop, setIsDesktop] = useState(() =>
@@ -140,6 +245,43 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null)
   const [activeActionId, setActiveActionId] = useState<string | null>(null)
+  const [modalCardapioAberto, setModalCardapioAberto] = useState(false)
+  const [itensSemana, setItensSemana] = useState<ItemCardapioResponse[]>([])
+  const [loadingSemana, setLoadingSemana] = useState(false)
+
+  const handleWeekRangeChange = useCallback((de: string, ate: string) => {
+    setLoadingSemana(true)
+    cardapioSemanaApi(de, ate)
+      .then(setItensSemana)
+      .catch(() =>
+        cardapioHojeApi()
+          .then(setItensSemana)
+          .catch(() => setItensSemana([]))
+      )
+      .finally(() => setLoadingSemana(false))
+  }, [])
+
+  const { itensPorData, refeicoesPorData } = useMemo(
+    () => agruparCardapioPorData(itensSemana),
+    [itensSemana]
+  )
+
+  useEffect(() => {
+    if (!modalCardapioAberto) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setModalCardapioAberto(false)
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [modalCardapioAberto])
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -340,6 +482,85 @@ export default function DashboardPage() {
             )}
           </div>
 
+          <section aria-labelledby="fluxo-sistema-titulo" className="mb-10">
+            <h2 id="fluxo-sistema-titulo" className="section-title">
+              Fluxo do Sistema
+            </h2>
+
+            <div className="ed-timeline-scroll">
+              <ol className="ed-timeline-diagram list-none p-0 m-0">
+                {FLUXO_SISTEMA.map((step, index) => {
+                  const Icon = step.Icon
+                  const podeDestacar = Boolean(user && step.perfisDestaque.includes(user.papel))
+                  const isTopBanner = index % 2 === 0
+                  const isClickable = podeDestacar && Boolean(step.to || step.action)
+                  const bannerClass = `ed-timeline-banner ${
+                    isTopBanner ? 'ed-timeline-banner-down' : 'ed-timeline-banner-up'
+                  }${isClickable ? ' ed-timeline-banner-btn' : ''}`
+
+                  function handleStepClick() {
+                    if (!isClickable) return
+                    if (step.to) {
+                      navigate(step.to)
+                    } else if (step.action === 'modal-cardapio') {
+                      setModalCardapioAberto(true)
+                    }
+                  }
+
+                  const banner = isClickable ? (
+                    <button
+                      type="button"
+                      className={bannerClass}
+                      onClick={handleStepClick}
+                      aria-label={step.titulo}
+                      title={step.titulo}
+                    >
+                      <Icon size={28} strokeWidth={1.7} aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <div className={bannerClass} aria-hidden="true">
+                      <Icon size={28} strokeWidth={1.7} />
+                    </div>
+                  )
+
+                  const textBlock = (
+                    <div className="ed-timeline-text">
+                      <span className="ed-timeline-etapa">{step.etapa}</span>
+                      <p className="ed-timeline-label">{step.titulo}</p>
+                    </div>
+                  )
+
+                  return (
+                    <li
+                      key={step.id}
+                      className={`ed-timeline-col ${
+                        podeDestacar ? 'is-highlightable' : 'is-restricted'
+                      }`}
+                      title={
+                        podeDestacar
+                          ? undefined
+                          : 'Etapa fora das permissões do seu perfil'
+                      }
+                      aria-disabled={!podeDestacar}
+                    >
+                      <div className="ed-timeline-slot-top">
+                        {isTopBanner ? banner : textBlock}
+                      </div>
+
+                      <span className="ed-timeline-node" aria-hidden="true">
+                        {index + 1}
+                      </span>
+
+                      <div className="ed-timeline-slot-bottom">
+                        {isTopBanner ? textBlock : banner}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ol>
+            </div>
+          </section>
+
           {isEstoquista && (
             <section aria-labelledby="acoes-rapidas-titulo" className="mb-10">
               <h2 id="acoes-rapidas-titulo" className="section-title">
@@ -448,6 +669,7 @@ export default function DashboardPage() {
                       <th>Quantidade</th>
                       <th>Validade</th>
                       <th>Situação</th>
+                      <th style={{ width: '90px' }}>Visualizar</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -458,15 +680,32 @@ export default function DashboardPage() {
                           <td>
                             <strong>{lote.alimento}</strong>
                           </td>
-                          <td>{lote.lote}</td>
+                          <td>
+                            <span className="ed-chip">{lote.lote}</span>
+                          </td>
                           <td>
                             {lote.quantidade} {lote.unidade}
                           </td>
                           <td>{lote.validade}</td>
                           <td>
-                            <span className={`badge ${isVencido ? 'badge-error' : 'badge-warning'}`}>
+                            <span className={`ed-chip ${isVencido ? 'ed-chip-danger' : 'ed-chip-warning'}`}>
                               {isVencido ? 'Vencido' : 'Vence em breve'}
                             </span>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="ed-icon-btn"
+                              onClick={() =>
+                                navigate(
+                                  `/estoque?tab=insumos&lote=${encodeURIComponent(lote.lote)}&alimento=${encodeURIComponent(lote.alimento)}`
+                                )
+                              }
+                              aria-label={`Visualizar ${lote.alimento} no lote ${lote.lote}`}
+                              title={`Visualizar ${lote.alimento} (Lote ${lote.lote})`}
+                            >
+                              <Eye size={16} strokeWidth={1.8} />
+                            </button>
                           </td>
                         </tr>
                       )
@@ -480,6 +719,49 @@ export default function DashboardPage() {
           {user?.papel === 'ADMIN' && <AdminAvaliacoesStats />}
         </>
       )}
+
+      <AnimatePresence>
+        {modalCardapioAberto && (
+          <motion.div
+            key="modal-cardapio-semana-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="ed-modal-backdrop"
+            onClick={e => {
+              if (e.target === e.currentTarget) setModalCardapioAberto(false)
+            }}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Cardápio da Semana"
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className="ed-modal-cardapio-panel public-editorial"
+            >
+              <button
+                type="button"
+                className="ed-modal-cardapio-close"
+                onClick={() => setModalCardapioAberto(false)}
+                aria-label="Fechar cardápio da semana"
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+
+              <CalendarioSemanal
+                refeicoesPorData={refeicoesPorData}
+                itensPorData={itensPorData}
+                loading={loadingSemana}
+                onWeekRangeChange={handleWeekRangeChange}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </AppLayout>
   )
 }

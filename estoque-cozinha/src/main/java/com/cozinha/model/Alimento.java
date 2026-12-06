@@ -12,4 +12,6 @@ public class Alimento {
     private String nome;
     @Column(nullable = false)
     private String unidade = "kg";
+    @Column(length = 40)
+    private String categoria;
 }

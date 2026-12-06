@@ -50,12 +50,14 @@ export interface AlterarUsuarioRequest {
 export interface AlimentoRequest {
   nome: string
   unidade?: string
+  categoria?: string | null
 }
 
 export interface AlimentoResponse {
   id: number
   nome: string
   unidade: string
+  categoria?: string | null
 }
 
 export interface ItemEntradaRequest {

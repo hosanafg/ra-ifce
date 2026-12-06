@@ -47,6 +47,7 @@ public class EstoqueService {
                     + "em fichas técnicas ou em notas de retirada.");
         a.setNome(nome);
         a.setUnidade(unidade);
+        a.setCategoria(r.categoria() == null || r.categoria().isBlank() ? null : r.categoria().trim());
         return Mapeador.alimento(a);
     }
 
@@ -73,6 +74,7 @@ public class EstoqueService {
         Alimento a = new Alimento();
         a.setNome(nome);
         a.setUnidade(r.unidade() == null || r.unidade().isBlank() ? "kg" : r.unidade().trim());
+        a.setCategoria(r.categoria() == null || r.categoria().isBlank() ? null : r.categoria().trim());
         return alimentos.save(a);
     }
 

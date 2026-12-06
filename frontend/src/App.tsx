@@ -75,7 +75,7 @@ export default function App() {
             <Route
               path="/retiradas"
               element={
-                <ProtectedRoute roles={['ADMIN', 'ESTOQUISTA']}>
+                <ProtectedRoute>
                   <RetiradasPage />
                 </ProtectedRoute>
               }
