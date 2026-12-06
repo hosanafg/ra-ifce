@@ -1382,6 +1382,73 @@
   color: var(--error);
 }
 
+/* ── Gráfico de Linhas Editorial (Estatísticas de Avaliações) ── */
+.ed-chart-canvas {
+  border: 0;
+  box-shadow: none;
+  border-radius: 14px;
+  background-color: #FAF8F2;
+  background-image:
+    linear-gradient(to right, #FFFFFF 0.1mm, transparent 0.1mm),
+    linear-gradient(to bottom, #FFFFFF 0.1mm, transparent 0.1mm);
+  background-size: 22px 22px;
+  padding: 1.25rem 1.25rem 1rem;
+  color: var(--ed-ink);
+}
+
+[data-theme="dark"] .ed-chart-canvas {
+  background-color: #122217;
+  background-image:
+    linear-gradient(to right, rgba(244, 242, 234, 0.09) 0.1mm, transparent 0.1mm),
+    linear-gradient(to bottom, rgba(244, 242, 234, 0.09) 0.1mm, transparent 0.1mm);
+}
+
+.ed-chart-day-card {
+  border: 0;
+  box-shadow: none;
+  border-radius: 14px;
+  padding: 0.75rem 0.85rem;
+  background-color: var(--ed-card);
+  color: var(--ed-ink);
+  cursor: default;
+  transition: background-color 180ms ease-out, transform 180ms ease-out;
+}
+
+.ed-chart-day-card.is-active,
+.ed-chart-day-card:hover {
+  background-color: var(--ed-card-accent);
+  transform: translateY(-2px);
+}
+
+.ed-chart-day-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 10px;
+  background-color: var(--ed-chip-bg);
+  color: var(--ed-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 180ms ease-out, color 180ms ease-out, transform 180ms ease-out;
+}
+
+.ed-chart-day-card.is-active .ed-chart-day-icon,
+.ed-chart-day-card:hover .ed-chart-day-icon {
+  background-color: #C1D032;
+  color: #0E1B12;
+  transform: scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-chart-day-card.is-active,
+  .ed-chart-day-card:hover,
+  .ed-chart-day-card.is-active .ed-chart-day-icon,
+  .ed-chart-day-card:hover .ed-chart-day-icon {
+    transform: none;
+  }
+}
+
 .ed-timeline-banner-down {
   clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%);
   padding-bottom: 0.65rem;

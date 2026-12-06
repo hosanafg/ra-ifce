@@ -232,6 +232,13 @@ export interface MediaDiaria {
   total: number
 }
 
+export interface MediaDiariaRefeicao {
+  data: string
+  tipoRefeicao: string
+  media: number
+  total: number
+}
+
 export interface EstatisticasAvaliacoesResponse {
   mediaGeral: number
   totalAvaliacoes: number
@@ -239,6 +246,7 @@ export interface EstatisticasAvaliacoesResponse {
   piorPrato: EstatisticaPrato | null
   distribuicaoGeral: Record<string, number>
   serieDiaria: MediaDiaria[]
+  serieDiariaPorRefeicao?: MediaDiariaRefeicao[]
   pratos: EstatisticaPrato[]
   tiposDisponiveis: string[]
 }

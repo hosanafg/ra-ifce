@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   AlertCircle,
   ArrowRight,
@@ -40,8 +41,8 @@ export default function CardapiosPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const shouldReduceMotion = useReducedMotion() ?? false
   const isNutri = user?.papel === 'NUTRICIONISTA' || user?.papel === 'ADMIN'
-  const isEstoquista = user?.papel === 'ESTOQUISTA' || user?.papel === 'ADMIN'
 
   const [cardapios, setCardapios] = useState<CardapioResponse[]>([])
   const [loading, setLoading] = useState(true)
@@ -84,6 +85,24 @@ export default function CardapiosPage() {
   useEffect(() => {
     carregar()
   }, [])
+
+  useEffect(() => {
+    if (!modalSemana && !avaliacoes) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setModalSemana(false)
+        setAvaliacoes(null)
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [modalSemana, avaliacoes])
 
   useEffect(() => {
     const state = location.state as { toast?: string } | null
@@ -158,6 +177,10 @@ export default function CardapiosPage() {
     <AppLayout>
       <div className="page-header">
         <div>
+          <p className="ed-panel-kicker">
+            <span aria-hidden="true" className="ed-panel-kicker-line" />
+            Planejamento semanal
+          </p>
           <h1 className="page-title">Cardápios Semanais</h1>
           <p className="page-subtitle">
             Planejamento semanal validado contra o estoque atual, status de retirada e avaliações
@@ -166,7 +189,7 @@ export default function CardapiosPage() {
         {isNutri && (
           <button
             type="button"
-            className="btn btn-primary"
+            className="ed-btn-primary"
             onClick={() => setModalSemana(true)}
           >
             <Plus size={17} /> Novo Cardápio
@@ -182,77 +205,91 @@ export default function CardapiosPage() {
       )}
 
       {loading ? (
-        <div className="card empty-state">Carregando cardápios...</div>
+        <div className="ed-panel-card empty-state">Carregando cardápios...</div>
       ) : cardapios.length === 0 ? (
-        <div className="card empty-state">Nenhum cardápio cadastrado ainda.</div>
+        <div className="ed-panel-card empty-state">Nenhum cardápio cadastrado ainda.</div>
       ) : (
-        <div className="form-stack">
+        <div className="flex flex-col gap-3">
           {cardapios.map(c => {
             const temNota = c.notaRetiradaId != null
             const notaConfirmada = c.statusNotaRetirada === 'RETIRADA'
             return (
-              <div key={c.id} className="card">
-                <div className="row-actions" style={{ justifyContent: 'space-between', marginBottom: '1rem' }}>
+              <article key={c.id} className="ed-panel-card">
+                <div className="row-actions" style={{ justifyContent: 'space-between', marginBottom: '1rem', gap: '1rem' }}>
                   <div>
-                    <h2
-                      style={{
-                        fontSize: 'var(--font-size-xl)',
-                        fontWeight: 700,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.5rem',
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <CalendarDays size={19} color="var(--accent)" />
-                      Cardápio #{c.id} — Semana de {formatDateBr(c.semanaInicio)}
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <span
+                        className="w-9 h-9 rounded-[10px] inline-flex items-center justify-center shrink-0"
+                        style={{ backgroundColor: 'var(--ed-chip-bg)', color: 'var(--ed-ink)' }}
+                      >
+                        <CalendarDays size={17} strokeWidth={1.8} aria-hidden="true" />
+                      </span>
+                      <h2
+                        style={{
+                          fontFamily: 'var(--font-display)',
+                          fontSize: '1.35rem',
+                          fontWeight: 600,
+                          letterSpacing: '-0.02em',
+                          color: 'var(--ed-ink)',
+                        }}
+                      >
+                        Cardápio #{c.id} — Semana de {formatDateBr(c.semanaInicio)}
+                      </h2>
                       {temNota ? (
-                        <span className={`badge ${notaConfirmada ? '' : 'badge-warning'}`}>
+                        <span className={`ed-chip ${notaConfirmada ? 'ed-chip-accent' : 'ed-chip-warning'}`}>
                           <ClipboardCheck size={12} />
                           Nota #{c.notaRetiradaId} · {notaConfirmada ? 'Retirada confirmada' : 'Rascunho'}
                         </span>
                       ) : (
-                        <span className="badge badge-muted">Sem nota de retirada</span>
+                        <span className="ed-chip">Sem nota de retirada</span>
                       )}
-                    </h2>
-                    <p className="page-subtitle">
+                    </div>
+                    <p className="page-subtitle" style={{ marginTop: '0.35rem' }}>
                       Criado por: {c.criadoPor || '—'} · {formatDateBr(c.semanaInicio)} até{' '}
                       {formatDateBr(addDaysIso(c.semanaInicio, 6))}
                     </p>
                   </div>
 
-                  <div className="row-actions">
+                  <div className="row-actions" style={{ gap: '0.45rem' }}>
                     {isNutri && (
                       <button
                         type="button"
-                        className="btn btn-outline btn-sm"
+                        className="ed-action-btn"
+                        style={{ height: '38px', padding: '0 0.9rem' }}
                         onClick={() => handleVerAvaliacoes(c.id)}
                       >
                         <Star size={15} /> Avaliações
                       </button>
                     )}
-                    {isEstoquista &&
-                      (temNota ? (
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() => navigate(`/retiradas?id=${c.notaRetiradaId}`)}
-                        >
-                          <ClipboardCheck size={15} /> Ver Nota #{c.notaRetiradaId}
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          onClick={() => handleGerarRetirada(c.id)}
-                        >
-                          <ClipboardList size={15} /> Gerar Nota de Retirada
-                        </button>
-                      ))}
+                    {temNota ? (
+                      <button
+                        type="button"
+                        className="ed-action-btn"
+                        style={{ height: '38px', padding: '0 0.9rem' }}
+                        onClick={() =>
+                          navigate(
+                            isNutri
+                              ? `/retiradas?id=${c.notaRetiradaId}`
+                              : `/retiradas?modo=resumo&id=${c.notaRetiradaId}`
+                          )
+                        }
+                      >
+                        <ClipboardCheck size={15} /> Ver Nota #{c.notaRetiradaId}
+                      </button>
+                    ) : isNutri ? (
+                      <button
+                        type="button"
+                        className="ed-btn-primary"
+                        style={{ height: '38px', padding: '0 1rem', fontSize: '0.85rem' }}
+                        onClick={() => handleGerarRetirada(c.id)}
+                      >
+                        <ClipboardList size={15} /> Gerar Nota de Retirada
+                      </button>
+                    ) : null}
                   </div>
                 </div>
 
-                <div className="table-wrap">
+                <div className="table-wrap" style={{ backgroundColor: 'var(--ed-surface)' }}>
                   <table className="data-table">
                     <thead>
                       <tr>
@@ -266,10 +303,10 @@ export default function CardapiosPage() {
                         <tr key={item.id}>
                           <td>{formatDateBr(item.dia)}</td>
                           <td>
-                            <div className="row-actions" style={{ gap: '0.4rem' }}>
+                            <div className="row-actions" style={{ gap: '0.45rem' }}>
                               <strong>{item.prato}</strong>
                               {item.categoria && (
-                                <span className="badge">
+                                <span className="ed-chip ed-chip-accent">
                                   <Tag size={11} /> {item.categoria}
                                 </span>
                               )}
@@ -281,190 +318,252 @@ export default function CardapiosPage() {
                     </tbody>
                   </table>
                 </div>
-              </div>
+              </article>
             )
           })}
         </div>
       )}
 
-      {modalSemana && (
-        <div className="modal-backdrop" onClick={() => setModalSemana(false)}>
-          <div className="modal-card" style={{ maxWidth: '460px' }} onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3 className="modal-title">Escolher Início da Semana</h3>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setModalSemana(false)}>
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleAvancarNovaSemana} className="form-stack">
-              <p className="page-subtitle">
-                Selecione o primeiro dia da semana. Na próxima tela serão abertos <strong>7 espaços de dias</strong> para você montar o cardápio.
-              </p>
-
-              <div className="field">
-                <label className="field-label" htmlFor="inicio-semana-modal">Data de início da semana</label>
-                <input
-                  id="inicio-semana-modal"
-                  type="date"
-                  className="field-input"
-                  value={semanaInicio}
-                  onChange={e => setSemanaInicio(e.target.value)}
-                  required
-                />
-                {semanaInicio && (
-                  <span className="field-hint">
-                    Período de 7 dias: <strong>{formatDateBr(semanaInicio)}</strong> até{' '}
-                    <strong>{formatDateBr(addDaysIso(semanaInicio, 6))}</strong>
-                  </span>
-                )}
-              </div>
-
-              <div className="row-actions" style={{ justifyContent: 'flex-end', marginTop: '0.5rem' }}>
-                <button type="button" className="btn btn-ghost" onClick={() => setModalSemana(false)}>
-                  Cancelar
+      <AnimatePresence>
+        {modalSemana && (
+          <motion.div
+            key="modal-semana-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="ed-modal-backdrop"
+            onClick={e => {
+              if (e.target === e.currentTarget) setModalSemana(false)
+            }}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="modal-semana-titulo"
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className="ed-modal-panel"
+              style={{ maxWidth: '460px' }}
+            >
+              <div className="ed-modal-header">
+                <div>
+                  <p className="ed-modal-kicker">Novo cardápio</p>
+                  <h3 id="modal-semana-titulo" className="ed-modal-title">
+                    Escolher Início da Semana
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  className="ed-modal-close"
+                  onClick={() => setModalSemana(false)}
+                  aria-label="Fechar modal"
+                >
+                  <X size={20} aria-hidden="true" />
                 </button>
-                <button type="submit" className="btn btn-primary">
-                  Montar os 7 dias <ArrowRight size={16} />
+              </div>
+
+              <form onSubmit={handleAvancarNovaSemana} className="form-stack">
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--ed-muted)' }}>
+                  Selecione o primeiro dia da semana. Na próxima tela serão abertos{' '}
+                  <strong style={{ color: 'var(--ed-ink)' }}>7 espaços de dias</strong> para você montar o cardápio.
+                </p>
+
+                <div className="ed-field">
+                  <label className="ed-field-label" htmlFor="inicio-semana-modal">
+                    Data de início da semana
+                  </label>
+                  <input
+                    id="inicio-semana-modal"
+                    type="date"
+                    className="ed-field-input"
+                    value={semanaInicio}
+                    onChange={e => setSemanaInicio(e.target.value)}
+                    required
+                  />
+                  {semanaInicio && (
+                    <span className="ed-field-hint">
+                      Período de 7 dias: <strong>{formatDateBr(semanaInicio)}</strong> até{' '}
+                      <strong>{formatDateBr(addDaysIso(semanaInicio, 6))}</strong>
+                    </span>
+                  )}
+                </div>
+
+                <div className="ed-modal-footer">
+                  <button
+                    type="button"
+                    className="ed-btn-ghost"
+                    onClick={() => setModalSemana(false)}
+                  >
+                    Cancelar
+                  </button>
+                  <button type="submit" className="ed-btn-primary">
+                    Montar os 7 dias <ArrowRight size={16} />
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {avaliacoes && (
+          <motion.div
+            key="modal-avaliacoes-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="ed-modal-backdrop"
+            onClick={e => {
+              if (e.target === e.currentTarget) setAvaliacoes(null)
+            }}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="modal-avaliacoes-cardapio-titulo"
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className="ed-modal-panel"
+              style={{ maxWidth: '680px' }}
+            >
+              <div className="ed-modal-header">
+                <div>
+                  <p className="ed-modal-kicker">Retorno do público</p>
+                  <h3 id="modal-avaliacoes-cardapio-titulo" className="ed-modal-title">
+                    Avaliações — Cardápio #{avaliacoes.cardapioId}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  className="ed-modal-close"
+                  onClick={() => setAvaliacoes(null)}
+                  aria-label="Fechar modal"
+                >
+                  <X size={20} aria-hidden="true" />
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
 
-      {avaliacoes && (
-        <div className="modal-backdrop" onClick={() => setAvaliacoes(null)}>
-          <div className="modal-card" style={{ maxWidth: '680px' }} onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3 className="modal-title">Avaliações — Cardápio #{avaliacoes.cardapioId}</h3>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAvaliacoes(null)}>
-                <X size={18} />
-              </button>
-            </div>
+              {erroAvaliacoes && (
+                <div className="alert alert-error" style={{ marginBottom: '1rem' }}>
+                  <AlertCircle size={17} className="alert-icon" />
+                  <span>{erroAvaliacoes}</span>
+                </div>
+              )}
 
-            {erroAvaliacoes && (
-              <div className="alert alert-error" style={{ marginBottom: '1rem' }}>
-                <AlertCircle size={17} className="alert-icon" />
-                <span>{erroAvaliacoes}</span>
-              </div>
-            )}
-
-            {carregandoAvaliacoes ? (
-              <div className="empty-state">Carregando avaliações...</div>
-            ) : avaliacoes.lista.length === 0 ? (
-              <div className="empty-state">Nenhum prato encontrado neste cardápio.</div>
-            ) : (
-              <div className="table-wrap">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Dia</th>
-                      <th>Prato</th>
-                      <th>Média</th>
-                      <th>Avaliações</th>
-                      <th>Detalhes</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {avaliacoes.lista.map(av => {
-                      const expandido = itemExpandidoId === av.itemCardapioId
-                      const detalhes = detalhesPorItem[av.itemCardapioId]
-                      const temNotas = av.totalAvaliacoes > 0 && av.media != null
-                      return (
-                        <React.Fragment key={av.itemCardapioId}>
-                          <tr>
-                            <td>{formatDateBr(av.dia)}</td>
-                            <td><strong>{av.prato}</strong></td>
-                            <td>
-                              {temNotas ? (
-                                <span className="badge">
-                                  <Star size={12} fill="currentColor" /> {Number(av.media).toFixed(1)}
-                                </span>
-                              ) : (
-                                <span className="badge badge-muted">Sem notas</span>
-                              )}
-                            </td>
-                            <td>{av.totalAvaliacoes}</td>
-                            <td>
-                              <button
-                                type="button"
-                                className="btn btn-outline btn-sm"
-                                disabled={av.totalAvaliacoes === 0}
-                                onClick={() => handleToggleDetalhesItem(av.itemCardapioId)}
-                              >
-                                {expandido ? (
-                                  <>
-                                    Ocultar <ChevronUp size={14} />
-                                  </>
-                                ) : (
-                                  <>
-                                    Ver notas <ChevronDown size={14} />
-                                  </>
-                                )}
-                              </button>
-                            </td>
-                          </tr>
-
-                          {expandido && (
+              {carregandoAvaliacoes ? (
+                <div className="empty-state">Carregando avaliações...</div>
+              ) : avaliacoes.lista.length === 0 ? (
+                <div className="empty-state">Nenhum prato encontrado neste cardápio.</div>
+              ) : (
+                <div className="table-wrap" style={{ backgroundColor: 'var(--ed-card)' }}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Dia</th>
+                        <th>Prato</th>
+                        <th>Média</th>
+                        <th>Avaliações</th>
+                        <th>Detalhes</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {avaliacoes.lista.map(av => {
+                        const expandido = itemExpandidoId === av.itemCardapioId
+                        const detalhes = detalhesPorItem[av.itemCardapioId]
+                        const temNotas = av.totalAvaliacoes > 0 && av.media != null
+                        return (
+                          <React.Fragment key={av.itemCardapioId}>
                             <tr>
-                              <td colSpan={5} style={{ background: 'var(--bg-surface-alt)' }}>
-                                {carregandoDetalheId === av.itemCardapioId ? (
-                                  <div style={{ padding: '0.5rem', color: 'var(--text-muted)' }}>
-                                    Carregando notas individuais...
-                                  </div>
-                                ) : !detalhes || detalhes.length === 0 ? (
-                                  <div style={{ padding: '0.5rem', color: 'var(--text-muted)' }}>
-                                    Nenhuma avaliação registrada para este prato.
-                                  </div>
+                              <td>{formatDateBr(av.dia)}</td>
+                              <td><strong>{av.prato}</strong></td>
+                              <td>
+                                {temNotas ? (
+                                  <span className="ed-chip ed-chip-accent">
+                                    <Star size={12} fill="currentColor" /> {Number(av.media).toFixed(1)}
+                                  </span>
                                 ) : (
-                                  <div className="form-stack" style={{ gap: '0.45rem', padding: '0.35rem 0' }}>
-                                    {detalhes.map(d => (
-                                      <div
-                                        key={d.id}
-                                        className="row-actions"
-                                        style={{
-                                          justifyContent: 'space-between',
-                                          padding: '0.45rem 0.7rem',
-                                          borderRadius: 'var(--radius-sm)',
-                                          background: 'var(--bg-surface)',
-                                          border: '1px solid var(--border-default)',
-                                        }}
-                                      >
-                                        <div>
-                                          <strong>{d.nomeAvaliador}</strong>
-                                          <span
-                                            style={{
-                                              marginLeft: '0.6rem',
-                                              fontSize: '0.78rem',
-                                              color: 'var(--text-muted)',
-                                            }}
-                                          >
-                                            {d.criadaEm
-                                              ? new Date(d.criadaEm).toLocaleString('pt-BR')
-                                              : ''}
-                                          </span>
-                                        </div>
-                                        <span className="badge">
-                                          <Star size={12} fill="currentColor" /> {d.nota}/5
-                                        </span>
-                                      </div>
-                                    ))}
-                                  </div>
+                                  <span className="ed-chip">Sem notas</span>
                                 )}
                               </td>
+                              <td>{av.totalAvaliacoes}</td>
+                              <td>
+                                <button
+                                  type="button"
+                                  className="ed-action-btn"
+                                  style={{ height: '34px', padding: '0 0.75rem', fontSize: '0.8rem' }}
+                                  disabled={av.totalAvaliacoes === 0}
+                                  onClick={() => handleToggleDetalhesItem(av.itemCardapioId)}
+                                >
+                                  {expandido ? (
+                                    <>
+                                      Ocultar <ChevronUp size={14} />
+                                    </>
+                                  ) : (
+                                    <>
+                                      Ver notas <ChevronDown size={14} />
+                                    </>
+                                  )}
+                                </button>
+                              </td>
                             </tr>
-                          )}
-                        </React.Fragment>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+
+                            {expandido && (
+                              <tr>
+                                <td colSpan={5} style={{ background: 'var(--ed-surface)' }}>
+                                  {carregandoDetalheId === av.itemCardapioId ? (
+                                    <div style={{ padding: '0.5rem', color: 'var(--ed-muted)' }}>
+                                      Carregando notas individuais...
+                                    </div>
+                                  ) : !detalhes || detalhes.length === 0 ? (
+                                    <div style={{ padding: '0.5rem', color: 'var(--ed-muted)' }}>
+                                      Nenhuma avaliação registrada para este prato.
+                                    </div>
+                                  ) : (
+                                    <div className="form-stack" style={{ gap: '0.45rem', padding: '0.35rem 0' }}>
+                                      {detalhes.map(d => (
+                                        <div key={d.id} className="ed-group-row">
+                                          <div>
+                                            <strong>{d.nomeAvaliador}</strong>
+                                            <span
+                                              style={{
+                                                marginLeft: '0.6rem',
+                                                fontSize: '0.78rem',
+                                                color: 'var(--ed-muted)',
+                                              }}
+                                            >
+                                              {d.criadaEm
+                                                ? new Date(d.criadaEm).toLocaleString('pt-BR')
+                                                : ''}
+                                            </span>
+                                          </div>
+                                          <span className="ed-chip ed-chip-accent">
+                                            <Star size={12} fill="currentColor" /> {d.nota}/5
+                                          </span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+                                </td>
+                              </tr>
+                            )}
+                          </React.Fragment>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {toast && (
         <div className="toast">

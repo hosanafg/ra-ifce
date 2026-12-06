@@ -90,7 +90,7 @@ public class AvaliacaoPratoService {
         Map<Integer, Long> distGeral = novaDistribuicaoVazia();
         if (lista.isEmpty()) {
             return new EstatisticasAvaliacoesResponse(
-                    0.0, 0L, null, null, distGeral, List.of(), List.of(), tiposDisponiveis);
+                    0.0, 0L, null, null, distGeral, List.of(), List.of(), List.of(), tiposDisponiveis);
         }
 
         long somaGeral = 0L;
@@ -147,7 +147,7 @@ public class AvaliacaoPratoService {
                         .thenComparing(Comparator.comparingLong(EstatisticaPrato::total).reversed()))
                 .orElse(null);
 
-        // Série diária de médias
+        // Série diária de médias (geral)
         Map<LocalDate, List<AvaliacaoPrato>> porDia = new TreeMap<>();
         for (AvaliacaoPrato a : lista) {
             porDia.computeIfAbsent(a.getDataRefeicao(), k -> new ArrayList<>()).add(a);
@@ -159,6 +159,33 @@ public class AvaliacaoPratoService {
                 })
                 .toList();
 
+        // Série diária por refeição: média aritmética simples dos itens (pratos) que compõem a refeição no dia
+        List<MediaDiariaRefeicao> serieDiariaPorRefeicao = new ArrayList<>();
+        for (Map.Entry<LocalDate, List<AvaliacaoPrato>> diaEntry : porDia.entrySet()) {
+            LocalDate data = diaEntry.getKey();
+            Map<String, List<AvaliacaoPrato>> porRefeicao = new TreeMap<>();
+            for (AvaliacaoPrato a : diaEntry.getValue()) {
+                String refeicao = (a.getTipoRefeicao() != null && !a.getTipoRefeicao().isBlank())
+                        ? a.getTipoRefeicao().trim()
+                        : "Refeição";
+                porRefeicao.computeIfAbsent(refeicao, k -> new ArrayList<>()).add(a);
+            }
+            for (Map.Entry<String, List<AvaliacaoPrato>> refEntry : porRefeicao.entrySet()) {
+                Map<Long, List<AvaliacaoPrato>> porPratoNaRefeicao = refEntry.getValue().stream()
+                        .collect(Collectors.groupingBy(a -> a.getPrato().getId()));
+                double mediaAritmeticaItens = porPratoNaRefeicao.values().stream()
+                        .mapToDouble(avals -> avals.stream().mapToInt(AvaliacaoPrato::getNota).average().orElse(0.0))
+                        .average()
+                        .orElse(0.0);
+                serieDiariaPorRefeicao.add(new MediaDiariaRefeicao(
+                        data,
+                        refEntry.getKey(),
+                        arredondar(mediaAritmeticaItens),
+                        refEntry.getValue().size()
+                ));
+            }
+        }
+
         return new EstatisticasAvaliacoesResponse(
                 mediaGeral,
                 lista.size(),
@@ -166,6 +193,7 @@ public class AvaliacaoPratoService {
                 piorPrato,
                 distGeral,
                 serieDiaria,
+                serieDiariaPorRefeicao,
                 statsPratos,
                 tiposDisponiveis
         );

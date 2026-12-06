@@ -116,6 +116,7 @@ const FLUXO_SISTEMA: TimelineStep[] = [
     titulo: 'Cadastro de pratos',
     Icon: UtensilsCrossed,
     perfisDestaque: ['ADMIN', 'NUTRICIONISTA'],
+    to: '/pratos',
   },
   {
     id: 'cardapio-semanal',
@@ -123,13 +124,15 @@ const FLUXO_SISTEMA: TimelineStep[] = [
     titulo: 'Cadastro de cardápio semanal',
     Icon: CalendarDays,
     perfisDestaque: ['ADMIN', 'NUTRICIONISTA'],
+    to: '/cardapios',
   },
   {
     id: 'nota-saida',
     etapa: 'Etapa 05',
-    titulo: 'Emissão de nota de saída',
+    titulo: 'Notas',
     Icon: FileOutput,
     perfisDestaque: ['ADMIN', 'NUTRICIONISTA'],
+    to: '/retiradas',
   },
   {
     id: 'visualizacao-cardapio',

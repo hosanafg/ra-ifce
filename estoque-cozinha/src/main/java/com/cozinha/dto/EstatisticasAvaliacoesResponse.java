@@ -10,5 +10,6 @@ public record EstatisticasAvaliacoesResponse(
         EstatisticaPrato piorPrato,
         Map<Integer, Long> distribuicaoGeral,
         List<MediaDiaria> serieDiaria,
+        List<MediaDiariaRefeicao> serieDiariaPorRefeicao,
         List<EstatisticaPrato> pratos,
         List<String> tiposDisponiveis) {}
