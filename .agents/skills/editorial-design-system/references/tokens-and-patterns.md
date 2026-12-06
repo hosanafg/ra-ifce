@@ -196,12 +196,12 @@ Used for interactive feature/action rows (`FluxoCozinhaSection`, Dashboard quick
 - Accessibility: `role="dialog"`, `aria-modal="true"`, `Escape` to close, focus trap, restore focus on close.
 
 ### Shared Site Footer (`SiteFooter`)
-All pages must render `<SiteFooter />` from `frontend/src/components/SiteFooter.tsx` (`SiteFooter.css`). It uses a 3-column grid (`1fr auto 1fr`) with `backdrop-filter: blur(8px)`, centered copyright text, and the GitHub link on the right, adapting automatically to light and dark themes.
+All pages must render `<SiteFooter />` from `frontend/src/components/SiteFooter.tsx` (`SiteFooter.css`). It uses a 3-column grid (`1fr auto 1fr`) with `backdrop-filter: blur(8px)`, a thin `1px` top divider matching the homepage card tone (`rgba(26, 48, 30, 0.08)` light / `rgba(244, 242, 234, 0.08)` dark), centered title (`RUI: Restaurante Universitário Integrado`) and campus address (`Av. Parque Central, 1315 - Jereissati - Setor A, Maracanaú - CE, 61939-140`), and the GitHub link on the right. In dark mode, the footer background matches the page background (`var(--ed-bg, #0E1B12)`).
 
 ### Split-Screen Auth Layout (`LoginPage`)
-- Full-height `grid grid-cols-1 lg:grid-cols-2` above `<SiteFooter />`, with **no header bar** and **no "Cozinha & Estoque" brand icon** (only a discreet floating theme toggle button `w-[40px] h-[40px] rounded-[10px]`).
-- **Left pane (50%)**: Centered borderless form (`max-w-[380px]`) directly on `var(--bg)`, editorial kicker + `Bricolage Grotesque` heading, minimal underline inputs (`border-0 border-b-[1.5px]`), full-width primary submit button (`h-[46px] rounded-[10px]`), and bottom account link.
-- **Right pane (50%)**: Low-contrast tinted surface (`rgba(26, 48, 30, 0.06)` light / `rgba(244, 242, 234, 0.05)` dark), upper blank image slot (`imageSrc: string | null`) for easy image replacement, and bottom carousel displaying the 4 homepage Fluxo items in order (`Estoquista (PEPS)`, `Nutricionista`, `Notas de Retirada`, `Aluno`) with circular prev/next buttons (`44px`).
+- Full-height `grid grid-cols-1 lg:grid-cols-2` above `<SiteFooter />`, with **no header bar** and **no brand icon** (only a discreet floating theme toggle button `w-[40px] h-[40px] rounded-[10px]` positioned `absolute top-6 left-6`, protected by `@layer components` on `.has-semi-tooltip` so the 50/50 split and carousel are never disrupted).
+- **Left pane (50%)**: Centered borderless form (`max-w-[380px]`) directly on `var(--bg)`, editorial kicker (`IFCE Maracanaú`) + `Bricolage Grotesque` heading, minimal underline inputs (`border-0 border-b-[1.5px]`), full-width primary submit button (`h-[46px] rounded-[10px]`), and bottom account link.
+- **Right pane (50%)**: `<AuthCarouselPane />` with low-contrast tinted surface (`rgba(26, 48, 30, 0.06)` light / `rgba(244, 242, 234, 0.05)` dark), upper blank image slot (`imageSrc: string | null`) for easy image replacement, and bottom carousel displaying the 4 homepage Fluxo items in order (`Estoquista (PEPS)`, `Nutricionista`, `Notas de Retirada`, `Aluno`) with circular prev/next buttons (`44px`).
 
 ### Motion Conventions (`framer-motion`)
 - Always check `const shouldReduceMotion = useReducedMotion()`.

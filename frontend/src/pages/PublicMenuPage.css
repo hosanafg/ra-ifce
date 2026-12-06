@@ -76,28 +76,28 @@
 
 [data-theme="dark"] .public-editorial {
   --bg: #0E1B12;
-  --surface: #15261A;
-  --text: #D1CCC8;
-  --text-muted: #C9B79B;
+  --surface: #16291C;
+  --text: #ECEAE4;
+  --text-muted: #D4C4A8;
   --accent: #C1D032;
   --accent-soft: #D7DC9A;
   --gold: #C4B25E;
-  --khaki: #C9B79B;
+  --khaki: #D4C4A8;
   --gray: #D1CCC8;
 
   /* Calendário — mesma cor única de fundo da página */
   --cal-bg: var(--bg);
   --cal-card: rgba(244, 242, 234, 0.06);
-  --cal-card-hover: rgba(244, 242, 234, 0.10);
-  --cal-today: rgba(193, 208, 50, 0.18);
-  --cal-today-num: #D1CCC8;
+  --cal-card-hover: rgba(244, 242, 234, 0.11);
+  --cal-today: rgba(193, 208, 50, 0.22);
+  --cal-today-num: #ECEAE4;
 
   --ed-bg: var(--bg);
   --ed-surface: var(--surface);
-  --ed-chip-bg: rgba(244, 242, 234, 0.08);
+  --ed-chip-bg: rgba(244, 242, 234, 0.09);
   --ed-ink: var(--text);
   --ed-muted: var(--text-muted);
-  --ed-faint: rgba(209, 204, 200, 0.32);
+  --ed-faint: rgba(232, 228, 222, 0.56);
 
   /* Semicírculos (180°) nas bordas esquerda e direita do calendário (bege do tema claro no escuro) */
   --cal-lights:

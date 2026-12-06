@@ -17,7 +17,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
           <span className="auth-logo-icon">
             <ChefHat size={20} />
           </span>
-          <span>Cozinha &amp; Estoque</span>
+          <span>RUI</span>
         </Link>
         <div className="row-actions">
           <Link to="/" className="btn btn-ghost btn-sm">

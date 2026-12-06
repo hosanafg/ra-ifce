@@ -74,7 +74,7 @@ export default function PrimeiroAcessoAdminPage() {
                   className="inline-block w-6 h-px"
                   style={{ backgroundColor: 'var(--text-muted)', opacity: 0.55 }}
                 />
-                RA - IFCE Maracanaú
+                IFCE Maracanaú
               </p>
 
               <h1

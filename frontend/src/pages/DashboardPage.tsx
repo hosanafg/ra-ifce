@@ -360,7 +360,7 @@ export default function DashboardPage() {
               className="inline-block w-6 h-px"
               style={{ backgroundColor: 'var(--ed-muted)', opacity: 0.55 }}
             />
-            RA - IFCE Maracanaú
+            IFCE Maracanaú
           </p>
           <h1 className="page-title">Olá, {user?.nome}</h1>
           <p className="page-subtitle">

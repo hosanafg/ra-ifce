@@ -1,6 +1,7 @@
 /* Rodapé editorial compartilhado por todas as páginas */
 .site-footer {
   --sf-bg: rgba(244, 242, 234, 0.52);
+  --sf-border: rgba(26, 48, 30, 0.08);
   --sf-text: #1A301E;
   --sf-icon: #1A301E;
   --sf-icon-hover: #581F0B;
@@ -12,7 +13,7 @@
   gap: 0.75rem 1.25rem;
   padding: 1rem 2rem;
   margin-top: auto;
-  border-top: none;
+  border-top: 1px solid var(--sf-border);
   background-color: var(--sf-bg);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -22,14 +23,29 @@
 }
 
 [data-theme="dark"] .site-footer {
-  --sf-bg: rgba(26, 48, 30, 0.48);
-  --sf-text: rgba(247, 247, 244, 0.92);
+  --sf-bg: var(--ed-bg, #0E1B12);
+  --sf-border: rgba(244, 242, 234, 0.08);
+  --sf-text: #ECEAE4;
   --sf-icon: #D7DC9A;
   --sf-icon-hover: #C1D032;
 }
 
 .site-footer-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
   text-align: center;
+  line-height: 1.4;
+}
+
+.site-footer-title {
+  font-weight: 700;
+}
+
+.site-footer-address {
+  font-size: 0.78rem;
+  opacity: 0.82;
 }
 
 .site-footer-social {

@@ -72,7 +72,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
             <span className="app-nav-brand-icon">
               <ChefHat size={19} />
             </span>
-            <span>Cozinha &amp; Estoque</span>
+            <span>RUI</span>
           </NavLink>
 
           <div className="app-nav-links">

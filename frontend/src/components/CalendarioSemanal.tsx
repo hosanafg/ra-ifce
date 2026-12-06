@@ -5,6 +5,7 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import type { ItemCardapioResponse } from '../types'
+import { useAuth } from '../contexts/AuthContext'
 import ModalAvaliacaoDia from './ModalAvaliacaoDia'
 
 export interface RefeicoesDia {
@@ -82,6 +83,8 @@ export default function CalendarioSemanal({
   compact = false,
 }: CalendarioSemanalProps) {
   const shouldReduceMotion = useReducedMotion()
+  const { user } = useAuth()
+  const podeAvaliar = !user
   const [weekOffset, setWeekOffset] = useState(0)
   const [direction, setDirection] = useState(1)
   const [diaSelecionado, setDiaSelecionado] = useState<string | null>(null)
@@ -290,30 +293,23 @@ export default function CalendarioSemanal({
                   const gruposDia = groupDishesByCategory(itensDia)
                   const tipos = mealsMap.get(day.iso) ?? []
 
-                  return (
-                    <motion.button
-                      key={day.iso}
-                      type="button"
-                      layoutId={shouldReduceMotion ? undefined : `dia-${day.iso}`}
-                      role="gridcell"
-                      aria-current={day.isToday ? 'date' : undefined}
-                      aria-label={`${day.fullLabel}: ${
-                        gruposDia.length > 0
-                          ? gruposDia.map(g => `${g.categoria}: ${g.pratos.join(', ')}`).join('; ')
-                          : tipos.length > 0
-                            ? tipos.join(', ')
-                            : 'sem refeições programadas'
-                      }. Clique para ver e avaliar pratos.`}
-                      onClick={e => {
-                        triggerBtnRef.current = e.currentTarget
-                        setDiaSelecionado(day.iso)
-                      }}
-                      className={`cal-day-card ${day.isToday ? 'is-today' : ''} min-w-0 overflow-hidden text-left flex flex-col items-stretch justify-start rounded-[14px] border-0 cursor-pointer ${
-                        compact
-                          ? 'gap-3 min-h-[104px] md:min-h-[188px] p-3'
-                          : 'gap-4 min-h-[120px] md:min-h-[240px] p-4'
-                      }`}
-                    >
+                  const resumoDia =
+                    gruposDia.length > 0
+                      ? gruposDia.map(g => `${g.categoria}: ${g.pratos.join(', ')}`).join('; ')
+                      : tipos.length > 0
+                        ? tipos.join(', ')
+                        : 'sem refeições programadas'
+
+                  const cardClassName = `cal-day-card ${day.isToday ? 'is-today' : ''} min-w-0 overflow-hidden text-left flex flex-col items-stretch justify-start rounded-[14px] border-0 ${
+                    podeAvaliar ? 'cursor-pointer' : 'cursor-default'
+                  } ${
+                    compact
+                      ? 'gap-3 min-h-[104px] md:min-h-[188px] p-3'
+                      : 'gap-4 min-h-[120px] md:min-h-[240px] p-4'
+                  }`
+
+                  const cardContent = (
+                    <>
                       {/* Cabeçalho do dia */}
                       <div className="flex flex-row md:flex-col items-baseline md:items-start gap-2 md:gap-1 min-w-0">
                         <span className="text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-[var(--ed-muted)]">
@@ -384,18 +380,48 @@ export default function CalendarioSemanal({
                           ))
                         )}
                       </div>
+                    </>
+                  )
+
+                  return podeAvaliar ? (
+                    <motion.button
+                      key={day.iso}
+                      type="button"
+                      layoutId={shouldReduceMotion ? undefined : `dia-${day.iso}`}
+                      role="gridcell"
+                      aria-current={day.isToday ? 'date' : undefined}
+                      aria-label={`${day.fullLabel}: ${resumoDia}. Clique para ver e avaliar pratos.`}
+                      onClick={e => {
+                        triggerBtnRef.current = e.currentTarget
+                        setDiaSelecionado(day.iso)
+                      }}
+                      className={cardClassName}
+                    >
+                      {cardContent}
                     </motion.button>
+                  ) : (
+                    <motion.div
+                      key={day.iso}
+                      role="gridcell"
+                      aria-current={day.isToday ? 'date' : undefined}
+                      aria-label={`${day.fullLabel}: ${resumoDia}.`}
+                      className={cardClassName}
+                    >
+                      {cardContent}
+                    </motion.div>
                   )
                 })}
               </motion.div>
             </AnimatePresence>
           </div>
 
-          <ModalAvaliacaoDia
-            dataIso={diaSelecionado}
-            itensDia={diaSelecionado ? (itensPorData[diaSelecionado] ?? []) : []}
-            onClose={handleCloseModal}
-          />
+          {podeAvaliar && (
+            <ModalAvaliacaoDia
+              dataIso={diaSelecionado}
+              itensDia={diaSelecionado ? (itensPorData[diaSelecionado] ?? []) : []}
+              onClose={handleCloseModal}
+            />
+          )}
         </LayoutGroup>
 
         {/* Mensagem neutra quando toda a semana está vazia */}

@@ -95,16 +95,16 @@ export default function HeroSection() {
               className="inline-block w-7 h-px"
               style={{ backgroundColor: 'var(--text-muted)', opacity: 0.55 }}
             />
-            RA - IFCE Maracanaú
+            IFCE Maracanaú
           </p>
 
           {/* Meio: título (até o meio da página) + descrição */}
           <div>
             <h1
-              className="text-4xl sm:text-5xl md:text-6xl xl:text-[4.5rem] font-semibold tracking-[-0.02em] leading-[1.05] mb-6"
+              className="text-4xl sm:text-5xl md:text-6xl xl:text-[3.85rem] font-semibold tracking-[-0.02em] leading-[1.06] mb-6"
               style={{ fontFamily: 'var(--font-display)', color: 'var(--text)' }}
             >
-              Refeições de hoje na cozinha
+              RUI: Restaurante Universitário Integrado
             </h1>
 
             <p
@@ -159,7 +159,7 @@ export default function HeroSection() {
         <img
           src="/images/landingpage.png"
           alt="Ilustração editorial de ingredientes, tigelas e utensílios da cozinha"
-          className="hero-art-mask hidden lg:block absolute right-0 bottom-30 w-[50vw] z-10 pointer-events-none"
+          className="hero-art-img w-full h-auto object-contain border-0 shadow-none select-none"
         />
       </motion.div>
     </section>

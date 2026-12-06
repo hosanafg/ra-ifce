@@ -4,9 +4,14 @@ export default function SiteFooter() {
   return (
     <footer className="site-footer">
       <span className="site-footer-spacer" aria-hidden="true" />
-      <span className="site-footer-copy">
-        Cozinha &amp; Estoque — Gestão de Insumos, Pratos e Cardápios
-      </span>
+      <div className="site-footer-copy">
+        <span className="site-footer-title">
+          RUI: Restaurante Universitário Integrado
+        </span>
+        <span className="site-footer-address">
+          Av. Parque Central, 1315 - Jereissati - Setor A, Maracanaú - CE, 61939-140
+        </span>
+      </div>
       <div className="site-footer-social">
         <span>Encontre-nos:</span>
         <a
