@@ -18,6 +18,14 @@ export function formatCpfOrLogin(login: string): string {
   return login
 }
 
+export function maskCpfOrLogin(login: string): string {
+  const digits = login.replace(/\D/g, '')
+  if (digits.length === 11 && /^\d{11}$/.test(login)) {
+    return `${digits.slice(0, 3)}.***.***-*${digits.slice(10)}`
+  }
+  return login
+}
+
 export function isValidCpf(value: string): boolean {
   const cpf = value.replace(/\D/g, '')
   if (cpf.length !== 11) return false

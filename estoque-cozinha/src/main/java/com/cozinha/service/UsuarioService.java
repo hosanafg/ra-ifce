@@ -9,6 +9,7 @@ import com.cozinha.repository.NotaEntradaRepository;
 import com.cozinha.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +29,7 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public List<UsuarioResponse> listar() {
-        return usuarios.findAll().stream().map(Mapeador::usuario).toList();
+        return usuarios.findAll().stream().map(Mapeador::usuarioMascarado).toList();
     }
 
     @Transactional(readOnly = true)
@@ -43,10 +44,15 @@ public class UsuarioService {
             throw RegraNegocioException.invalido("Você não pode rebaixar ou desativar a própria conta.");
         if (r.papel() == Papel.ADMIN && u.getPapel() != Papel.ADMIN)
             throw RegraNegocioException.invalido("Não é permitido promover outro usuário para Administrador.");
+        if (!eleMesmo && r.novaSenha() != null && !r.novaSenha().isBlank())
+            throw new RegraNegocioException(
+                    "O administrador não tem permissão para redefinir a senha de outros usuários.",
+                    HttpStatus.FORBIDDEN);
         if (r.nome() != null && !r.nome().isBlank()) u.setNome(r.nome().trim());
         if (r.papel() != null) u.setPapel(r.papel());
         if (r.ativo() != null) u.setAtivo(r.ativo());
-        if (r.novaSenha() != null) u.setSenhaHash(encoder.encode(r.novaSenha()));   // redefinição de senha (suporte)
+        if (eleMesmo && r.novaSenha() != null && !r.novaSenha().isBlank())
+            u.setSenhaHash(encoder.encode(r.novaSenha()));
         return Mapeador.usuario(u);
     }
 

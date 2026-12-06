@@ -12,6 +12,17 @@ public final class Mapeador {
         return new UsuarioResponse(u.getId(), u.getLogin(), u.getNome(), u.getPapel(), u.isAtivo(), u.isPrecisaRedefinirSenha());
     }
 
+    public static UsuarioResponse usuarioMascarado(Usuario u) {
+        return new UsuarioResponse(u.getId(), mascararLogin(u.getLogin()), u.getNome(), u.getPapel(), u.isAtivo(), u.isPrecisaRedefinirSenha());
+    }
+
+    public static String mascararLogin(String login) {
+        if (login != null && login.matches("\\d{11}")) {
+            return login.substring(0, 3) + ".***.***-*" + login.charAt(10);
+        }
+        return login;
+    }
+
     public static AlimentoResponse alimento(Alimento a) {
         return new AlimentoResponse(a.getId(), a.getNome(), a.getUnidade());
     }

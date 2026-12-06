@@ -15,6 +15,12 @@ export interface RedefinirSenhaInicialRequest {
   confirmarSenha: string
 }
 
+export interface AlterarSenhaRequest {
+  senhaAtual: string
+  novaSenha: string
+  confirmarSenha: string
+}
+
 export interface TokenResponse {
   token: string
   tipo: string

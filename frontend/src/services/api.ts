@@ -1,6 +1,7 @@
 import type {
   AlimentoRequest,
   AlimentoResponse,
+  AlterarSenhaRequest,
   AlterarUsuarioRequest,
   AvaliacaoDetalhe,
   AvaliacaoPratoItemRequest,
@@ -85,6 +86,12 @@ export const euApi = () => request<UsuarioResponse>('/api/auth/eu')
 export const redefinirSenhaInicialApi = (body: RedefinirSenhaInicialRequest) =>
   request<TokenResponse>('/api/auth/redefinir-senha-inicial', {
     method: 'POST',
+    body: JSON.stringify(body),
+  })
+
+export const alterarSenhaApi = (body: AlterarSenhaRequest) =>
+  request<void>('/api/auth/alterar-senha', {
+    method: 'PUT',
     body: JSON.stringify(body),
   })
 

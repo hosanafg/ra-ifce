@@ -36,4 +36,12 @@ public class AuthController {
             Authentication a) {
         return auth.redefinirSenhaInicial(a.getName(), r);
     }
+
+    @PutMapping("/alterar-senha")
+    public ResponseEntity<Void> alterarSenha(
+            @Valid @RequestBody AlterarSenhaRequest r,
+            Authentication a) {
+        auth.alterarSenha(a.getName(), r);
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -68,12 +68,10 @@ export default function AppLayout({ children }: AppLayoutProps) {
                 Retiradas
               </NavLink>
             )}
-            {isAdmin && (
-              <NavLink to="/admin/usuarios" className={({ isActive }) => `app-nav-link ${isActive ? 'active' : ''}`}>
-                <Users size={16} />
-                Usuários
-              </NavLink>
-            )}
+            <NavLink to="/admin/usuarios" className={({ isActive }) => `app-nav-link ${isActive ? 'active' : ''}`}>
+              <Users size={16} />
+              Usuários
+            </NavLink>
           </div>
         </div>
 

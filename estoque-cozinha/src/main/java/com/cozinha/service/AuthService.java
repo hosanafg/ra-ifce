@@ -66,6 +66,22 @@ public class AuthService {
         return token(usuarios.save(u));
     }
 
+    /** Permite que qualquer usuário autenticado altere a própria senha. */
+    public void alterarSenha(String login, AlterarSenhaRequest r) {
+        Usuario u = usuarios.findByLogin(login)
+                .filter(Usuario::isAtivo)
+                .orElseThrow(() -> RegraNegocioException.naoEncontrado("Usuário"));
+        if (!encoder.matches(r.senhaAtual(), u.getSenhaHash()))
+            throw RegraNegocioException.invalido("Senha atual incorreta.");
+        if (!r.novaSenha().equals(r.confirmarSenha()))
+            throw RegraNegocioException.invalido("A nova senha e a confirmação não coincidem.");
+        if (encoder.matches(r.novaSenha(), u.getSenhaHash()))
+            throw RegraNegocioException.invalido("A nova senha deve ser diferente da senha atual.");
+        u.setSenhaHash(encoder.encode(r.novaSenha()));
+        u.setPrecisaRedefinirSenha(false);
+        usuarios.save(u);
+    }
+
     @Transactional(readOnly = true)
     public TokenResponse login(LoginRequest r) {
         String raw = r.login().trim();

@@ -15,29 +15,33 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/usuarios")
-@PreAuthorize(Perfis.ADMIN)
 @RequiredArgsConstructor
 public class AdminController {
     private final UsuarioService usuarios;
     private final AuthService auth;
 
     @GetMapping
+    @PreAuthorize(Perfis.QUALQUER_CONTA)
     public List<UsuarioResponse> listar() { return usuarios.listar(); }
 
     @GetMapping("/{id}")
+    @PreAuthorize(Perfis.ADMIN)
     public UsuarioResponse buscar(@PathVariable Long id) { return usuarios.buscar(id); }
 
     @PostMapping
+    @PreAuthorize(Perfis.ADMIN)
     public ResponseEntity<UsuarioResponse> criar(@Valid @RequestBody RegistroRequest r) {
         return ResponseEntity.status(HttpStatus.CREATED).body(auth.criar(r));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize(Perfis.ADMIN)
     public UsuarioResponse atualizar(@PathVariable Long id, @Valid @RequestBody AlterarUsuarioRequest r, Authentication a) {
         return usuarios.atualizar(id, r, a.getName());
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize(Perfis.ADMIN)
     public ResponseEntity<Void> desativar(
             @PathVariable Long id,
             @RequestParam(defaultValue = "false") boolean permanente,
@@ -51,6 +55,7 @@ public class AdminController {
     }
 
     @PostMapping("/{id}/token-suporte")
+    @PreAuthorize(Perfis.ADMIN)
     public TokenResponse tokenSuporte(@PathVariable Long id, Authentication a) {
         return usuarios.tokenDeSuporte(id, a.getName());
     }

@@ -83,7 +83,7 @@ export default function App() {
             <Route
               path="/admin/usuarios"
               element={
-                <ProtectedRoute roles={['ADMIN']}>
+                <ProtectedRoute>
                   <AdminUsersPage />
                 </ProtectedRoute>
               }
