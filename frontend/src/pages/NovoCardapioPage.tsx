@@ -4,6 +4,7 @@ import {
   AlertCircle,
   ArrowLeft,
   CalendarDays,
+  Lock,
   Plus,
   Save,
   Trash2,
@@ -17,27 +18,42 @@ interface PratoDiaForm {
   pesoKg: string
 }
 
+function toLocalIsoDate(date = new Date()): string {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
 function addDaysIso(baseIso: string, offset: number): string {
   const [y, m, d] = baseIso.split('-').map(Number)
   const dt = new Date(Date.UTC(y, m - 1, d + offset))
   return dt.toISOString().slice(0, 10)
 }
 
-function formatDayLabel(iso: string): { weekday: string; dateBr: string } {
+function formatDayInfo(iso: string): { weekday: string; dateBr: string; isWeekend: boolean } {
   const [y, m, d] = iso.split('-').map(Number)
   const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0))
+  const dayOfWeek = dt.getUTCDay() // 0 = Domingo, 6 = Sábado
   const weekdayRaw = dt.toLocaleDateString('pt-BR', { weekday: 'long', timeZone: 'UTC' })
   const weekday = weekdayRaw.charAt(0).toUpperCase() + weekdayRaw.slice(1)
   const dateBr = `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`
-  return { weekday, dateBr }
+  return {
+    weekday,
+    dateBr,
+    isWeekend: dayOfWeek === 0 || dayOfWeek === 6,
+  }
 }
 
 export default function NovoCardapioPage() {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
 
-  const initialStart = params.get('inicio') || new Date().toISOString().slice(0, 10)
-  const [semanaInicio, setSemanaInicio] = useState(initialStart)
+  const inicioParam = params.get('inicio') || ''
+  const [semanaInicio, setSemanaInicio] = useState(() =>
+    /^\d{4}-\d{2}-\d{2}$/.test(inicioParam) ? inicioParam : toLocalIsoDate()
+  )
+  const [permitirFimDeSemana, setPermitirFimDeSemana] = useState(false)
   const [pratos, setPratos] = useState<PratoResponse[]>([])
   const [loading, setLoading] = useState(true)
   const [salvando, setSalvando] = useState(false)
@@ -47,6 +63,12 @@ export default function NovoCardapioPage() {
   const [diasItens, setDiasItens] = useState<PratoDiaForm[][]>(() =>
     Array.from({ length: 7 }, () => [])
   )
+
+  useEffect(() => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(inicioParam) && inicioParam !== semanaInicio) {
+      setSemanaInicio(inicioParam)
+    }
+  }, [inicioParam])
 
   useEffect(() => {
     listarPratosApi()
@@ -59,8 +81,8 @@ export default function NovoCardapioPage() {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(semanaInicio)) return []
     return Array.from({ length: 7 }, (_, idx) => {
       const iso = addDaysIso(semanaInicio, idx)
-      const { weekday, dateBr } = formatDayLabel(iso)
-      return { idx, iso, weekday, dateBr }
+      const { weekday, dateBr, isWeekend } = formatDayInfo(iso)
+      return { idx, iso, weekday, dateBr, isWeekend }
     })
   }, [semanaInicio])
 
@@ -70,11 +92,18 @@ export default function NovoCardapioPage() {
     return map
   }, [pratos])
 
-  const totalPratos = diasItens.reduce((acc, list) => acc + list.length, 0)
-  const totalKg = diasItens.reduce(
-    (acc, list) => acc + list.reduce((s, it) => s + (Number(it.pesoKg) || 0), 0),
-    0
-  )
+  // Contabiliza apenas os dias habilitados
+  const { totalPratos, totalKg } = useMemo(() => {
+    let count = 0
+    let kg = 0
+    diasDaSemana.forEach(dia => {
+      if (dia.isWeekend && !permitirFimDeSemana) return
+      const lista = diasItens[dia.idx] ?? []
+      count += lista.length
+      kg += lista.reduce((s, it) => s + (Number(it.pesoKg) || 0), 0)
+    })
+    return { totalPratos: count, totalKg: kg }
+  }, [diasDaSemana, diasItens, permitirFimDeSemana])
 
   function handleMudarSemana(novaData: string) {
     setSemanaInicio(novaData)
@@ -83,7 +112,18 @@ export default function NovoCardapioPage() {
     }
   }
 
+  function handleToggleFimDeSemana(habilitar: boolean) {
+    setPermitirFimDeSemana(habilitar)
+    if (!habilitar) {
+      setDiasItens(prev =>
+        prev.map((lista, idx) => (diasDaSemana[idx]?.isWeekend ? [] : lista))
+      )
+    }
+  }
+
   function adicionarPratoNoDia(diaIdx: number) {
+    const dia = diasDaSemana[diaIdx]
+    if (!dia || (dia.isWeekend && !permitirFimDeSemana)) return
     setDiasItens(prev =>
       prev.map((lista, i) => (i === diaIdx ? [...lista, { pratoId: '', pesoKg: '10' }] : lista))
     )
@@ -116,29 +156,41 @@ export default function NovoCardapioPage() {
 
     const itensPayload: { pratoId: number; dia: string; pesoKg: number }[] = []
     for (let i = 0; i < 7; i++) {
-      const diaIso = diasDaSemana[i].iso
+      const dia = diasDaSemana[i]
+      if (dia.isWeekend && !permitirFimDeSemana) continue
+
+      const pratosNoDia = new Set<number>()
       for (const item of diasItens[i]) {
         if (!item.pratoId) {
-          setErro(`Selecione o prato em todos os espaços adicionados (${diasDaSemana[i].weekday}).`)
+          setErro(`Selecione o prato em todos os espaços adicionados (${dia.weekday}).`)
           window.scrollTo({ top: 0, behavior: 'smooth' })
           return
         }
+        const pratoIdNum = Number(item.pratoId)
+        if (pratosNoDia.has(pratoIdNum)) {
+          const nomePrato = pratosPorId.get(pratoIdNum)?.nome ?? `#${pratoIdNum}`
+          setErro(`O prato "${nomePrato}" foi adicionado mais de uma vez em ${dia.weekday}.`)
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+          return
+        }
+        pratosNoDia.add(pratoIdNum)
+
         const peso = Number(item.pesoKg)
-        if (!peso || peso <= 0) {
-          setErro(`Informe um peso (kg) positivo em ${diasDaSemana[i].weekday}.`)
+        if (!Number.isFinite(peso) || peso <= 0) {
+          setErro(`Informe um peso (kg) positivo em ${dia.weekday}.`)
           window.scrollTo({ top: 0, behavior: 'smooth' })
           return
         }
         itensPayload.push({
-          pratoId: Number(item.pratoId),
-          dia: diaIso,
-          pesoKg: peso,
+          pratoId: pratoIdNum,
+          dia: dia.iso,
+          pesoKg: Number(peso.toFixed(3)),
         })
       }
     }
 
     if (itensPayload.length === 0) {
-      setErro('Adicione pelo menos um prato em um dos 7 dias da semana antes de salvar.')
+      setErro('Adicione pelo menos um prato em um dia útil da semana antes de salvar.')
       window.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
@@ -162,15 +214,19 @@ export default function NovoCardapioPage() {
     <AppLayout>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Montar Cardápio Semanal (7 dias)</h1>
+          <p className="ed-panel-kicker">
+            <span aria-hidden="true" className="ed-panel-kicker-line" />
+            Planejamento semanal
+          </p>
+          <h1 className="page-title">Montar Cardápio Semanal</h1>
           <p className="page-subtitle">
             {diasDaSemana.length === 7
-              ? `Semana de ${diasDaSemana[0].dateBr} a ${diasDaSemana[6].dateBr} — distribua os pratos nos 7 espaços abaixo`
-              : 'Escolha o início da semana e distribua os pratos nos 7 dias'}
+              ? `Semana de ${diasDaSemana[0].dateBr} a ${diasDaSemana[6].dateBr} — distribua os pratos nos dias úteis abaixo`
+              : 'Escolha o início da semana e distribua os pratos'}
           </p>
         </div>
         <div className="row-actions">
-          <Link to="/cardapios" className="btn btn-outline btn-sm">
+          <Link to="/cardapios" className="ed-action-btn">
             <ArrowLeft size={16} /> Voltar para Cardápios
           </Link>
         </div>
@@ -184,82 +240,106 @@ export default function NovoCardapioPage() {
       )}
 
       <form onSubmit={handleSalvar} className="form-stack" style={{ gap: '1.25rem' }}>
-        <div className="card">
-          <div className="row-actions" style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <div className="field" style={{ maxWidth: '260px' }}>
-              <label className="field-label" htmlFor="semana-inicio-input" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <CalendarDays size={15} /> Início da semana (Dia 1)
+        <section className="ed-panel-card">
+          <div className="row-actions" style={{ justifyContent: 'space-between', alignItems: 'flex-end', gap: '1rem' }}>
+            <div className="row-actions" style={{ alignItems: 'flex-end', gap: '1rem' }}>
+              <div className="ed-field" style={{ minWidth: '220px' }}>
+                <label
+                  className="ed-field-label"
+                  htmlFor="semana-inicio-input"
+                  style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}
+                >
+                  <CalendarDays size={13} /> Início da semana (Dia 1)
+                </label>
+                <input
+                  id="semana-inicio-input"
+                  type="date"
+                  className="ed-field-input"
+                  style={{ backgroundColor: 'var(--ed-surface)' }}
+                  value={semanaInicio}
+                  onChange={e => handleMudarSemana(e.target.value)}
+                  required
+                />
+              </div>
+
+              <label className="ed-check-row" style={{ height: '44px', padding: '0 0.9rem' }}>
+                <input
+                  type="checkbox"
+                  checked={permitirFimDeSemana}
+                  onChange={e => handleToggleFimDeSemana(e.target.checked)}
+                />
+                <span className="ed-check-label" style={{ fontSize: '0.84rem' }}>
+                  Liberar sábado e domingo
+                </span>
               </label>
-              <input
-                id="semana-inicio-input"
-                type="date"
-                className="field-input"
-                value={semanaInicio}
-                onChange={e => handleMudarSemana(e.target.value)}
-                required
-              />
             </div>
 
-            <div className="row-actions" style={{ color: 'var(--text-secondary)', fontSize: 'var(--font-size-sm)' }}>
-              <span className="badge">{totalPratos} prato(s) na semana</span>
-              <span className="badge badge-muted">Total: {Number(totalKg.toFixed(2))} kg</span>
+            <div className="row-actions" style={{ gap: '0.45rem' }}>
+              <span className="ed-chip ed-chip-accent">{totalPratos} prato(s) na semana</span>
+              <span className="ed-chip">Total: {Number(totalKg.toFixed(2))} kg</span>
             </div>
           </div>
-        </div>
+        </section>
 
         {loading ? (
-          <div className="card empty-state">Carregando lista de pratos...</div>
+          <div className="ed-panel-card empty-state">Carregando lista de pratos...</div>
         ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-              gap: '1rem',
-            }}
-          >
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
             {diasDaSemana.map(dia => {
-              const lista = diasItens[dia.idx]
+              const bloqueado = dia.isWeekend && !permitirFimDeSemana
+              const lista = diasItens[dia.idx] ?? []
+              const idsSelecionadosNoDia = new Set(lista.map(it => it.pratoId).filter(Boolean))
+
               return (
-                <div
-                  key={dia.idx}
-                  className="card"
+                <article
+                  key={dia.iso}
+                  className="ed-panel-card flex flex-col gap-3"
                   style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.85rem',
-                    borderTop: '3px solid var(--accent)',
+                    opacity: bloqueado ? 0.55 : 1,
+                    cursor: bloqueado ? 'not-allowed' : 'default',
                   }}
                 >
-                  <div className="row-actions" style={{ justifyContent: 'space-between' }}>
+                  <div className="row-actions" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
-                      <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      <p className="ed-field-label">
                         Dia {dia.idx + 1} · {dia.dateBr}
-                      </div>
-                      <h2 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 700 }}>
+                      </p>
+                      <h2
+                        className="text-lg font-semibold tracking-[-0.02em] mt-0.5"
+                        style={{ fontFamily: 'var(--font-display)', color: 'var(--ed-ink)' }}
+                      >
                         {dia.weekday}
                       </h2>
                     </div>
 
-                    <span className={`badge ${lista.length > 0 ? '' : 'badge-muted'}`}>
-                      {lista.length} prato(s)
-                    </span>
+                    {bloqueado ? (
+                      <span className="ed-chip">
+                        <Lock size={11} /> Sem funcionamento
+                      </span>
+                    ) : (
+                      <span className={`ed-chip ${lista.length > 0 ? 'ed-chip-accent' : ''}`}>
+                        {lista.length} prato(s)
+                      </span>
+                    )}
                   </div>
 
-                  {lista.length === 0 ? (
+                  {bloqueado ? (
                     <div
-                      style={{
-                        border: '1px dashed var(--border-default)',
-                        borderRadius: 'var(--radius-md)',
-                        padding: '1.15rem 0.75rem',
-                        textAlign: 'center',
-                        color: 'var(--text-muted)',
-                        fontSize: 'var(--font-size-sm)',
-                      }}
+                      className="rounded-[12px] p-5 text-center text-xs leading-relaxed my-auto"
+                      style={{ backgroundColor: 'var(--ed-chip-bg)', color: 'var(--ed-muted)' }}
+                    >
+                      Sábados e domingos ficam bloqueados por padrão. Marque{' '}
+                      <strong>Liberar sábado e domingo</strong> acima caso haja funcionamento excepcional.
+                    </div>
+                  ) : lista.length === 0 ? (
+                    <div
+                      className="rounded-[12px] p-5 text-center text-sm"
+                      style={{ backgroundColor: 'var(--ed-chip-bg)', color: 'var(--ed-muted)' }}
                     >
                       Nenhum prato adicionado neste dia.
                     </div>
                   ) : (
-                    <div className="form-stack" style={{ gap: '0.65rem' }}>
+                    <div className="flex flex-col gap-2.5">
                       {lista.map((item, itemIdx) => {
                         const pratoObj = item.pratoId ? pratosPorId.get(Number(item.pratoId)) : undefined
                         const rend = pratoObj?.receita?.rendimentoPorcoes
@@ -268,62 +348,61 @@ export default function NovoCardapioPage() {
                         return (
                           <div
                             key={itemIdx}
-                            style={{
-                              padding: '0.75rem',
-                              borderRadius: 'var(--radius-md)',
-                              border: '1px solid var(--border-default)',
-                              background: 'var(--bg-surface-alt)',
-                              display: 'flex',
-                              flexDirection: 'column',
-                              gap: '0.5rem',
-                            }}
+                            className="rounded-[12px] p-3 flex flex-col gap-2.5"
+                            style={{ backgroundColor: 'var(--ed-surface)' }}
                           >
-                            <div className="row-actions" style={{ alignItems: 'center' }}>
+                            <div className="row-actions" style={{ alignItems: 'center', gap: '0.45rem' }}>
                               <select
-                                className="field-input"
-                                style={{ flex: 2, minWidth: '150px' }}
+                                className="ed-field-input"
+                                style={{ flex: 1, minWidth: '150px', height: '40px' }}
                                 value={item.pratoId}
                                 onChange={e => atualizarItem(dia.idx, itemIdx, 'pratoId', e.target.value)}
                                 required
                               >
                                 <option value="">Selecione o prato...</option>
-                                {pratos.map(pr => (
-                                  <option key={pr.id} value={pr.id}>
-                                    {pr.nome}{pr.categoria ? ` [${pr.categoria}]` : ''}
-                                  </option>
-                                ))}
+                                {pratos.map(pr => {
+                                  const jaUsado =
+                                    idsSelecionadosNoDia.has(String(pr.id)) &&
+                                    item.pratoId !== String(pr.id)
+                                  return (
+                                    <option key={pr.id} value={pr.id} disabled={jaUsado}>
+                                      {pr.nome}
+                                      {pr.categoria ? ` [${pr.categoria}]` : ''}
+                                      {jaUsado ? ' (já adicionado)' : ''}
+                                    </option>
+                                  )
+                                })}
                               </select>
 
                               <button
                                 type="button"
-                                className="btn btn-danger btn-sm"
+                                className="ed-icon-btn ed-icon-btn-danger"
                                 title="Remover prato deste dia"
+                                aria-label="Remover prato deste dia"
                                 onClick={() => removerItem(dia.idx, itemIdx)}
                               >
-                                <Trash2 size={15} />
+                                <Trash2 size={15} strokeWidth={1.8} />
                               </button>
                             </div>
 
                             <div className="row-actions" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-                              <div className="row-actions" style={{ alignItems: 'center' }}>
-                                <label className="field-label" style={{ fontSize: '0.78rem' }}>
+                              <div className="row-actions" style={{ alignItems: 'center', gap: '0.5rem' }}>
+                                <label className="ed-field-label" style={{ fontSize: '0.7rem' }}>
                                   Peso (kg):
                                 </label>
                                 <input
                                   type="number"
-                                  step="0.5"
-                                  min="0.1"
-                                  className="field-input"
-                                  style={{ width: '95px', padding: '0.45rem 0.6rem' }}
+                                  step="0.01"
+                                  min="0.01"
+                                  className="ed-field-input"
+                                  style={{ width: '96px', height: '36px', padding: '0 0.65rem' }}
                                   value={item.pesoKg}
                                   onChange={e => atualizarItem(dia.idx, itemIdx, 'pesoKg', e.target.value)}
                                   required
                                 />
                               </div>
                               {porcoesEstimadas != null && (
-                                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                                  ≈ {porcoesEstimadas} porções
-                                </span>
+                                <span className="ed-chip">≈ {porcoesEstimadas} porções</span>
                               )}
                             </div>
                           </div>
@@ -332,37 +411,44 @@ export default function NovoCardapioPage() {
                     </div>
                   )}
 
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-sm btn-full"
-                    style={{ marginTop: 'auto' }}
-                    onClick={() => adicionarPratoNoDia(dia.idx)}
-                  >
-                    <Plus size={15} /> Adicionar prato em {dia.weekday}
-                  </button>
-                </div>
+                  {!bloqueado && (
+                    <button
+                      type="button"
+                      className="ed-action-btn"
+                      style={{ marginTop: 'auto', width: '100%' }}
+                      onClick={() => adicionarPratoNoDia(dia.idx)}
+                    >
+                      <Plus size={15} /> Adicionar prato em {dia.weekday}
+                    </button>
+                  )}
+                </article>
               )
             })}
           </div>
         )}
 
-        <div className="card">
-          <div className="row-actions" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--text-secondary)' }}>
+        <section className="ed-panel-card">
+          <div className="row-actions" style={{ justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
+            <span className="text-sm" style={{ color: 'var(--ed-muted)' }}>
               O estoque atual será validado automaticamente para todos os pratos da semana ao salvar.
             </span>
-            <div className="row-actions">
-              <Link to="/cardapios" className="btn btn-ghost">
+            <div className="row-actions" style={{ gap: '0.6rem' }}>
+              <Link to="/cardapios" className="ed-btn-ghost" style={{ textDecoration: 'none' }}>
                 Cancelar
               </Link>
-              <button type="submit" className="btn btn-primary" disabled={salvando || totalPratos === 0}>
-                {salvando ? <span className="spinner" /> : <><Save size={16} /> Salvar Cardápio Semanal</>}
+              <button type="submit" className="ed-btn-primary" disabled={salvando || totalPratos === 0}>
+                {salvando ? (
+                  <span className="spinner" />
+                ) : (
+                  <>
+                    <Save size={16} /> Salvar Cardápio Semanal
+                  </>
+                )}
               </button>
             </div>
           </div>
-        </div>
+        </section>
       </form>
     </AppLayout>
   )
 }
-

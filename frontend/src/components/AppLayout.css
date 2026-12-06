@@ -1387,20 +1387,45 @@
   border: 0;
   box-shadow: none;
   border-radius: 14px;
-  background-color: #FAF8F2;
+  background-color: var(--ed-card);
   background-image:
-    linear-gradient(to right, #FFFFFF 0.1mm, transparent 0.1mm),
-    linear-gradient(to bottom, #FFFFFF 0.1mm, transparent 0.1mm);
-  background-size: 22px 22px;
-  padding: 1.25rem 1.25rem 1rem;
+    linear-gradient(to right, rgba(255, 255, 255, 0.85) 0.5px, transparent 0.5px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.85) 0.5px, transparent 0.5px);
+  background-size: 20px 20px;
+  padding: 1rem 1rem 0.75rem;
   color: var(--ed-ink);
 }
 
 [data-theme="dark"] .ed-chart-canvas {
-  background-color: #122217;
+  background-color: var(--ed-card);
   background-image:
-    linear-gradient(to right, rgba(244, 242, 234, 0.09) 0.1mm, transparent 0.1mm),
-    linear-gradient(to bottom, rgba(244, 242, 234, 0.09) 0.1mm, transparent 0.1mm);
+    linear-gradient(to right, rgba(244, 242, 234, 0.12) 0.5px, transparent 0.5px),
+    linear-gradient(to bottom, rgba(244, 242, 234, 0.12) 0.5px, transparent 0.5px);
+}
+
+.ed-chart-nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-color: var(--ed-chip-bg);
+  color: var(--ed-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;
+}
+
+.ed-chart-nav-btn:hover {
+  background-color: var(--ed-btn-bg-hover);
+  border-color: var(--ed-btn-border-hover);
+  transform: translateY(-1px);
+}
+
+.ed-chart-nav-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ed-bg), 0 0 0 4px #C1D032;
 }
 
 .ed-chart-day-card {

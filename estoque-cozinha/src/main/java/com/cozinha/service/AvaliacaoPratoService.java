@@ -84,7 +84,12 @@ public class AvaliacaoPratoService {
     @Transactional(readOnly = true)
     public EstatisticasAvaliacoesResponse estatisticas(LocalDate de, LocalDate ate, String tipoRefeicao) {
         String tipoFiltro = (tipoRefeicao == null || tipoRefeicao.isBlank()) ? null : tipoRefeicao.trim();
-        List<AvaliacaoPrato> lista = avaliacoes.buscarParaEstatisticas(de, ate, tipoFiltro);
+        List<AvaliacaoPrato> lista = avaliacoes.listarTodasComPrato().stream()
+                .filter(a -> de == null || !a.getDataRefeicao().isBefore(de))
+                .filter(a -> ate == null || !a.getDataRefeicao().isAfter(ate))
+                .filter(a -> tipoFiltro == null
+                        || (a.getTipoRefeicao() != null && a.getTipoRefeicao().equalsIgnoreCase(tipoFiltro)))
+                .toList();
         List<String> tiposDisponiveis = avaliacoes.listarTiposRefeicao();
 
         Map<Integer, Long> distGeral = novaDistribuicaoVazia();
