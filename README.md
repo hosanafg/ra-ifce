@@ -133,7 +133,7 @@ docker compose down
 
 ## Design System e Uso de Skills
 
-O projeto adota uma **Skill de agente** versionada em [`.agents/skills/editorial-design-system/`](.agents/skills/editorial-design-system/SKILL.md), cujo arquivo de referência [`tokens-and-patterns.md`](.agents/skills/editorial-design-system/references/tokens-and-patterns.md) foi refeito com base no repositório oficial de skills do Google [**google-labs-code/design.md**](https://github.com/google-labs-code/design.md).
+O projeto adota uma **Skill de agente** versionada em [`.agents/skills/editorial-design-system/`](.agents/skills/editorial-design-system/SKILL.md), cujo arquivo de referência [`tokens-and-patterns.md`](.agents/skills/editorial-design-system/references/tokens-and-patterns.md) foi refeito com base no repositório oficial de skills do Google [`**google-labs-code/design.md**`](https://github.com/google-labs-code/design.md).
 
 <div align="center">
 
@@ -154,7 +154,6 @@ O projeto adota uma **Skill de agente** versionada em [`.agents/skills/editorial
 ## Equipe
 
 | | | |
-| :--- | :--- | :--- |
 | **Cauã Alburquerque**<br>Backend · Banco de Dados · Docker | **Daniel Fernandes**<br>Documentação | **Guilherme Vall**<br>Backend · Banco de Dados |
 | **Hosana Fernandes Gomes**<br>UX/UI · Frontend · Docker | **Leonel Hagi**<br>Backend · Banco de Dados | **Valdemir Cavalcante**<br>Frontend · QA |
 
