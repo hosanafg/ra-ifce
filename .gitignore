@@ -7,3 +7,5 @@ application-local.yml
 .idea/
 *.iml
 .DS_Store
+*.docx
+*.pdf
