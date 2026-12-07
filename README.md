@@ -19,7 +19,7 @@
 
 ## Sobre o Projeto
 
-O **Sistema RUI** é uma aplicação web desenvolvida para a disciplina de **Banco de Dados** do **IFCE — Campus Maracanaú**. Ele integra o controle de estoque sob a política **PEPS** (*Primeiro que Entra, Primeiro que Sai*), o planejamento de cardápios semanais com validação automática de ingredientes, a emissão e baixa de notas de retirada e o portal público onde estudantes consultam o cardápio e avaliam os pratos servidos.
+O **Sistema RUI** é uma aplicação web desenvolvida para a disciplina de **Banco de Dados** - **IFCE — Campus Maracanaú**. Ele integra o controle de estoque sob a política **PEPS** (*Primeiro que Entra, Primeiro que Sai*), o planejamento de cardápios semanais com validação automática de ingredientes, a emissão e baixa de notas de retirada e o portal público onde estudantes consultam o cardápio e avaliam os pratos servidos.
 
 ### Módulos e Perfis de Acesso
 
@@ -95,14 +95,14 @@ cp .env.example .env
 Preencha as credenciais no `.env`:
 ```env
 # Conexão PostgreSQL / Supabase (Session pooler)
-SUPABASE_DB_URL=jdbc:postgresql://<host>:5432/postgres?sslmode=require
+SUPABASE_DB_URL=<url_bbanco>
 SUPABASE_DB_USER=<usuario_banco>
 SUPABASE_DB_PASSWORD=<senha_banco>
 
 # Autenticação JWT e conta inicial do Administrador
-JWT_SECRET=uma-chave-aleatoria-com-mais-de-32-caracteres-aqui
-ADMIN_LOGIN=admin
-ADMIN_SENHA=ifce@2026
+JWT_SECRET=<chave_secreta_banco>
+ADMIN_LOGIN=<admin_login>
+ADMIN_SENHA=<admin_senha>
 REGISTRO_PUBLICO=false
 ```
 
@@ -115,7 +115,7 @@ Após o build concluir, acesse no navegador:
 
 | Serviço | URL | Descrição |
 | :--- | :--- | :--- |
-| **Frontend (Sistema RUI)** | http://localhost:5173 | Portal público do cardápio e painel autenticado |
+| **Frontend** | http://localhost:5173 | Portal público do cardápio e painel autenticado |
 | **Backend (API REST)** | http://localhost:8080 | API Spring Boot + JPA/Hibernate |
 
 ### 4. Primeiro acesso como Administrador
@@ -134,16 +134,11 @@ docker compose up -d --build
 # Parar os containers preservando volumes e dados
 docker compose down
 ```
-> **Importante:** evite usar `docker compose down -v` para não remover volumes locais; os dados principais ficam persistidos no PostgreSQL/Supabase (`ddl-auto: update`).
-
 ---
 
 ## Design System e Uso de Skills
 
 O projeto adota uma **Skill de agente** versionada em [`.agents/skills/editorial-design-system/`](.agents/skills/editorial-design-system/SKILL.md) (com referência detalhada em [`tokens-and-patterns.md`](.agents/skills/editorial-design-system/references/tokens-and-patterns.md)).
-
-### Para que servem as Skills neste projeto?
-As **skills** funcionam como um guia executável para assistentes de IA e desenvolvedores, garantindo que toda nova tela, modal ou componente mantenha identidade visual e acessibilidade consistentes sem regressões:
 
 - **Paleta Editorial (Tema Claro e Tema Escuro WCAG AA/AAA):** fundo único `#F4F2EA` (claro) / `#0E1B12` (escuro), tipografia `Bricolage Grotesque` (títulos) + `Nunito Sans` (corpo) e textura sutil de papel.
 - **Componentes Padronizados:** cards sem bordas (`rounded-[14px]`), subcards internos transparentes, botões com foco `#C1D032`, tooltips editoriais padronizadas (`.has-semi-tooltip` dentro de `@layer components` para compatibilidade com Tailwind v4), rodapé unificado com divisória fina e tela de login 50/50 com carrossel.
