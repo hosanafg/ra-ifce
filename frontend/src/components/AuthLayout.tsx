@@ -1,6 +1,8 @@
+import React from 'react'
 import { Link } from 'react-router-dom'
-import { Leaf } from 'lucide-react'
+import { ChefHat } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
+import SiteFooter from './SiteFooter'
 import './AuthLayout.css'
 
 interface AuthLayoutProps {
@@ -13,20 +15,23 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
       <header className="auth-layout-header">
         <Link to="/" className="auth-logo">
           <span className="auth-logo-icon">
-            <Leaf size={18} />
+            <ChefHat size={20} />
           </span>
-          AuthAPI
+          <span>RUI</span>
         </Link>
-        <ThemeToggle />
+        <div className="row-actions">
+          <Link to="/" className="btn btn-ghost btn-sm">
+            Cardápio de Hoje
+          </Link>
+          <ThemeToggle />
+        </div>
       </header>
 
       <main className="auth-layout-main">
         <div className="auth-box">{children}</div>
       </main>
 
-      <footer className="auth-layout-footer">
-        © {new Date().getFullYear()} AuthAPI · Todos os direitos reservados
-      </footer>
+      <SiteFooter />
     </div>
   )
 }

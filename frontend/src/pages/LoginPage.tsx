@@ -1,195 +1,177 @@
-/* ── Página de Login ── */
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Mail, Lock, Eye, EyeOff, AlertCircle, LogIn } from 'lucide-react'
-import AuthLayout from '../components/AuthLayout'
-import { loginEmail, loginPassword } from '../services/api'
+import React, { useState } from 'react'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { AlertCircle, Eye, EyeOff, KeyRound, Moon, Sun } from 'lucide-react'
+import AuthCarouselPane from '../components/AuthCarouselPane'
+import SiteFooter from '../components/SiteFooter'
 import { useAuth } from '../contexts/AuthContext'
-import '../styles/components.css'
-import '../components/AuthLayout.css'
-
-type Step = 'email' | 'password'
+import { useTheme } from '../contexts/ThemeContext'
+import { loginApi } from '../services/api'
+import { formatCpf } from '../utils/cpf'
+import './LoginPage.css'
 
 export default function LoginPage() {
+  const { user, setSession } = useAuth()
+  const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
-  const { login } = useAuth()
 
-  const [step, setStep] = useState<Step>('email')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPass, setShowPass] = useState(false)
-  const [loginToken, setLoginToken] = useState('')
+  const [login, setLogin] = useState('')
+  const [senha, setSenha] = useState('')
+  const [mostrarSenha, setMostrarSenha] = useState(false)
+  const [erro, setErro] = useState('')
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null)
 
-  /* ── Etapa 1: e-mail ── */
-  async function handleEmailSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!email.trim()) return
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await loginEmail(email.trim())
-      setLoginToken(res.login_token)
-      setStep('password')
-    } catch (err: any) {
-      const detail = err?.detail
-      setError(typeof detail === 'string' ? detail : 'E-mail não encontrado.')
-    } finally {
-      setLoading(false)
-    }
+  if (user?.precisaRedefinirSenha) {
+    return <Navigate to="/redefinir-senha-admin" replace />
   }
 
-  /* ── Etapa 2: senha ── */
-  async function handlePasswordSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!password) return
+    setErro('')
     setLoading(true)
-    setError(null)
-    setAttemptsLeft(null)
     try {
-      const res = await loginPassword(loginToken, password)
-      if (res.authenticated) {
-        login({ email: res.email })
-        navigate('/calendario')
-      }
-    } catch (err: any) {
-      const detail = err?.detail
-      if (detail?.redirect_to === 'email') {
-        setStep('email')
-        setLoginToken('')
-        setPassword('')
-        setError(detail?.message ?? 'Sessão expirada. Tente novamente.')
+      const res = await loginApi({ login: login.trim(), senha })
+      setSession(res)
+      if (res.usuario.precisaRedefinirSenha) {
+        navigate('/redefinir-senha-admin', { replace: true })
       } else {
-        const msg = detail?.message ?? detail ?? 'Senha incorreta.'
-        setError(typeof msg === 'string' ? msg : 'Erro ao verificar senha.')
-        if (detail?.attempts_remaining != null) {
-          setAttemptsLeft(detail.attempts_remaining)
-        }
+        navigate('/painel')
       }
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : 'Usuário ou senha inválidos')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <AuthLayout>
-      {/* Indicador de etapas */}
-      <div className="auth-step-indicator" role="progressbar" aria-valuenow={step === 'email' ? 1 : 2} aria-valuemin={1} aria-valuemax={2}>
-        <div className={`auth-step-dot ${step === 'email' ? 'active' : 'done'}`} />
-        <div className={`auth-step-dot ${step === 'password' ? 'active' : ''}`} />
-      </div>
+    <div className="login-editorial min-h-screen flex flex-col">
+      {/* Grid dividido ao meio (50% formulário / 50% carrossel) */}
+      <main className="relative flex-1 grid grid-cols-1 lg:grid-cols-2">
+        {/* Botão discreto de alternância de tema (sem cabeçalho nem ícone de marca) */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
+          data-tooltip={theme === 'dark' ? 'Modo claro' : 'Modo escuro'}
+          className="login-theme-btn has-semi-tooltip has-semi-tooltip-left has-semi-tooltip-bottom absolute top-6 left-6 z-20 w-[40px] h-[40px] rounded-[10px] inline-flex items-center justify-center cursor-pointer"
+        >
+          {theme === 'dark' ? (
+            <Sun size={17} aria-hidden="true" />
+          ) : (
+            <Moon size={17} aria-hidden="true" />
+          )}
+        </button>
 
-      <div className="auth-card">
-        <div className="auth-card-header">
-          <div className="auth-card-icon">
-            {step === 'email' ? <Mail size={26} /> : <Lock size={26} />}
-          </div>
-          <h1 className="auth-title">
-            {step === 'email' ? 'Entrar na conta' : 'Digite sua senha'}
-          </h1>
-          <p className="auth-subtitle">
-            {step === 'email'
-              ? 'Informe seu e-mail para continuar.'
-              : <>Autenticando como <strong>{email}</strong></>}
-          </p>
-        </div>
+        {/* Metade esquerda: Formulário de login */}
+        <section
+          aria-labelledby="login-heading"
+          className="flex flex-col items-center justify-center px-6 sm:px-10 lg:px-16 py-20 lg:py-16"
+        >
+          <div className="w-full max-w-[380px]">
+            <header className="mb-10">
+              <p
+                className="inline-flex items-center gap-3 text-[0.72rem] font-semibold uppercase tracking-[0.18em] mb-4"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-6 h-px"
+                  style={{ backgroundColor: 'var(--text-muted)', opacity: 0.55 }}
+                />
+                IFCE Maracanaú
+              </p>
 
-        {error && (
-          <div className="alert alert-error" role="alert" style={{ marginBottom: '1rem' }}>
-            <AlertCircle size={18} className="alert-icon" />
-            <span>{error}</span>
-          </div>
-        )}
+              <h1
+                id="login-heading"
+                className="text-3xl sm:text-4xl font-semibold tracking-[-0.02em] leading-[1.08] mb-2.5"
+                style={{ fontFamily: 'var(--font-display)', color: 'var(--text)' }}
+              >
+                Entrar no Sistema
+              </h1>
+              <p
+                className="text-sm sm:text-[0.95rem] leading-[1.6]"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                Acesse o painel da cozinha com suas credenciais.
+              </p>
+            </header>
 
-        {attemptsLeft !== null && attemptsLeft > 0 && (
-          <div className="auth-attempts-warning" style={{ marginBottom: '0.75rem' }}>
-            <AlertCircle size={14} />
-            {attemptsLeft === 1
-              ? '⚠ Última tentativa antes do bloqueio.'
-              : `${attemptsLeft} tentativas restantes.`}
-          </div>
-        )}
+            {erro && (
+              <div className="alert alert-error mb-6" role="alert">
+                <AlertCircle size={17} className="alert-icon" />
+                <span>{erro}</span>
+              </div>
+            )}
 
-        {step === 'email' ? (
-          <form className="auth-form" onSubmit={handleEmailSubmit} noValidate>
-            <div className="field">
-              <label className="field-label" htmlFor="email">E-mail</label>
-              <div className="field-input-wrap">
-                <span className="field-input-icon"><Mail size={18} /></span>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+              <div>
+                <label className="sr-only" htmlFor="login">
+                  CPF ou Usuário Admin
+                </label>
                 <input
-                  id="email"
-                  type="email"
-                  className={`field-input has-icon-left${error ? ' error-state' : ''}`}
-                  placeholder="voce@exemplo.com"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  autoComplete="email"
-                  autoFocus
+                  id="login"
+                  type="text"
+                  className="login-underline-input"
+                  value={login}
+                  onChange={e => {
+                    const val = e.target.value
+                    setLogin(/[a-zA-Z]/.test(val) ? val : formatCpf(val))
+                  }}
+                  placeholder="CPF (000.000.000-00) ou admin"
                   required
-                  aria-describedby={error ? 'email-error' : undefined}
+                  autoComplete="username"
                 />
               </div>
-            </div>
 
-            <div className="auth-actions">
-              <button type="submit" className="btn btn-primary btn-full btn-lg" disabled={loading}>
-                {loading ? <span className="spinner" /> : <LogIn size={18} />}
-                {loading ? 'Verificando…' : 'Continuar'}
-              </button>
-            </div>
-          </form>
-        ) : (
-          <form className="auth-form" onSubmit={handlePasswordSubmit} noValidate>
-            <div className="field">
-              <label className="field-label" htmlFor="password">Senha</label>
-              <div className="field-input-wrap">
-                <span className="field-input-icon"><Lock size={18} /></span>
+              <div className="relative">
+                <label className="sr-only" htmlFor="senha">
+                  Senha
+                </label>
                 <input
-                  id="password"
-                  type={showPass ? 'text' : 'password'}
-                  className={`field-input has-icon-left has-icon-right${error ? ' error-state' : ''}`}
-                  placeholder="Sua senha"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                  autoFocus
+                  id="senha"
+                  type={mostrarSenha ? 'text' : 'password'}
+                  className="login-underline-input pr-10"
+                  value={senha}
+                  onChange={e => setSenha(e.target.value)}
+                  placeholder="Senha"
                   required
+                  autoComplete="current-password"
                 />
                 <button
                   type="button"
-                  className="field-input-icon-right"
-                  onClick={() => setShowPass(v => !v)}
-                  aria-label={showPass ? 'Ocultar senha' : 'Mostrar senha'}
+                  className="login-eye-btn"
+                  onClick={() => setMostrarSenha(s => !s)}
+                  aria-label="Mostrar ou ocultar senha"
                 >
-                  {showPass ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {mostrarSenha ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
-            </div>
 
-            <div className="auth-actions">
-              <button type="submit" className="btn btn-primary btn-full btn-lg" disabled={loading}>
-                {loading ? <span className="spinner" /> : <LogIn size={18} />}
-                {loading ? 'Entrando…' : 'Entrar'}
+              <button type="submit" className="login-submit-btn mt-2" disabled={loading}>
+                {loading ? <span className="spinner" /> : 'Entrar'}
               </button>
-              <button
-                type="button"
-                className="btn btn-ghost btn-full"
-                onClick={() => { setStep('email'); setError(null); setPassword('') }}
+            </form>
+
+            <div className="mt-8 pt-6 border-t" style={{ borderColor: 'var(--border, rgba(128,128,128,0.2))' }}>
+              <Link
+                to="/primeiro-acesso-admin"
+                className="btn btn-outline w-full inline-flex items-center justify-center gap-2"
               >
-                ← Usar outro e-mail
-              </button>
+                <KeyRound size={16} aria-hidden="true" />
+                <span>Primeiro acesso Admin</span>
+              </Link>
+              <p className="mt-3 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
+                Novas contas de Estoquista e Nutricionista são cadastradas apenas pelo Administrador.
+              </p>
             </div>
-          </form>
-        )}
+          </div>
+        </section>
 
-        <div className="auth-footer">
-          <Link to="/recuperar-senha">Esqueci minha senha</Link>
-          <span style={{ margin: '0 0.5rem', color: 'var(--border-default)' }}>·</span>
-          Não tem conta? <Link to="/cadastro">Criar conta</Link>
-        </div>
-      </div>
-    </AuthLayout>
+        {/* Metade direita: Espaço para imagem + Carrossel editorial */}
+        <AuthCarouselPane />
+      </main>
+
+      <SiteFooter />
+    </div>
   )
 }

@@ -1,2 +1,9 @@
-auth_api/.env
+target/
+node_modules/
+dist/
 .env
+*.local
+application-local.yml
+.idea/
+*.iml
+.DS_Store

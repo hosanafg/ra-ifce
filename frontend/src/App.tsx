@@ -1,17 +1,18 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { ThemeProvider } from './contexts/ThemeContext'
-import { AuthProvider } from './contexts/AuthContext'
-import LoginPage from './pages/LoginPage'
-import SignupPage from './pages/SignupPage'
-import RecoverPasswordPage from './pages/RecoverPasswordPage'
-import ResetPasswordPage from './pages/ResetPasswordPage'
-import HomePage from './pages/HomePage'
-import CalendarPage from './pages/CalendarPage'
-import DashboardPage from './pages/DashboardPage'
-import AddFoodPage from './pages/AddFoodPage'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
-import './styles/theme.css'
-import './styles/components.css'
+import { AuthProvider } from './contexts/AuthContext'
+import { ThemeProvider } from './contexts/ThemeContext'
+import AdminUsersPage from './pages/AdminUsersPage'
+import CardapiosPage from './pages/CardapiosPage'
+import DashboardPage from './pages/DashboardPage'
+import EstoquePage from './pages/EstoquePage'
+import LoginPage from './pages/LoginPage'
+import NovoCardapioPage from './pages/NovoCardapioPage'
+import PratosPage from './pages/PratosPage'
+import PrimeiroAcessoAdminPage from './pages/PrimeiroAcessoAdminPage'
+import PublicMenuPage from './pages/PublicMenuPage'
+import RedefinirSenhaAdminPage from './pages/RedefinirSenhaAdminPage'
+import RetiradasPage from './pages/RetiradasPage'
 
 export default function App() {
   return (
@@ -19,15 +20,75 @@ export default function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<PublicMenuPage />} />
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/cadastro" element={<SignupPage />} />
-            <Route path="/recuperar-senha" element={<RecoverPasswordPage />} />
-            <Route path="/nova-senha" element={<ResetPasswordPage />} />
-            <Route path="/calendario" element={<ProtectedRoute><CalendarPage /></ProtectedRoute>} />
-            <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-            <Route path="/adicionar-alimento" element={<ProtectedRoute><AddFoodPage /></ProtectedRoute>} />
-            {/* Redireciona rotas desconhecidas */}
+            <Route path="/primeiro-acesso-admin" element={<PrimeiroAcessoAdminPage />} />
+            <Route
+              path="/redefinir-senha-admin"
+              element={
+                <ProtectedRoute>
+                  <RedefinirSenhaAdminPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/painel"
+              element={
+                <ProtectedRoute>
+                  <DashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/estoque"
+              element={
+                <ProtectedRoute>
+                  <EstoquePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/pratos"
+              element={
+                <ProtectedRoute>
+                  <PratosPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/cardapios"
+              element={
+                <ProtectedRoute>
+                  <CardapiosPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/cardapios/novo"
+              element={
+                <ProtectedRoute roles={['ADMIN', 'NUTRICIONISTA']}>
+                  <NovoCardapioPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/retiradas"
+              element={
+                <ProtectedRoute>
+                  <RetiradasPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/usuarios"
+              element={
+                <ProtectedRoute>
+                  <AdminUsersPage />
+                </ProtectedRoute>
+              }
+            />
+
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>

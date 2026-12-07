@@ -1,0 +1,315 @@
+/* ── Paleta Editorial da Landing Page (Fundo único + Semicírculos 180° no Calendário) ── */
+.public-editorial {
+  --hero-top: clamp(120px, 20vh, 200px);
+
+  /* Tema claro (padrão) — cor única de fundo em toda a página */
+  --bg: #F4F2EA;
+  --surface: #FBFAF6;
+  --text: #1A301E;
+  --text-muted: #581F0B;
+  --accent: #C1D032;
+  --accent-soft: #D7DC9A;
+  --gold: #C4B25E;
+  --khaki: #C9B79B;
+  --gray: #D1CCC8;
+
+  /* Calendário — mesma cor única de fundo da página */
+  --cal-bg: var(--bg);
+  --cal-card: rgba(26, 48, 30, 0.05);
+  --cal-card-hover: rgba(26, 48, 30, 0.09);
+  --cal-today: rgba(215, 220, 154, 0.55);
+  --cal-today-num: #1A301E;
+
+  /* Modal e chips */
+  --ed-bg: var(--bg);
+  --ed-surface: var(--surface);
+  --ed-chip-bg: rgba(26, 48, 30, 0.07);
+  --ed-ink: var(--text);
+  --ed-muted: var(--text-muted);
+  --ed-faint: rgba(26, 48, 30, 0.34);
+
+  /* Semicírculos (180°) centralizados nas bordas esquerda e direita do calendário (verde escuro no claro) */
+  --cal-lights:
+    radial-gradient(
+      circle 42vw at 0% 50%,
+      rgba(26, 48, 30, 0.18) 0%,
+      rgba(26, 48, 30, 0.07) 42%,
+      transparent 72%
+    ),
+    radial-gradient(
+      circle 42vw at 100% 50%,
+      rgba(26, 48, 30, 0.18) 0%,
+      rgba(26, 48, 30, 0.07) 42%,
+      transparent 72%
+    );
+
+  /* Botões sem borda em negrito — hover com borda retangular 2px verde escuro + fundo semitransparente */
+  --btn-text: #1A301E;
+  --btn-bg-idle: transparent;
+  --btn-bg-accent-idle: rgba(26, 48, 30, 0.06);
+  --btn-bg-hover: rgba(26, 48, 30, 0.10);
+  --btn-border-hover: #1A301E;
+
+  /* Cards Fluxo da Cozinha — tema claro (mesma cor do fundo + hover suave sem gradiente) */
+  --fluxo-bg: var(--bg);
+  --fluxo-card-bg: var(--bg);
+  --fluxo-card-hover: rgba(26, 48, 30, 0.08);
+  --fluxo-ink-idle: #1A301E;
+  --fluxo-ink-active: #1A301E;
+  --fluxo-desc-active: rgba(26, 48, 30, 0.78);
+  --fluxo-icon-idle-1: #1A301E;
+  --fluxo-icon-idle-2: #581F0B;
+  --fluxo-icon-idle-3: #1A301E;
+  --fluxo-icon-idle-4: #581F0B;
+  --fluxo-icon-active-1: #1A301E;
+  --fluxo-icon-active-2: #581F0B;
+  --fluxo-icon-active-3: #1A301E;
+  --fluxo-icon-active-4: #581F0B;
+  --fluxo-footer-bg: rgba(244, 242, 234, 0.52);
+  --fluxo-footer-text: #1A301E;
+  --fluxo-footer-icon: #1A301E;
+  --fluxo-footer-icon-hover: #581F0B;
+
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+[data-theme="dark"] .public-editorial {
+  --bg: #0E1B12;
+  --surface: #16291C;
+  --text: #ECEAE4;
+  --text-muted: #D4C4A8;
+  --accent: #C1D032;
+  --accent-soft: #D7DC9A;
+  --gold: #C4B25E;
+  --khaki: #D4C4A8;
+  --gray: #D1CCC8;
+
+  /* Calendário — mesma cor única de fundo da página */
+  --cal-bg: var(--bg);
+  --cal-card: rgba(244, 242, 234, 0.06);
+  --cal-card-hover: rgba(244, 242, 234, 0.11);
+  --cal-today: rgba(193, 208, 50, 0.22);
+  --cal-today-num: #ECEAE4;
+
+  --ed-bg: var(--bg);
+  --ed-surface: var(--surface);
+  --ed-chip-bg: rgba(244, 242, 234, 0.09);
+  --ed-ink: var(--text);
+  --ed-muted: var(--text-muted);
+  --ed-faint: rgba(232, 228, 222, 0.56);
+
+  /* Semicírculos (180°) nas bordas esquerda e direita do calendário (bege do tema claro no escuro) */
+  --cal-lights:
+    radial-gradient(
+      circle 42vw at 0% 50%,
+      rgba(244, 242, 234, 0.18) 0%,
+      rgba(244, 242, 234, 0.06) 42%,
+      transparent 72%
+    ),
+    radial-gradient(
+      circle 42vw at 100% 50%,
+      rgba(244, 242, 234, 0.18) 0%,
+      rgba(244, 242, 234, 0.06) 42%,
+      transparent 72%
+    );
+
+  /* Botões sem borda em negrito — hover com borda retangular 2px bege (#F4F2EA) + fundo semitransparente */
+  --btn-text: #F4F2EA;
+  --btn-bg-idle: transparent;
+  --btn-bg-accent-idle: rgba(244, 242, 234, 0.08);
+  --btn-bg-hover: rgba(244, 242, 234, 0.12);
+  --btn-border-hover: #F4F2EA;
+
+  /* Cards Fluxo da Cozinha — tema escuro (mesma cor do fundo + hover suave sem gradiente) */
+  --fluxo-bg: var(--bg);
+  --fluxo-card-bg: var(--bg);
+  --fluxo-card-hover: rgba(244, 242, 234, 0.08);
+  --fluxo-ink-idle: #D1CCC8;
+  --fluxo-ink-active: #D7DC9A;
+  --fluxo-desc-active: #C9B79B;
+  --fluxo-icon-idle-1: #C1D032;
+  --fluxo-icon-idle-2: #D7DC9A;
+  --fluxo-icon-idle-3: #C1D032;
+  --fluxo-icon-idle-4: #D7DC9A;
+  --fluxo-icon-active-1: #C1D032;
+  --fluxo-icon-active-2: #D7DC9A;
+  --fluxo-icon-active-3: #C1D032;
+  --fluxo-icon-active-4: #D7DC9A;
+  --fluxo-footer-bg: rgba(26, 48, 30, 0.48);
+  --fluxo-footer-text: rgba(247, 247, 244, 0.92);
+  --fluxo-footer-icon: #D7DC9A;
+  --fluxo-footer-icon-hover: #C1D032;
+}
+
+.hero-section {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/* Imagem do hero: sem clip-path, bordas esquerda (~12%) e inferior (~15%) suaves */
+.hero-art-mask {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, black 12%, black 100%),
+    linear-gradient(to bottom, black 0%, black 85%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, black 12%, black 100%),
+    linear-gradient(to bottom, black 0%, black 85%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.hero-art-img {
+  mix-blend-mode: multiply;
+}
+
+[data-theme="dark"] .hero-art-img {
+  mix-blend-mode: normal;
+}
+
+/* Botões sem borda com fonte em negrito + linha retangular 2px e hover semitransparente */
+.hero-glass-btn,
+.hero-glass-btn-accent,
+.cal-nav-btn {
+  font-weight: 700;
+  color: var(--btn-text);
+  border: 2px solid transparent;
+  box-shadow: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background-color 180ms ease-out, border-color 180ms ease-out, transform 180ms ease-out;
+}
+
+.hero-glass-btn,
+.cal-nav-btn {
+  background-color: var(--btn-bg-idle);
+}
+
+.hero-glass-btn-accent {
+  background-color: var(--btn-bg-accent-idle);
+}
+
+.hero-glass-btn:hover,
+.hero-glass-btn-accent:hover,
+.cal-nav-btn:hover:not(:disabled) {
+  background-color: var(--btn-bg-hover);
+  border-color: var(--btn-border-hover);
+  color: var(--btn-text);
+  transform: translateY(-1px);
+}
+
+.hero-glass-btn:active,
+.hero-glass-btn-accent:active,
+.cal-nav-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.hero-glass-btn:focus-visible,
+.hero-glass-btn-accent:focus-visible,
+.cal-nav-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px #C1D032;
+}
+
+/* Semicírculos (180°) centralizados nas bordas esquerda e direita da seção do calendário */
+.cal-lights-layer {
+  background-image: var(--cal-lights);
+}
+
+/* ── Calendário sem bordas e sem sombras ── */
+.cal-day-card {
+  background-color: var(--cal-card);
+  border: 0;
+  box-shadow: none;
+  transition: transform 180ms ease-out, background-color 180ms ease-out;
+}
+
+.cal-day-card.is-today {
+  background-color: var(--cal-today);
+}
+
+.cal-day-card:hover {
+  transform: translateY(-2px);
+  background-color: var(--cal-card-hover);
+}
+
+.cal-day-card.is-today:hover {
+  background-color: var(--cal-today);
+}
+
+.cal-day-card:focus-visible {
+  outline: 2px solid #C1D032;
+  outline-offset: 2px;
+}
+
+/* Rodapé da seção Fluxo da Cozinha */
+.home-footer {
+  text-align: center;
+  padding: 1.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-default);
+  margin-top: auto;
+}
+
+.home-footer-overlay {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 1rem 2rem;
+  margin-top: 0;
+  border-top: none;
+  background-color: var(--fluxo-footer-bg, rgba(26, 48, 30, 0.48));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--fluxo-footer-text, rgba(247, 247, 244, 0.92));
+  font-size: 0.875rem;
+}
+
+.home-footer-copy {
+  text-align: center;
+}
+
+.home-footer-social {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--fluxo-footer-text, rgba(247, 247, 244, 0.92));
+  font-weight: 600;
+}
+
+.home-footer-github {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fluxo-footer-icon, #D7DC9A);
+  text-decoration: none;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.home-footer-github:hover,
+.home-footer-github:focus-visible {
+  color: var(--fluxo-footer-icon-hover, #C1D032);
+  transform: scale(1.1);
+}
+
+@media (max-width: 767px) {
+  .home-footer-overlay {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 0.85rem 1.25rem;
+    gap: 0.4rem;
+  }
+
+  .home-footer-spacer {
+    display: none;
+  }
+
+  .home-footer-social {
+    justify-self: center;
+  }
+}

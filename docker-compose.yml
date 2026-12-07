@@ -1,0 +1,24 @@
+services:
+  backend:
+    build:
+      context: ./estoque-cozinha
+    restart: unless-stopped
+    environment:
+      SUPABASE_DB_URL: ${SUPABASE_DB_URL:-jdbc:postgresql://aws-0-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require}
+      SUPABASE_DB_USER: ${SUPABASE_DB_USER:-postgres.yxlxhbkknmsymsynazig}
+      SUPABASE_DB_PASSWORD: ${SUPABASE_DB_PASSWORD:?Defina SUPABASE_DB_PASSWORD no arquivo .env}
+      JWT_SECRET: ${JWT_SECRET:-uma-chave-aleatoria-com-mais-de-32-caracteres-aqui}
+      ADMIN_LOGIN: ${ADMIN_LOGIN:-admin}
+      ADMIN_SENHA: ${ADMIN_SENHA:-ifce@2026}
+      REGISTRO_PUBLICO: ${REGISTRO_PUBLICO:-false}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
