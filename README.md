@@ -133,7 +133,7 @@ docker compose down
 
 ## Design System e Uso de Skills
 
-O projeto adota uma **Skill de agente** versionada em [`.agents/skills/editorial-design-system/`](.agents/skills/editorial-design-system/SKILL.md) (com referência detalhada em [`tokens-and-patterns.md`](.agents/skills/editorial-design-system/references/tokens-and-patterns.md)).
+O projeto adota uma **Skill de agente** versionada em [`.agents/skills/editorial-design-system/`](.agents/skills/editorial-design-system/SKILL.md), cujo arquivo de referência [`tokens-and-patterns.md`](.agents/skills/editorial-design-system/references/tokens-and-patterns.md) foi refeito com base no repositório oficial do Google [**google-labs-code/design.md**](https://github.com/google-labs-code/design.md).
 
 <div align="center">
 
@@ -153,43 +153,10 @@ O projeto adota uma **Skill de agente** versionada em [`.agents/skills/editorial
 
 ## Equipe
 
-<table>
-  <tr>
-    <td width="33%" valign="top">
-      <strong>Cauã Alburquerque</strong><br/><br/>
-      <img src="https://img.shields.io/badge/Backend-1A301E?style=flat-square" alt="Backend"/>
-      <img src="https://img.shields.io/badge/Banco%20de%20Dados-581F0B?style=flat-square" alt="Banco de Dados"/>
-      <img src="https://img.shields.io/badge/Docker-C1D032?style=flat-square&logoColor=1A301E" alt="Docker"/>
-    </td>
-    <td width="33%" valign="top">
-      <strong>Daniel Fernandes</strong><br/><br/>
-      <img src="https://img.shields.io/badge/Documenta%C3%A7%C3%A3o-581F0B?style=flat-square&labelColor=F4F2EA" alt="Documentação"/>
-    </td>
-    <td width="33%" valign="top">
-      <strong>Guilherme Vall</strong><br/><br/>
-      <img src="https://img.shields.io/badge/Backend-1A301E?style=flat-square" alt="Backend"/>
-      <img src="https://img.shields.io/badge/Banco%20de%20Dados-581F0B?style=flat-square" alt="Banco de Dados"/>
-    </td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top">
-      <strong>Hosana Fernandes Gomes</strong><br/><br/>
-      <img src="https://img.shields.io/badge/UX%2FUI-581F0B?style=flat-square" alt="UX/UI"/>
-      <img src="https://img.shields.io/badge/Frontend-1A301E?style=flat-square" alt="Frontend"/>
-      <img src="https://img.shields.io/badge/Docker-C1D032?style=flat-square" alt="Docker"/>
-    </td>
-    <td width="33%" valign="top">
-      <strong>Leonel Hagi</strong><br/><br/>
-      <img src="https://img.shields.io/badge/Backend-1A301E?style=flat-square" alt="Backend"/>
-      <img src="https://img.shields.io/badge/Banco%20de%20Dados-581F0B?style=flat-square" alt="Banco de Dados"/>
-    </td>
-    <td width="33%" valign="top">
-      <strong>Valdemir Cavalcante</strong><br/><br/>
-      <img src="https://img.shields.io/badge/Frontend-1A301E?style=flat-square" alt="Frontend"/>
-      <img src="https://img.shields.io/badge/QA-D7DC9A?style=flat-square" alt="QA"/>
-    </td>
-  </tr>
-</table>
+| | | |
+| :--- | :--- | :--- |
+| **Cauã Alburquerque**<br>Backend · Banco de Dados · Docker | **Daniel Fernandes**<br>Documentação | **Guilherme Vall**<br>Backend · Banco de Dados |
+| **Hosana Fernandes Gomes**<br>UX/UI · Frontend · Docker | **Leonel Hagi**<br>Backend · Banco de Dados | **Valdemir Cavalcante**<br>Frontend · QA |
 
 ---
 
