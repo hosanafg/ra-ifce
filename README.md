@@ -19,7 +19,7 @@
 
 ## Sobre o Projeto
 
-O **Sistema RUI** é uma aplicação web desenvolvida para a disciplina de **Banco de Dados** - **IFCE — Campus Maracanaú**. Ele integra o controle de estoque sob a política **PEPS** (*Primeiro que Entra, Primeiro que Sai*), o planejamento de cardápios semanais com validação automática de ingredientes, a emissão e baixa de notas de retirada e o portal público onde estudantes consultam o cardápio e avaliam os pratos servidos.
+O **Sistema RUI** é uma aplicação web desenvolvida para a disciplina de **Banco de Dados** - **IFCE — Campus Maracanaú** (Dez/2026). Ele integra o controle de estoque sob a política **PEPS** (*Primeiro que Entra, Primeiro que Sai*), o planejamento de cardápios semanais com validação automática de ingredientes, a emissão e baixa de notas de retirada e o portal público onde estudantes consultam o cardápio e avaliam os pratos servidos.
 
 ### Módulos e Perfis de Acesso
 
@@ -108,7 +108,8 @@ REGISTRO_PUBLICO=false
 
 ### 3. Subir a aplicação com Docker Compose
 ```bash
-docker compose up -d --build
+# Primeira rodada e ao Reiniciar após alterações de código
+docker compose up -d --build 
 ```
 
 Após o build concluir, acesse no navegador:
@@ -123,15 +124,9 @@ Após o build concluir, acesse no navegador:
 2. Entre com o `ADMIN_LOGIN` e `ADMIN_SENHA` configurados no `.env` e defina sua senha definitiva.
 3. No menu **Usuários**, cadastre as contas da equipe (`ESTOQUISTA` e `NUTRICIONISTA`) por CPF.
 
-### Comandos úteis do Docker
+### Interromper a aplicação
 ```bash
-# Ver logs dos containers em tempo real
-docker compose logs -f
-
-# Reiniciar após alterações de código
-docker compose up -d --build
-
-# Parar os containers preservando volumes e dados
+# Parar os containers 
 docker compose down
 ```
 ---
@@ -139,10 +134,6 @@ docker compose down
 ## Design System e Uso de Skills
 
 O projeto adota uma **Skill de agente** versionada em [`.agents/skills/editorial-design-system/`](.agents/skills/editorial-design-system/SKILL.md) (com referência detalhada em [`tokens-and-patterns.md`](.agents/skills/editorial-design-system/references/tokens-and-patterns.md)).
-
-- **Paleta Editorial (Tema Claro e Tema Escuro WCAG AA/AAA):** fundo único `#F4F2EA` (claro) / `#0E1B12` (escuro), tipografia `Bricolage Grotesque` (títulos) + `Nunito Sans` (corpo) e textura sutil de papel.
-- **Componentes Padronizados:** cards sem bordas (`rounded-[14px]`), subcards internos transparentes, botões com foco `#C1D032`, tooltips editoriais padronizadas (`.has-semi-tooltip` dentro de `@layer components` para compatibilidade com Tailwind v4), rodapé unificado com divisória fina e tela de login 50/50 com carrossel.
-- **Produtividade e Consistência:** ao evoluir qualquer rota do frontend, a skill é consultada automaticamente para manter o mesmo padrão estético e funcional em todos os perfis (`ADMIN`, `ESTOQUISTA`, `NUTRICIONISTA` e público).
 
 <div align="center">
 
@@ -153,6 +144,10 @@ O projeto adota uma **Skill de agente** versionada em [`.agents/skills/editorial
 ![Suave #D7DC9A](https://img.shields.io/badge/Suave-%23D7DC9A-D7DC9A?style=flat-square&labelColor=1A301E)
 
 </div>
+
+- **Paleta Editorial (Tema Claro e Tema Escuro WCAG AA/AAA):** fundo único `#F4F2EA` (claro) / `#0E1B12` (escuro), tipografia `Bricolage Grotesque` (títulos) + `Nunito Sans` (corpo) e textura sutil de papel.
+- **Componentes Padronizados:** cards sem bordas (`rounded-[14px]`), subcards internos transparentes, botões com foco `#C1D032`, tooltips editoriais padronizadas (`.has-semi-tooltip` dentro de `@layer components` para compatibilidade com Tailwind v4), rodapé unificado com divisória fina e tela de login 50/50 com carrossel.
+- **Produtividade e Consistência:** ao evoluir qualquer rota do frontend, a skill é consultada automaticamente para manter o mesmo padrão estético e funcional em todos os perfis (`ADMIN`, `ESTOQUISTA`, `NUTRICIONISTA` e público).
 
 ---
 
