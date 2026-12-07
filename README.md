@@ -133,7 +133,7 @@ docker compose down
 
 ## Design System e Uso de Skills
 
-O projeto adota uma **Skill de agente** versionada em [`.agents/skills/editorial-design-system/`](.agents/skills/editorial-design-system/SKILL.md), cujo arquivo de referência [`tokens-and-patterns.md`](.agents/skills/editorial-design-system/references/tokens-and-patterns.md) foi refeito com base no repositório oficial do Google [**google-labs-code/design.md**](https://github.com/google-labs-code/design.md).
+O projeto adota uma **Skill de agente** versionada em [`.agents/skills/editorial-design-system/`](.agents/skills/editorial-design-system/SKILL.md), cujo arquivo de referência [`tokens-and-patterns.md`](.agents/skills/editorial-design-system/references/tokens-and-patterns.md) foi refeito com base no repositório oficial de skills do Google [**google-labs-code/design.md**](https://github.com/google-labs-code/design.md).
 
 <div align="center">
 
@@ -161,5 +161,5 @@ O projeto adota uma **Skill de agente** versionada em [`.agents/skills/editorial
 ---
 
 <div align="center">
-  <sub><strong>RUI: Restaurante Universitário Integrado</strong> · IFCE Campus Maracanaú · Disciplina de Banco de Dados</sub>
+  <sub><strong>RUI: Restaurante Universitário Integrado</strong> · IFCE Campus Maracanaú · Disciplina de Banco de Dados (Dez/2026)</sub>
 </div>
