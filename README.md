@@ -153,9 +153,36 @@ O projeto adota uma **Skill de agente** versionada em [`.agents/skills/editorial
 
 ## Equipe
 
-| | | |
-| **Cauã Alburquerque**<br>Backend · Banco de Dados · Docker | **Daniel Fernandes**<br>Documentação | **Guilherme Vall**<br>Backend · Banco de Dados |
-| **Hosana Fernandes Gomes**<br>UX/UI · Frontend · Docker | **Leonel Hagi**<br>Backend · Banco de Dados | **Valdemir Cavalcante**<br>Frontend · QA |
+<table width="100%">
+  <tr>
+    <td width="33.33%" align="center" valign="top">
+      <img src="https://img.shields.io/badge/%20-Cau%C3%A3%20Alburquerque-1A301E?style=flat-square&labelColor=D7DC9A" alt="Cauã Alburquerque"/><br/>
+      <sub>Backend · Banco de Dados · Docker</sub>
+    </td>
+    <td width="33.33%" align="center" valign="top">
+      <img src="https://img.shields.io/badge/%20-Daniel%20Fernandes-581F0B?style=flat-square&labelColor=F4F2EA" alt="Daniel Fernandes"/><br/>
+      <sub>Documentação</sub>
+    </td>
+    <td width="33.33%" align="center" valign="top">
+      <img src="https://img.shields.io/badge/%20-Guilherme%20Vall-C1D032?style=flat-square&labelColor=1A301E" alt="Guilherme Vall"/><br/>
+      <sub>Backend · Banco de Dados</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33.33%" align="center" valign="top">
+      <img src="https://img.shields.io/badge/%20-Hosana%20Fernandes%20Gomes-D7DC9A?style=flat-square&labelColor=1A301E" alt="Hosana Fernandes Gomes"/><br/>
+      <sub>UX/UI · Frontend · Docker</sub>
+    </td>
+    <td width="33.33%" align="center" valign="top">
+      <img src="https://img.shields.io/badge/%20-Leonel%20Hagi-C4B25E?style=flat-square&labelColor=581F0B" alt="Leonel Hagi"/><br/>
+      <sub>Backend · Banco de Dados</sub>
+    </td>
+    <td width="33.33%" align="center" valign="top">
+      <img src="https://img.shields.io/badge/%20-Valdemir%20Cavalcante-F4F2EA?style=flat-square&labelColor=1A301E" alt="Valdemir Cavalcante"/><br/>
+      <sub>Frontend · QA</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
