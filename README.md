@@ -170,7 +170,7 @@ O projeto adota uma **Skill de agente** versionada em [`.agents/skills/editorial
   </tr>
   <tr>
     <td width="33.33%" align="center" valign="top">
-      <img src="https://img.shields.io/badge/%20-Hosana%20Fernandes%20Gomes-D7DC9A?style=flat-square&labelColor=1A301E" alt="Hosana Fernandes Gomes"/><br/>
+      <img src="https://img.shields.io/badge/%20-Hosana%20Fernandes-D7DC9A?style=flat-square&labelColor=1A301E" alt="Hosana Fernandes"/><br/>
       <sub>UX/UI · Frontend · Docker</sub>
     </td>
     <td width="33.33%" align="center" valign="top">
